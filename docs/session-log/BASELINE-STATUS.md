@@ -80,7 +80,9 @@ See `docs/architecture/soft-body-architecture.md`. In brief:
 
 ## 11. Git status and latest checkpoint
 - Branch `main`, tracking `origin/main` (`git@github.com:aniketsagar/soft-body-exp.git`) [V].
-- Latest checkpoint: `49be99c` "Jelly Lab: soft-body physics playground and dev documentation", the initial commit of everything, pushed 2026-11-22 [V]. A follow-up docs commit records this checkpoint.
+- **Latest recorded checkpoint: `ce1fe6c`** "docs: record initial commit checkpoint in session log", pushed to `origin/main` on 2026-11-22 [V].
+  - It builds on `49be99c` "Jelly Lab: soft-body physics playground and dev documentation", the initial commit of the whole project, also pushed [V].
+  - After `ce1fe6c` there is one further **documentation-only** commit (the consistency audit, SESSION-001 §11). Its hash is in `git log`; a file cannot contain its own commit hash. No code changed after `49be99c`.
 - `.godot/` is ignored. `*.uid` and `icon.svg.import` are committed with the sources.
 
 ## 12. Immediate next steps

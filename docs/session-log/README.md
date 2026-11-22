@@ -94,4 +94,7 @@ Never edit the original text.
 
 ## 10. Session Summary
 <2-4 sentences>
+
+## 11. Revision History and Corrections (optional)
+<Only if this report is revised after it was first written: what changed, in which commit, with the original wording quoted>
 ```
