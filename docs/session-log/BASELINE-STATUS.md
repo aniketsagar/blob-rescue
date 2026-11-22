@@ -79,11 +79,10 @@ See `docs/architecture/soft-body-architecture.md`. In brief:
 | Android / iOS / Web | NOT RUN |
 
 ## 11. Git status and latest checkpoint
-- Branch `main`, **no commits yet**. All project files are untracked [V] (`git status`, 2026-11-22).
-- `.godot/` is ignored. `*.uid` and `icon.svg.import` should be committed with the sources.
-- Latest checkpoint: none. Committing requires the owner's instruction.
+- Branch `main`, tracking `origin/main` (`git@github.com:aniketsagar/soft-body-exp.git`) [V].
+- Latest checkpoint: `49be99c` "Jelly Lab: soft-body physics playground and dev documentation", the initial commit of everything, pushed 2026-11-22 [V]. A follow-up docs commit records this checkpoint.
+- `.godot/` is ignored. `*.uid` and `icon.svg.import` are committed with the sources.
 
 ## 12. Immediate next steps
 1. Owner: playtest the Jelly Lab (manual plan in SESSION-001 §9). Decide face orientation and whether the defaults feel right.
-2. Owner: approve an initial commit of the baseline.
-3. Then plan Milestone 2 (Jelly Merge Lab) through the INSPECT → PLAN → APPROVE workflow.
+2. Then plan Milestone 2 (Jelly Merge Lab) through the INSPECT → PLAN → APPROVE workflow.
