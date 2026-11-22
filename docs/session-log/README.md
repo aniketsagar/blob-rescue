@@ -6,13 +6,14 @@ This folder preserves development context across Claude Code sessions.
 |---|---|---|
 | `BASELINE-STATUS.md` | The **current**, authoritative project state | Updated after every meaningful change |
 | `reports/SESSION-NNN.md` | Record of one substantial development session | **Append-only**; never rewritten |
+| `HANDOVER.md` | Short "pick up here" note for the next session: resume prompt, open decisions, gotchas | Replaced when work pauses |
 
 Methodology and verification standards: `../AI-ASSISTED-DEVELOPMENT-AND-VERIFICATION.md`.
 Architecture: `../architecture/`.
 
 ## Starting a session
 
-1. Read `/CLAUDE.md`, this file, `BASELINE-STATUS.md` and the highest-numbered report.
+1. Read `/CLAUDE.md`, `HANDOVER.md`, this file, `BASELINE-STATUS.md` and the highest-numbered report.
 2. Run `git status` and `git log --oneline -5`. Compare them with the baseline's recorded checkpoint.
 3. Summarize: current state, latest milestone, outstanding work, blockers, next step.
 4. Agree on the scope with the project owner before implementing.

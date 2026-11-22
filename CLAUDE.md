@@ -36,7 +36,7 @@ G="/e/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
 These rules apply to **every** Claude Code session in this repository.
 
 ### At session start
-1. Read this file, `docs/session-log/README.md`, `docs/session-log/BASELINE-STATUS.md` and the latest report in `docs/session-log/reports/`.
+1. Read this file, `docs/session-log/HANDOVER.md` (if present), `docs/session-log/README.md`, `docs/session-log/BASELINE-STATUS.md` and the latest report in `docs/session-log/reports/`.
 2. Run `git status` and `git log --oneline -5`.
 3. Give the user a short context summary: current state, latest completed milestone, outstanding work, known blockers, and the immediate next step.
 4. Do not start a new feature until its scope has been discussed and approved.
@@ -53,8 +53,9 @@ Follow **INSPECT → PLAN → APPROVE → IMPLEMENT → TEST → REVIEW → CHEC
 ### At session end (substantial work)
 1. Write the next sequential report, `docs/session-log/reports/SESSION-NNN.md`, using the template in `docs/session-log/README.md`.
 2. Update `docs/session-log/BASELINE-STATUS.md`. Keep it concise and current, not a history.
-3. Update `docs/architecture/` if the architecture changed, and `README.md` if user-facing instructions changed.
-4. Record `git status` and the next development increment.
+3. When the owner is pausing work, replace `docs/session-log/HANDOVER.md` with a short "pick up here" note.
+4. Update `docs/architecture/` if the architecture changed, and `README.md` if user-facing instructions changed.
+5. Record `git status` and the next development increment.
 
 ### Integrity
 - Session reports are **append-only history**. Never edit an old report to change what happened. Make corrections in a new report, or in a clearly dated "Correction" note appended to the old one.
