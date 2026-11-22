@@ -1,0 +1,89 @@
+# Baseline Status
+
+**Last updated:** 2026-11-22 (SESSION-001)
+**Evidence tags:** [V] verified in SESSION-001 against the current code · [R] reported earlier · [A] assumption. Treat [V] items as [R] in later sessions until they are re-checked.
+
+## 1. Project overview
+JellyPop is a casual physics-based jelly merging game (Godot 4.7.2, GDScript, GL Compatibility renderer; targets Android, iOS, Web and Windows). The code so far is a reusable 2D soft-body playground, the "Jelly Lab".
+
+## 2. Current milestone
+**Milestone 1: Jelly Lab.** Implemented and automatically verified. Manual hands-on playtest **pending**.
+Next milestone: **Milestone 2: Jelly Merge Lab** (not started; scope not yet approved).
+
+## 3. Implementation status
+| Area | Status |
+|---|---|
+| Project setup (480×854 portrait, `canvas_items` stretch, Compatibility renderer) | Done [V] |
+| Soft-body physics (Verlet, edges, bending, area, shape matching, substeps) | Done [V] |
+| Floor and wall collisions with bounce and friction | Done [V] |
+| Jelly-vs-jelly collisions | Basic, done [V]; stacks slightly soft |
+| Rendering (spline blob, gradient, gloss, face, blink) | Done [V] (screenshots) |
+| Mouse drag, stretch, release, fling | Done [V] (automated input events); feel unverified |
+| Keys R / Space / D / Esc / Tab | Done [V] |
+| Debug overlay and tuning panel (13 parameters) | Done [V] |
+| Manual playtest, phone, Web | **Not done** |
+
+## 4. Completed features
+- A jelly falls, squashes on impact (min height/width 0.47), keeps its area (≥ 0.96 of rest), rebounds and settles [V] (`tests/run_tests.gd`).
+- Dragging stretches the jelly (1.26× height). It snaps back on release, and a release mid-motion flings it [V].
+- Space spawns jellies at random free spots (max 16); R resets to one jelly; D toggles the debug overlay; Esc pauses [V].
+- An 8-jelly pile stays finite, inside the walls and not interpenetrating (min centre distance 0.87× the radii sum) [V].
+- The simulation stays stable at 15 extreme parameter settings [V].
+- README, the `CLAUDE.md` workflow and this documentation system.
+
+## 5. Partially implemented
+- **Jelly-vs-jelly:** particle-vs-particle only; no push-out for deep penetration and no friction between jellies.
+- **Appearance:** parameters are exposed in the Inspector (`JellyRenderer` exports) but not in the in-game panel.
+- **Recovery:** the `SoftBodyWorld.body_recovered` signal exists but nothing listens to it.
+
+## 6. Outstanding (planned, not implemented)
+- Merge mechanics (tiers, merge sequence, VFX, SFX), Suika-style drop and container, and audio.
+- XPBD solver (the architecture is prepared, but it is not implemented).
+- Render interpolation for displays above 60 Hz.
+- Mobile and Web export presets and profiling.
+
+## 7. Architecture
+See `docs/architecture/soft-body-architecture.md`. In brief:
+- `SoftBodyWorld` (Node) steps all `SoftBody2D` bodies (RefCounted, packed arrays) on the 60 Hz physics tick, with 4 substeps and 6 iterations.
+- Constraint classes are driven by `ConstraintSolver`, and collisions by `CollisionSolver`.
+- `JellyRenderer` reads physics state only.
+- `JellyLab` handles input and orchestration.
+
+## 8. Key technical decisions (details in SESSION-001)
+- D-001-1: Verlet plus PBD-style constraints with stiffness corrected for the iteration count, structured for later XPBD.
+- D-001-2: The panel's **Stiffness** slider is shape-matching firmness. Perimeter springs are "Edge stretch". Based on measured feel metrics.
+- D-001-3: Weak constraints (bending, shape) run once per substep, stiff ones (edges, area) every iteration. Hot loops use packed-array aliasing. Together these took 10 jellies from 13.8 ms to ~5 ms per tick.
+- D-001-4: Damping acts on velocity relative to the body's mean, so falls and throws aren't slowed.
+- D-001-5: The fill is drawn as a triangle fan, which never fails to triangulate.
+- D-001-6: One shared `SoftBodyParams` instance for live tuning.
+
+## 9. Known bugs and limitations
+- The feel has not been playtested by a human, on desktop or a phone [A: the defaults feel good].
+- Stacks are slightly soft; a particle fully inside another jelly is not pushed out.
+- Faces rotate with the body (an art decision is pending).
+- Damping also damps rigid spin.
+- No render interpolation.
+- No ceiling: a hard upward fling leaves the screen and falls back.
+- `ArenaRenderer.view_size` is hard-coded to 480×854.
+- Performance on mobile and Web is unknown [A: it may need fewer substeps or particles].
+
+## 10. Verification status (2026-11-22, Windows 11, RTX 3070)
+| Check | Result |
+|---|---|
+| `--headless --editor --quit` (editor load) | PASS [V], no errors |
+| `--headless --quit-after 300/600` (main scene) | PASS [V], no errors |
+| `tests/run_tests.gd` | PASS [V], 44/44 |
+| `tests/capture_screens.gd` (windowed, 11 screenshots inspected) | PASS [V] |
+| Physics cost, 10 jellies × 20 particles | 4.6–6.2 ms/tick across runs [V] |
+| Manual mouse/touch playtest | NOT RUN |
+| Android / iOS / Web | NOT RUN |
+
+## 11. Git status and latest checkpoint
+- Branch `main`, **no commits yet**. All project files are untracked [V] (`git status`, 2026-11-22).
+- `.godot/` is ignored. `*.uid` and `icon.svg.import` should be committed with the sources.
+- Latest checkpoint: none. Committing requires the owner's instruction.
+
+## 12. Immediate next steps
+1. Owner: playtest the Jelly Lab (manual plan in SESSION-001 §9). Decide face orientation and whether the defaults feel right.
+2. Owner: approve an initial commit of the baseline.
+3. Then plan Milestone 2 (Jelly Merge Lab) through the INSPECT → PLAN → APPROVE workflow.

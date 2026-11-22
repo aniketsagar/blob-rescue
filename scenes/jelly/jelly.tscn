@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/jelly_controller.gd" id="1_ctrl"]
+[ext_resource type="Script" path="res://scripts/rendering/jelly_renderer.gd" id="2_rend"]
+
+[node name="Jelly" type="Node2D"]
+script = ExtResource("1_ctrl")
+
+[node name="Renderer" type="Node2D" parent="."]
+script = ExtResource("2_rend")

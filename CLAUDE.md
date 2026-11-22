@@ -1,0 +1,63 @@
+# CLAUDE.md: JellyPop
+
+JellyPop is a casual physics-based jelly merging game (Suika / 2048 / JellyCar inspired) built in **Godot 4.7.2, GDScript**, targeting Android, iOS, Web and Windows. The current codebase is the **Jelly Lab**: a custom 2D soft-body physics playground (Verlet + PBD-style constraints) that the game will be built on.
+
+User-facing instructions: `README.md`. Current project state: `docs/session-log/BASELINE-STATUS.md`.
+
+## Environment
+
+- Godot editor: `E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe`. Note that `E:\Godot_v4.7.2-stable_win64.exe` is a **directory**.
+- Console build, for CLI and tests: `E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe`
+- Platform: Windows 11. Bash (Git Bash) and PowerShell are both available.
+
+## Key commands
+
+```bash
+G="/e/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+"$G" --headless --path . --import                                   # register classes / import assets
+"$G" --headless --path . --editor --quit                            # editor load check
+"$G" --headless --path . --quit-after 300                           # run main scene headless
+"$G" --headless --path . --script res://tests/run_tests.gd          # behavioural tests, exit 0/1
+"$G" --path . --script res://tests/capture_screens.gd -- <out_dir>  # windowed screenshots (needs GPU)
+"$G" --headless --path . --script res://tests/tune_sweep.gd         # material feel metrics
+"$G" --headless --path . --script res://tests/profile_physics.gd    # per-component physics cost
+```
+
+## Code conventions
+
+- Typed GDScript, one responsibility per script, `class_name` for reusable classes.
+- `scripts/physics/` holds no rendering code; `scripts/rendering/` never writes physics state.
+- Physics hot loops are allocation-free. They alias packed arrays into locals (`var pos := body.positions`), which in Godot 4.7.2 share storage with the body (see the note in `scripts/physics/soft_body_2d.gd`).
+- Document non-obvious physics maths in the doc comment of the class that implements it.
+- No GDExtension/C++ and no third-party dependencies unless explicitly approved.
+
+## Development Session Management
+
+These rules apply to **every** Claude Code session in this repository.
+
+### At session start
+1. Read this file, `docs/session-log/README.md`, `docs/session-log/BASELINE-STATUS.md` and the latest report in `docs/session-log/reports/`.
+2. Run `git status` and `git log --oneline -5`.
+3. Give the user a short context summary: current state, latest completed milestone, outstanding work, known blockers, and the immediate next step.
+4. Do not start a new feature until its scope has been discussed and approved.
+
+### Workflow
+Follow **INSPECT → PLAN → APPROVE → IMPLEMENT → TEST → REVIEW → CHECKPOINT**, as described in `docs/AI-ASSISTED-DEVELOPMENT-AND-VERIFICATION.md`. Present a plan and wait for approval before substantial work. Implement only the approved scope; avoid unrelated refactors.
+
+### Evidence rules
+- Classify claims as **[V] verified current**, **[R] reported earlier** or **[A] assumption / unverified**. Never present [R] or [A] as [V].
+- A [V] claim cites its evidence: a command and its output, a test name, a file and function, or a screenshot.
+- Record actual test results only. Mark each check as PASS, FAIL, NOT RUN or PARTIAL. A script existing is not proof that its feature works.
+- Do not blindly trust earlier summaries; re-inspect the code when it matters.
+
+### At session end (substantial work)
+1. Write the next sequential report, `docs/session-log/reports/SESSION-NNN.md`, using the template in `docs/session-log/README.md`.
+2. Update `docs/session-log/BASELINE-STATUS.md`. Keep it concise and current, not a history.
+3. Update `docs/architecture/` if the architecture changed, and `README.md` if user-facing instructions changed.
+4. Record `git status` and the next development increment.
+
+### Integrity
+- Session reports are **append-only history**. Never edit an old report to change what happened. Make corrections in a new report, or in a clearly dated "Correction" note appended to the old one.
+- Keep documentation synchronized with the code; documentation describes actual code, not intended architecture.
+- Do not commit unless the user explicitly asks.
+- Small maintenance tasks don't need a full report, but meaningful changes must still be reflected in BASELINE-STATUS.md or the next report.
