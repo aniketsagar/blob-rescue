@@ -58,6 +58,11 @@ func reset_lab() -> void:
 		(child as JellyController).despawn()
 		jellies.remove_child(child)
 	_spawn_count = 0
+	spawn_attempted = 0
+	spawn_accepted = 0
+	spawn_refused_full = 0
+	spawn_refused_no_space = 0
+	spawn_candidates_rejected = 0
 	spawn_jelly(START_POSITION)
 
 
@@ -73,22 +78,59 @@ func spawn_jelly(at: Vector2, color: Color = Color(0, 0, 0, 0)) -> JellyControll
 	return jelly
 
 
-## Spawns at a random free spot near the top; stacks higher if crowded.
+## Spawn bookkeeping since the last reset_lab(): requests made by spawn_random(),
+## how many produced a jelly, how many were refused (split by reason), and how many
+## individual candidate positions were rejected while searching.
+var spawn_attempted: int = 0
+var spawn_accepted: int = 0
+var spawn_refused_full: int = 0       # refused because max_jellies is reached
+var spawn_refused_no_space: int = 0   # refused because no candidate position was valid
+var spawn_candidates_rejected: int = 0
+
+const SPAWN_CANDIDATES := 24
+const SPAWN_ROW_TRIES := 3
+
+
+## Spawns at a random valid spot near the top, searching higher rows when crowded.
+## Returns null (and spawns nothing) if no candidate position is valid; it never
+## falls back to a position that overlaps an existing jelly.
 func spawn_random() -> JellyController:
+	spawn_attempted += 1
+	if world.bodies.size() >= max_jellies:
+		spawn_refused_full += 1
+		return null
 	var b := world.bounds
 	var margin := params.radius + 4.0
-	var at := Vector2.ZERO
-	for attempt in 12:
-		at = Vector2(randf_range(b.position.x + margin, b.end.x - margin), 150.0 - attempt * params.radius)
-		if _is_spot_free(at, margin):
-			break
-	return spawn_jelly(at)
+	for attempt in SPAWN_CANDIDATES:
+		var at := Vector2(
+				randf_range(b.position.x + margin, b.end.x - margin),
+				150.0 - (attempt / SPAWN_ROW_TRIES) * params.radius)
+		if is_spawn_position_valid(at):
+			spawn_accepted += 1
+			return spawn_jelly(at)
+		spawn_candidates_rejected += 1
+	spawn_refused_no_space += 1
+	return null
 
 
-func _is_spot_free(at: Vector2, radius: float) -> bool:
+## True if a new jelly of the shared parameters, centred at `at`, would not touch any
+## existing jelly. The new jelly's outer radius is params.radius; an existing jelly's
+## outer boundary is its particle outline offset by its particle radius, so the
+## centre must be at least params.radius + body.particle_radius from the outline and
+## not inside it. Gameplay-layer check: physics code is not involved.
+func is_spawn_position_valid(at: Vector2) -> bool:
 	for body in world.bodies:
-		if body.aabb.grow(radius).has_point(at):
+		var reach: float = params.radius + body.particle_radius
+		if not body.aabb.grow(reach).has_point(at):
+			continue # cheap reject: far from this jelly
+		var outline := body.positions
+		if Geometry2D.is_point_in_polygon(at, outline):
 			return false
+		var n := body.particle_count
+		for i in n:
+			var closest := Geometry2D.get_closest_point_to_segment(at, outline[i], outline[(i + 1) % n])
+			if at.distance_to(closest) < reach:
+				return false
 	return true
 
 

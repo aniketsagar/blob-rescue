@@ -127,7 +127,9 @@ Press **D** or the **Debug** button to show particles with their collision radii
 ```powershell
 $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 & $godot --headless --path . --import                                  # first time: register classes
-& $godot --headless --path . --script res://tests/run_tests.gd         # 44 checks, exit code 0/1
+& $godot --headless --path . --script res://tests/run_tests.gd         # 43 checks, exit code 0/1
+& $godot --headless --path . --script res://tests/run_collision_tests.gd   # jelly-vs-jelly interpenetration suite (~7 min; add -- quick for ~1.5 min)
+& $godot --path . --script res://tests/capture_collision_evidence.gd -- C:\tmp\shots   # before/after screenshots of the pile fix (windowed)
 & $godot --path . --script res://tests/capture_screens.gd -- C:\tmp\shots   # windowed screenshots
 & $godot --headless --path . --script res://tests/tune_sweep.gd
 & $godot --headless --path . --script res://tests/profile_physics.gd

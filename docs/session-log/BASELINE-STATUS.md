@@ -1,6 +1,6 @@
 # Baseline Status
 
-**Last updated:** 2026-11-22 (SESSION-001)
+**Last updated:** 2026-11-23 (SESSION-003: penetration recovery + spawn validation; SESSION-002 records the baseline and grab limiter)
 **Evidence tags:** [V] verified in SESSION-001 against the current code · [R] reported earlier · [A] assumption. Treat [V] items as [R] in later sessions until they are re-checked.
 
 ## 1. Project overview
@@ -16,7 +16,8 @@ Next milestone: **Milestone 2: Jelly Merge Lab** (not started; scope not yet app
 | Project setup (480×854 portrait, `canvas_items` stretch, Compatibility renderer) | Done [V] |
 | Soft-body physics (Verlet, edges, bending, area, shape matching, substeps) | Done [V] |
 | Floor and wall collisions with bounce and friction | Done [V] |
-| Jelly-vs-jelly collisions | Basic, done [V]; stacks slightly soft |
+| Jelly-vs-jelly collisions | Particle contacts plus **penetration recovery** and **edge-skin contact** (SESSION-003) [V]; stacks slightly soft |
+| Spawn validation (`JellyLab.spawn_random`) | Done [V] (SESSION-003): never spawns on top of a jelly; refuses when there is no space |
 | Rendering (spline blob, gradient, gloss, face, blink) | Done [V] (screenshots) |
 | Mouse drag, stretch, release, fling | Done [V] (automated input events); feel unverified |
 | Keys R / Space / D / Esc / Tab | Done [V] |
@@ -58,6 +59,7 @@ See `docs/architecture/soft-body-architecture.md`. In brief:
 - D-001-6: One shared `SoftBodyParams` instance for live tuning.
 
 ## 9. Known bugs and limitations
+- **Jelly tangling (fixed in SESSION-003 for the tested cases) [V]:** penetration recovery plus spawn validation. Collision suite: 35 failing checks before, 0 now. The stuck "edges cross with no particle inside" state seen mid-session is handled by the new edge-skin contact. **Not covered/verified:** mixed jelly sizes, real mouse input, very stretched edges, hand playtest NOT RUN. See SESSION-003 §10.
 - The feel has not been playtested by a human, on desktop or a phone [A: the defaults feel good].
 - Stacks are slightly soft; a particle fully inside another jelly is not pushed out.
 - Faces rotate with the body (an art decision is pending).
@@ -72,9 +74,12 @@ See `docs/architecture/soft-body-architecture.md`. In brief:
 |---|---|
 | `--headless --editor --quit` (editor load) | PASS [V], no errors |
 | `--headless --quit-after 300/600` (main scene) | PASS [V], no errors |
-| `tests/run_tests.gd` | PASS [V], 44/44 |
+| `tests/run_tests.gd` | PASS [V], 43 check lines + summary (re-run 2026-11-23; the earlier "44" probably counted the summary line [A]) |
 | `tests/capture_screens.gd` (windowed, 11 screenshots inspected) | PASS [V] |
 | Physics cost, 10 jellies × 20 particles | 4.6–6.2 ms/tick across runs [V] |
+| `tests/run_collision_tests.gd` (SESSION-003, default settings) | **PASS** [V]: ALL COLLISION TESTS PASSED (~10 min full; `-- quick` ~1.5 min). Same suite on the old behaviour (`-- recovery=0 spawnlegacy`): 35 checks FAIL; limiter alone (SESSION-002): 27 FAIL |
+| Grab limiter: 300 px pointer-jump time | 42 ticks to 9 ticks (limit 84) [V] |
+| `tests/profile_physics.gd` whole tick (min of 3 runs, recovery on) | 10 jellies 5.20 ms settled / 4.86 dragging (+5% / +9% vs the SESSION-002 baseline); 16 jellies 8.75 / 8.42 ms (+13% / ~+9%) [V, desktop only] |
 | Manual mouse/touch playtest | NOT RUN |
 | Android / iOS / Web | NOT RUN |
 
@@ -86,5 +91,6 @@ See `docs/architecture/soft-body-architecture.md`. In brief:
 - `.godot/` is ignored. `*.uid` and `icon.svg.import` are committed with the sources.
 
 ## 12. Immediate next steps
-1. Owner: playtest the Jelly Lab (manual plan in SESSION-001 §9). Decide face orientation and whether the defaults feel right.
-2. Then plan Milestone 2 (Jelly Merge Lab) through the INSPECT → PLAN → APPROVE workflow.
+1. Owner: review SESSION-003 (results, evidence images in `images/step3_*.png`) before any merge work. Do not start the merge mechanic until reviewed.
+2. Owner: playtest the Jelly Lab (drag, spawn-spam, piles) on desktop and a phone; mobile cost of 16 jellies is the open risk. (manual plan in SESSION-001 §9). Decide face orientation and whether the defaults feel right.
+3. Then plan Milestone 2 (Jelly Merge Lab) through the INSPECT → PLAN → APPROVE workflow.

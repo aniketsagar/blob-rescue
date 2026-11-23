@@ -7,8 +7,9 @@ extends Node
 ##      restitution/friction (velocity response).
 ##      Then the weak smoothing constraints (bending, shape memory) once.
 ##   2. `iterations` passes of: stiff internal constraints (edges, area),
-##      pointer grab, boundary projection.
-##   3. One jelly-vs-jelly collision pass (AABB culled), then boundaries again.
+##      pointer grab (displacement-limited, see GrabConstraint), boundary projection.
+##   3. One jelly-vs-jelly collision pass (AABB culled): particle contacts, then
+##      deep-penetration recovery in both directions; then boundaries again.
 ## Substepping is cheaper and more stable than adding iterations for stiff,
 ## fast-moving contacts.
 
@@ -20,10 +21,25 @@ signal body_recovered(body: SoftBody2D)
 @export_range(1, 30, 1) var iterations: int = 6
 @export_range(1, 8, 1) var substeps: int = 4
 @export var paused: bool = false
+## Deep-penetration recovery: largest correction per particle per contact pass, in
+## particle radii (see CollisionSolver.recover_embedded). 0 disables recovery.
+@export_range(0.0, 2.0, 0.05) var recovery_cap_factor: float = 1.0
+## How many jelly-vs-jelly contact passes run per substep (the existing schedule is 1).
+@export_range(1, 4, 1) var contact_passes: int = 1
+## Maximum number of times penetration recovery runs after each contact pass. A
+## repeat only happens while the previous pass still recovered a particle.
+@export_range(1, 4, 1) var recovery_passes: int = 2
+## Edge-skin contact (CollisionSolver.resolve_shell_contacts): particles outside another
+## outline but nearer to its edge than this fraction of (ra + rb) are pushed away. 0 = off.
+@export_range(0.0, 1.0, 0.05) var shell_target_factor: float = 1.0
+## Particles closer than this fraction of the contact distance to a particle of another
+## jelly become edge-skin candidates.
+@export_range(0.3, 1.0, 0.05) var shell_gate_factor: float = 0.75
 
 var bodies: Array[SoftBody2D] = []
 var grab := GrabConstraint.new()
 var contacts := CollisionSolver.ContactBuffer.new()
+var _shell := CollisionSolver.ShellBuffer.new()
 ## Wall-clock cost of the last step in microseconds (for the HUD).
 var last_step_usec: int = 0
 ## Average of the last step costs (exponential moving average).
@@ -64,6 +80,7 @@ func step(dt: float) -> void:
 			CollisionSolver.resolve_bounds_with_response(body, bounds, record)
 			ConstraintSolver.solve_substep(body)
 
+		grab.begin_substep()
 		for _i in iters:
 			for body in bodies:
 				ConstraintSolver.solve_iteration(body, iters)
@@ -74,9 +91,31 @@ func step(dt: float) -> void:
 		if bodies.size() > 1:
 			for body in bodies:
 				body.update_bounds()
-			for a in bodies.size():
-				for b in range(a + 1, bodies.size()):
-					CollisionSolver.solve_body_pair(bodies[a], bodies[b], record)
+			for _pass in contact_passes:
+				var use_shell := shell_target_factor > 0.0
+				_shell.clear()
+				for a in bodies.size():
+					for b in range(a + 1, bodies.size()):
+						var pa := bodies[a]
+						var pb := bodies[b]
+						if use_shell:
+							var gate := (pa.particle_radius + pb.particle_radius) * shell_gate_factor
+							CollisionSolver.solve_body_pair(pa, pb, record, _shell, gate * gate)
+						else:
+							CollisionSolver.solve_body_pair(pa, pb, record)
+				if use_shell:
+					CollisionSolver.resolve_shell_contacts(_shell, shell_target_factor, recovery_cap_factor)
+				# Extra recovery passes only run while the previous pass still recovered
+				# something: with nothing embedded a repeat pass cannot find anything
+				# either (positions are unchanged), so this is exact, not approximate.
+				for _r in recovery_passes:
+					var recovered := 0
+					for a in bodies.size():
+						for b in range(a + 1, bodies.size()):
+							recovered += CollisionSolver.recover_embedded(bodies[a], bodies[b], record, recovery_cap_factor)
+							recovered += CollisionSolver.recover_embedded(bodies[b], bodies[a], record, recovery_cap_factor)
+					if recovered == 0:
+						break
 			for body in bodies:
 				CollisionSolver.project_bounds(body, bounds)
 
