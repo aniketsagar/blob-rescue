@@ -1,0 +1,126 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOAK|start|frames=216000|expect=rust|engine_debug=false|os=Windows
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=3600|jellies=7|backend=rust|physics_ms=0.23|objects=1645|static_mb=0.0|failures=0
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=7200|jellies=16|backend=rust|physics_ms=0.70|objects=1721|static_mb=0.0|failures=0
+SOAK|progress|frame=10800|jellies=1|backend=rust|physics_ms=0.05|objects=1601|static_mb=0.0|failures=0
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=14400|jellies=16|backend=rust|physics_ms=0.62|objects=1721|static_mb=0.0|failures=0
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=18000|jellies=7|backend=rust|physics_ms=0.17|objects=1649|static_mb=0.0|failures=0
+SOAK|progress|frame=21600|jellies=9|backend=rust|physics_ms=0.39|objects=1665|static_mb=0.0|failures=0
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=25200|jellies=16|backend=rust|physics_ms=0.36|objects=1721|static_mb=0.0|failures=0
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=28800|jellies=9|backend=rust|physics_ms=0.12|objects=1665|static_mb=0.0|failures=0
+SOAK|progress|frame=32400|jellies=5|backend=rust|physics_ms=0.13|objects=1633|static_mb=0.0|failures=0
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=36000|jellies=9|backend=rust|physics_ms=0.26|objects=1665|static_mb=0.0|failures=0
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=39600|jellies=14|backend=rust|physics_ms=0.29|objects=1705|static_mb=0.0|failures=0
+SOAK|FAIL|frame 40499: body outside the arena [P: (-4.736319, 649.3305), S: (107.224, 107.6111)]
+SOAK|FAIL|frame 40499: body outside the arena [P: (2.12042, 500.0307), S: (107.224, 107.6111)]
+SOAK|FAIL|frame 40499: body outside the arena [P: (374.5589, 678.9541), S: (107.224, 107.6111)]
+SOAK|FAIL|frame 42299: body outside the arena [P: (39.55728, 673.2116), S: (107.5575, 107.7785)]
+SOAK|FAIL|frame 42299: body outside the arena [P: (173.7733, 677.2186), S: (107.5575, 107.7785)]
+SOAK|FAIL|frame 42299: body outside the arena [P: (275.6046, 673.3194), S: (107.5575, 107.7785)]
+SOAK|progress|frame=43200|jellies=2|backend=rust|physics_ms=0.06|objects=1608|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=46800|jellies=2|backend=rust|physics_ms=0.08|objects=1609|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=50400|jellies=5|backend=rust|physics_ms=0.09|objects=1633|static_mb=0.0|failures=6
+SOAK|progress|frame=54000|jellies=2|backend=rust|physics_ms=0.04|objects=1609|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=57600|jellies=16|backend=rust|physics_ms=0.56|objects=1721|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=61200|jellies=5|backend=rust|physics_ms=0.09|objects=1633|static_mb=0.0|failures=6
+SOAK|progress|frame=64800|jellies=16|backend=rust|physics_ms=0.38|objects=1721|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=68400|jellies=9|backend=rust|physics_ms=0.15|objects=1665|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=72000|jellies=16|backend=rust|physics_ms=0.32|objects=1721|static_mb=0.0|failures=6
+SOAK|progress|frame=75600|jellies=3|backend=rust|physics_ms=0.06|objects=1617|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=79200|jellies=16|backend=rust|physics_ms=0.54|objects=1721|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=82800|jellies=16|backend=rust|physics_ms=0.38|objects=1721|static_mb=0.0|failures=6
+SOAK|progress|frame=86400|jellies=16|backend=rust|physics_ms=0.40|objects=1721|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=90000|jellies=13|backend=rust|physics_ms=0.29|objects=1697|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=93600|jellies=2|backend=rust|physics_ms=0.02|objects=1609|static_mb=0.0|failures=6
+SOAK|progress|frame=97200|jellies=16|backend=rust|physics_ms=0.21|objects=1721|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=100800|jellies=16|backend=rust|physics_ms=0.42|objects=1721|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=104400|jellies=11|backend=rust|physics_ms=0.24|objects=1681|static_mb=0.0|failures=6
+SOAK|progress|frame=108000|jellies=9|backend=rust|physics_ms=0.18|objects=1665|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=111600|jellies=10|backend=rust|physics_ms=0.15|objects=1673|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=115200|jellies=7|backend=rust|physics_ms=0.14|objects=1649|static_mb=0.0|failures=6
+SOAK|progress|frame=118800|jellies=7|backend=rust|physics_ms=0.11|objects=1649|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=122400|jellies=16|backend=rust|physics_ms=0.23|objects=1721|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=126000|jellies=16|backend=rust|physics_ms=0.22|objects=1721|static_mb=0.0|failures=6
+SOAK|progress|frame=129600|jellies=15|backend=rust|physics_ms=0.23|objects=1713|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=133200|jellies=16|backend=rust|physics_ms=0.29|objects=1721|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=136800|jellies=1|backend=rust|physics_ms=0.04|objects=1601|static_mb=0.0|failures=6
+SOAK|progress|frame=140400|jellies=16|backend=rust|physics_ms=0.33|objects=1721|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=144000|jellies=2|backend=rust|physics_ms=0.05|objects=1621|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=147600|jellies=16|backend=rust|physics_ms=0.48|objects=1733|static_mb=0.0|failures=6
+SOAK|progress|frame=151200|jellies=3|backend=rust|physics_ms=0.04|objects=1629|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=154800|jellies=13|backend=rust|physics_ms=0.33|objects=1709|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=158400|jellies=16|backend=rust|physics_ms=0.42|objects=1733|static_mb=0.0|failures=6
+SOAK|progress|frame=162000|jellies=6|backend=rust|physics_ms=0.10|objects=1653|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=165600|jellies=16|backend=rust|physics_ms=0.35|objects=1733|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=169200|jellies=16|backend=rust|physics_ms=0.29|objects=1733|static_mb=0.0|failures=6
+SOAK|progress|frame=172800|jellies=11|backend=rust|physics_ms=0.19|objects=1693|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=176400|jellies=7|backend=rust|physics_ms=0.32|objects=1661|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=180000|jellies=7|backend=rust|physics_ms=0.18|objects=1661|static_mb=0.0|failures=6
+SOAK|progress|frame=183600|jellies=3|backend=rust|physics_ms=0.06|objects=1629|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=187200|jellies=16|backend=rust|physics_ms=0.32|objects=1733|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=190800|jellies=12|backend=rust|physics_ms=0.44|objects=1701|static_mb=0.0|failures=6
+SOAK|progress|frame=194400|jellies=9|backend=rust|physics_ms=0.22|objects=1677|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=198000|jellies=16|backend=rust|physics_ms=0.56|objects=1733|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=201600|jellies=8|backend=rust|physics_ms=0.16|objects=1669|static_mb=0.0|failures=6
+SOAK|progress|frame=205200|jellies=9|backend=rust|physics_ms=0.13|objects=1677|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=208800|jellies=8|backend=rust|physics_ms=0.19|objects=1669|static_mb=0.0|failures=6
+SoftBodyWorld: physics backend = rust
+SOAK|progress|frame=212400|jellies=3|backend=rust|physics_ms=0.06|objects=1629|static_mb=0.0|failures=6
+SOAK|progress|frame=216000|jellies=3|backend=rust|physics_ms=0.07|objects=1629|static_mb=0.0|failures=6
+SOAK|FAIL|object count after load 28 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|FAIL|object count after load 29 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|FAIL|object count after load 30 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|FAIL|object count after load 31 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|FAIL|object count after load 32 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|FAIL|object count after load 33 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|FAIL|object count after load 34 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|FAIL|object count after load 35 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|FAIL|object count after load 36 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|FAIL|object count after load 37 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|FAIL|object count after load 38 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|FAIL|object count after load 39 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|FAIL|object count after load 40 is 1615 (load 2: 1599, load 1: 1567)
+SOAK|counts|{"grabbed":1140,"max_jellies":16,"notifications":569,"pauses":196,"rebuilds":138,"recovered":0,"reloads":39,"resets":152,"spawns":2484,"touches":1188}
+SOAK|objects_after_load|[1567, 1599, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1603, 1615, 1615, 1615, 1615, 1615, 1615, 1615, 1615, 1615, 1615, 1615, 1615, 1615]
+SOAK|done|simulated_minutes=60.0|wall_seconds=479|failures=19

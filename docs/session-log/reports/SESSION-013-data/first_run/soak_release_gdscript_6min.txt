@@ -1,0 +1,17 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SOAK|start|frames=21600|expect=gdscript|engine_debug=false|os=Windows
+SoftBodyWorld: physics backend = gdscript
+SOAK|progress|frame=3600|jellies=7|backend=gdscript|physics_ms=3.37|objects=1678|static_mb=0.0|failures=0
+SoftBodyWorld: physics backend = gdscript
+SOAK|progress|frame=7200|jellies=16|backend=gdscript|physics_ms=10.43|objects=1705|static_mb=0.0|failures=0
+SOAK|progress|frame=10800|jellies=1|backend=gdscript|physics_ms=0.69|objects=1655|static_mb=0.0|failures=0
+SoftBodyWorld: physics backend = gdscript
+SOAK|progress|frame=14400|jellies=16|backend=gdscript|physics_ms=11.09|objects=1740|static_mb=0.0|failures=0
+SoftBodyWorld: physics backend = gdscript
+SOAK|progress|frame=18000|jellies=7|backend=gdscript|physics_ms=3.13|objects=1657|static_mb=0.0|failures=0
+SOAK|progress|frame=21600|jellies=9|backend=gdscript|physics_ms=4.83|objects=1671|static_mb=0.0|failures=0
+SOAK|counts|{"grabbed":126,"max_jellies":16,"notifications":67,"pauses":19,"rebuilds":13,"recovered":0,"reloads":3,"resets":16,"spawns":250,"touches":131}
+SOAK|objects_after_load|[1566, 1598, 1602, 1602]
+SOAK|done|simulated_minutes=6.0|wall_seconds=170|failures=0
