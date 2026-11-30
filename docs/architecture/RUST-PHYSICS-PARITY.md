@@ -18,7 +18,7 @@ So no scenario is "identical" in the strictest sense (each contains such values)
 
 **Single phase** (6,000 random cases, 36,000 recovery calls, 60,000 polygon tests): integration, boundary response and projection, bending, shape matching, edges, area, particle contacts including the edge-skin candidate list, edge skin, penetration recovery, grab, iteration stiffness and the point-in-polygon test are **identical**. Only `rotation` differed (102 of 252,000, ≤ 2.2e-16 rad).
 
-Raw output: `docs/session-log/reports/SESSION-008-data/parity_full_windows.txt`.
+Raw output: `docs/session-log/reports/SESSION-008-data/parity_full_windows.txt`. Run again at commit `34213cb` from a fresh clone, after the reference solver had moved into `GDScriptPhysicsBackend`: the same figures (`SESSION-014-data/parity_full_final.txt`).
 
 ## 2. Cause of the remaining differences
 

@@ -4,11 +4,14 @@ JellyPop is a casual physics-based jelly merging game (Suika / 2048 / JellyCar i
 
 User-facing instructions: `README.md`. Current project state: `docs/session-log/BASELINE-STATUS.md`.
 
+**Physics backends:** the solver exists twice, as the GDScript reference (`scripts/physics/`) and as a Rust port (`rust/`, GDExtension) that the Jelly Lab uses when its library is built. Read `docs/architecture/RUST-PHYSICS-ENGINE.md` before changing physics.
+
 ## Environment
 
 - Godot editor: `E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe`. Note that `E:\Godot_v4.7.2-stable_win64.exe` is a **directory**.
 - Console build, for CLI and tests: `E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe`
 - Platform: Windows 11. Bash (Git Bash) and PowerShell are both available.
+- Rust 1.94 or later for the native physics library. Android builds also need NDK r29 and the `aarch64-linux-android` target (`docs/architecture/ANDROID-TOOLCHAIN.md`).
 
 ## Key commands
 
@@ -21,6 +24,13 @@ G="/e/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
 "$G" --path . --script res://tests/capture_screens.gd -- <out_dir>  # windowed screenshots (needs GPU)
 "$G" --headless --path . --script res://tests/tune_sweep.gd         # material feel metrics
 "$G" --headless --path . --script res://tests/profile_physics.gd    # per-component physics cost
+pwsh rust/build.ps1                                                 # native library into bin/ (build before using the Rust backend)
+cargo test --manifest-path rust/Cargo.toml                          # Rust core tests
+"$G" --headless --path . --script res://tests/run_native_backend_tests.gd    # extension, exit 0/1
+"$G" --headless --path . --script res://tests/run_backend_tests.gd           # both backends in the lab, exit 0/1
+"$G" --headless --path . --script res://tests/run_collision_tests.gd -- physics=rust   # or physics=gdscript
+pwsh tests/parity/run_parity.ps1                                    # GDScript vs Rust, about 10 min (-Quick about 2 min)
+cargo run --release --manifest-path rust/Cargo.toml -p jelly_physics_bench   # standalone benchmark
 ```
 
 ## Code conventions
@@ -29,7 +39,8 @@ G="/e/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
 - `scripts/physics/` holds no rendering code; `scripts/rendering/` never writes physics state.
 - Physics hot loops are allocation-free. They alias packed arrays into locals (`var pos := body.positions`), which in Godot 4.7.2 share storage with the body (see the note in `scripts/physics/soft_body_2d.gd`).
 - Document non-obvious physics maths in the doc comment of the class that implements it.
-- No GDExtension/C++ and no third-party dependencies unless explicitly approved.
+- Approved native code: the Rust workspace in `rust/` (core without dependencies; the adapter uses the pinned `godot` crate). No other GDExtension, C++ or third-party dependency unless explicitly approved.
+- A solver change goes into **both** implementations, keeps the Rust numeric rules (32-bit vectors, 64-bit scalars, same order), and is checked with parity, the backend tests and the collision suite on both backends.
 
 ## Development Session Management
 

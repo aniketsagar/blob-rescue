@@ -3,6 +3,24 @@
 **Last updated:** 2026-11-23 (SESSION-003: penetration recovery + spawn validation; SESSION-002 records the baseline and grab limiter)
 **Evidence tags:** [V] verified in SESSION-001 against the current code · [R] reported earlier · [A] assumption. Treat [V] items as [R] in later sessions until they are re-checked.
 
+## 0. Rust physics migration (branch `feature/rust-physics-engine`)
+
+**Updated 2026-12-01 (SESSION-014).** This section is current for the branch. Statements elsewhere in this file that predate it (implementation language, phone performance, latest commit, git status) describe `main` or earlier sessions.
+
+| Area | State |
+|---|---|
+| Rust core, GDExtension, backend switch, Jelly Lab on Rust | Done; verified on Windows [V] |
+| Parity with the GDScript solver | Particle state bit-identical on Windows x86-64; `rotation` differs by under 5e-16 rad [V] |
+| Behaviour and collision suites | Pass on both backends, collision output identical [V] |
+| Desktop physics tick, 16 jellies, release export | GDScript 7.9 ms, Rust 0.29 ms [V] |
+| Android ARM64 | Libraries and test APKs build and pass static checks. **Never run on a device** |
+| Web | No native library; GDScript fallback runs (headless Edge) [V] |
+| iOS, macOS, Linux | Not built |
+| Phone tests, hands-on playtest | **NOT RUN** (`docs/MANUAL-TEST-CHECKLIST.md`) |
+| Merged to `main` | No |
+
+Details: `docs/architecture/RUST-PHYSICS-ENGINE.md`; reports `SESSION-006` to `SESSION-014`.
+
 ## 1. Project overview
 JellyPop is a casual physics-based jelly merging game (Godot 4.7.2, GDScript, GL Compatibility renderer; targets Android, iOS, Web and Windows). The code so far is a reusable 2D soft-body playground, the "Jelly Lab".
 

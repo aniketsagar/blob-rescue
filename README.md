@@ -1,6 +1,6 @@
 # JellyPop: Jelly Lab (Milestone 1)
 
-A 2D soft-body physics playground in **Godot 4.7.2 / GDScript**. It's the foundation for JellyPop, a physics-based jelly merging game. Jellies are real deformable geometry (particles + constraints). They are not rigid circles with squash-and-stretch animation.
+A 2D soft-body physics playground in **Godot 4.7.2 / GDScript**, with the physics solver also ported to **Rust**. It's the foundation for JellyPop, a physics-based jelly merging game. Jellies are real deformable geometry (particles + constraints). They are not rigid circles with squash-and-stretch animation.
 
 Portrait 480×854 viewport, GL Compatibility renderer (targets Android, iOS, Web and Windows).
 
@@ -122,12 +122,35 @@ The sweep (`tests/tune_sweep.gd`) showed that edge stiffness barely changes squa
 
 Press **D** or the **Debug** button to show particles with their collision radii, particle indices, perimeter constraints (green) and bending constraints (blue), AABBs, centroid and rotation axis, contact points (red) and the grab target. The HUD shows FPS, jelly count and physics cost per tick.
 
+## Physics backends
+
+The Jelly Lab runs its physics in Rust when the native library has been built, and otherwise in GDScript. The line at the bottom of the screen shows which: `(rust)` or `(gdscript)`.
+
+Build the library (needs Rust 1.94 or later and the Visual Studio C++ tools):
+
+```powershell
+pwsh rust/build.ps1
+& $godot --headless --path . --import
+```
+
+Without it the game still works, after logging a "dynamic library not found" error at start.
+
+To force a backend, run `& $godot --path . -- physics=gdscript` (or `rust`), or set the project setting `jellypop/physics/backend`.
+
+- **Android:** `pwsh rust/build.ps1 -Android -NdkHome <ndk folder>`, then `pwsh tests/android/export_apk.ps1 -Kind game -OutDir <empty folder>` for debug-signed test APKs. See `docs/architecture/ANDROID-TOOLCHAIN.md`. **Nothing has been run on a phone yet.**
+- **Web:** there is no native library, so GDScript runs. Exclude `bin/*` in the Web export preset to avoid load errors.
+- **iOS, macOS, Linux:** the native library hasn't been built.
+
 ## Tests
 
 ```powershell
 $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 & $godot --headless --path . --import                                  # first time: register classes
 & $godot --headless --path . --script res://tests/run_tests.gd         # 43 checks, exit code 0/1
+cargo test --manifest-path rust/Cargo.toml                             # Rust physics core
+& $godot --headless --path . --script res://tests/run_native_backend_tests.gd   # native extension (build it first)
+& $godot --headless --path . --script res://tests/run_backend_tests.gd          # both backends in the Jelly Lab
+pwsh tests/parity/run_parity.ps1                                       # GDScript against Rust
 & $godot --headless --path . --script res://tests/run_collision_tests.gd   # jelly-vs-jelly interpenetration suite (~7 min; add -- quick for ~1.5 min)
 & $godot --path . --script res://tests/capture_collision_evidence.gd -- C:\tmp\shots   # before/after screenshots of the pile fix (windowed)
 & $godot --path . --script res://tests/capture_screens.gd -- C:\tmp\shots   # windowed screenshots
@@ -151,7 +174,7 @@ $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
 - **Faces rotate with the body**, so a rolled jelly looks sideways. This is physically faithful; keeping faces upright would be an art decision.
 - **Damping** also damps rigid spin, so rolling jellies stop turning fairly quickly.
 - **No render interpolation:** rendering shows the latest 60 Hz physics state, which may look slightly steppy on 120 Hz+ displays.
-- **Performance:** about 0.5 ms per jelly per tick on a desktop (RTX 3070 machine, GDScript). It hasn't been measured on mobile or Web yet. A big pile on a low-end phone may need fewer substeps/particles or a GDExtension later.
+- **Performance:** on a desktop one physics tick for 16 jellies takes about 0.3 ms with the Rust backend and about 8 ms with GDScript. The Rust backend hasn't been measured on a phone, Web runs GDScript, and rendering cost is unchanged.
 - The play area has walls and a floor but no ceiling. A hard fling upward leaves the screen and falls back.
 
 ## Development documentation
@@ -160,6 +183,7 @@ $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
 - `docs/session-log/BASELINE-STATUS.md`: the current project state. Start here.
 - `docs/session-log/reports/`: per-session history (append-only).
 - `docs/architecture/soft-body-architecture.md`: how the physics, rendering and input fit together.
+- `docs/architecture/RUST-PHYSICS-ENGINE.md`: the Rust solver, backends, builds, platforms and rollback.
 - `docs/AI-ASSISTED-DEVELOPMENT-AND-VERIFICATION.md`: workflow and verification standards.
 
 ## Next milestones

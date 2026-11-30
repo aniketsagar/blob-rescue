@@ -1,60 +1,39 @@
 # Handover
 
-**Written:** 2026-11-22, end of SESSION-001 · **Resume:** 2026-11-23 (next session = SESSION-002)
+**Written:** 2026-12-01, after the Rust physics migration (checkpoints 0 to 8).
 
-This file is the short "pick up here" note between sessions. Replace it at the end of each session. History belongs in `reports/`, and the current state in `BASELINE-STATUS.md`.
+This is the short "pick up here" note. History belongs in `reports/`, current state in `BASELINE-STATUS.md`. Replace this file when work pauses.
 
 ## How to resume
-Start the new Claude Code session with:
-
-> Read CLAUDE.md, docs/session-log/HANDOVER.md, BASELINE-STATUS.md and SESSION-001. Check git status, then give me a context summary. Don't start implementing.
-
-Claude Code should then verify the git state (below) and wait for scope approval.
+> Read CLAUDE.md, docs/session-log/HANDOVER.md, BASELINE-STATUS.md, docs/architecture/RUST-PHYSICS-ENGINE.md and SESSION-014. Check git status, then give me a context summary. Don't implement anything until I approve.
 
 ## Where we are
-- **Milestone 1 (Jelly Lab):** implemented and automatically verified. It has **not been hand-playtested**.
-- **Milestone 2 (Jelly Merge Lab):** not started. No scope is agreed; the owner explicitly said not to start it yet.
-- **Documentation system:** in place. That's `CLAUDE.md` and `docs/`, with the [V]/[R]/[A] evidence tags and append-only reports.
+- Branch `feature/rust-physics-engine`, pushed. **Not merged;** `main` is still `6aba44a`.
+- The Jelly Lab runs physics in Rust; the GDScript solver remains as reference and fallback.
+- Everything achievable on this Windows machine is done and verified (`reports/SESSION-006.md` to `SESSION-014.md`).
+- **Android device validation is pending and nobody has playtested.** The brief allows completion only with that marked pending; nothing may be claimed about Android behaviour or speed.
+- **Your earlier work is still uncommitted:** SESSION-004 and SESSION-005 (including the renderer change), the audit, verification and profiling documents, and the other untracked files. The previous handover, about the profiling, is saved as `docs/session-log/HANDOVER-before-rust-migration.md` (untracked); its phone gotchas still apply.
 
-## Git state at handover [V]
-- Branch `main`; local HEAD = `origin/main` = `54bbfaa` (verified with `git fetch` + `git rev-parse`).
-- Commits:
-  - `49be99c`: the whole project
-  - `ce1fe6c`: docs checkpoint
-  - `54bbfaa`: docs consistency audit
-- This file and the small `CLAUDE.md` / `docs/session-log/README.md` edits that reference it were committed and pushed on the owner's instruction, as one documentation-only commit after `54bbfaa`. A file can't contain its own hash, so see `git log -1`. The expected state tomorrow is a clean tree with HEAD = `origin/main`. Verify with `git status -sb`.
+- Committed documents refer to the audit, verification, profiling, SESSION-004 and SESSION-005 documents. Those are **not in git**: a clone elsewhere will not have them until they are committed.
 
-## Verification state
-| Evidence | Status |
-|---|---|
-| Headless editor load and main-scene run, no errors | PASS [V] on 2026-11-22; becomes [R] tomorrow |
-| `tests/run_tests.gd`: 44/44 | PASS [V] on 2026-11-22; becomes [R] tomorrow |
-| Windowed screenshots (`tests/capture_screens.gd`), inspected by Claude | PASS [V] on 2026-11-22; becomes [R] tomorrow |
-| Hands-on mouse/touch play by a person | **NOT RUN** |
-| Android / iOS / Web | **NOT RUN** |
+## Next steps (each needs the owner)
+1. **Connect the M52** and run the device tests in `reports/SESSION-012.md` §6.6: native binaries first (parity and solver speed), then the app. About 30 minutes with the phone unlocked and untouched.
+2. Work through `docs/MANUAL-TEST-CHECKLIST.md`.
+3. Compare the phone results with the targets (16 and 24 jellies ≤ 4 ms, 32 ≤ 6 ms). Rendering is unchanged and was a separate limit.
+4. Decide: merge to `main`; what to commit of the earlier work; whether to publish a signed release.
 
-Quick re-check tomorrow, about 1 minute:
-```bash
-G="/e/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
-"$G" --headless --path . --script res://tests/run_tests.gd   # expect "ALL TESTS PASSED"
-```
+## Gotchas
+- **Build first:** `pwsh rust/build.ps1`. Without the library the game still runs, on GDScript, with only a logged error and warning; check the HUD says `(rust)`.
+- A first `--import` crashes at exit unless the extension is already listed in `.godot/extension_list.cfg`; the build script does that.
+- **Changing the solver:** both implementations, then parity, backend tests and the collision suite.
+- **Switching to `main`:** Git refuses while `docs/architecture/soft-body-architecture.md` has uncommitted changes. Do not force it. On `main`, ignored build outputs (`rust/target`, `bin/`) show as untracked.
+- An Android export of the repository needs the `import_etc2_astc` line in `project.godot`, which is one of the uncommitted changes. `export_apk.ps1` adds it to its copy.
+- The device script (`tests/android/run_on_device.ps1`) has never run against a phone.
+- **Godot path:** `E:\Godot_v4.7.2-stable_win64.exe` is a folder; the CLI is the `..._console.exe` inside it.
+- Line endings are LF. Old reports are append-only.
 
-## Open decisions (owner)
-1. **Feel of the defaults** (squish, wobble, settle time ~3.5 s, drag strength). This needs a playtest; the steps are in SESSION-001 §9.
-2. **Face orientation:** faces currently rotate with the body (physically faithful, but they look sideways after rolling). Should they stay upright instead?
-3. **Milestone 2 scope:** tiers, merge trigger, the merge sequence (compress → absorb → expand → wobble), VFX/SFX. Whether to include the drop and container mechanic now or later.
-4. Whether jelly stacking needs firmer collisions (deep-penetration push-out, inter-jelly friction) before Milestone 2.
+## Machine changes made
+Android NDK r29 in `E:\Android\Sdk\ndk\29.0.14206865` and the Rust target `aarch64-linux-android`. Details and removal: `docs/architecture/ANDROID-TOOLCHAIN.md`.
 
-## Recommended next action
-1. The owner playtests the Jelly Lab (F5 in the editor, or `Godot_v4.7.2-stable_win64.exe --path .`) and reports how it feels, plus decisions 1, 2 and 4.
-2. Claude records the feedback, and proposes a small tuning increment if one is needed (INSPECT → PLAN → APPROVE).
-3. Then plan Milestone 2. Present the plan; don't implement until it's approved.
-
-## Gotchas worth knowing
-- **Godot path:** `E:\Godot_v4.7.2-stable_win64.exe` is a *folder*. Use `...\Godot_v4.7.2-stable_win64_console.exe` for the CLI.
-- **Packed-array aliasing:** physics hot loops write through locals (`var pos := body.positions`). In Godot 4.7.2 these share storage with the body. Don't "fix" this by adding copies, and never `duplicate()` in a hot loop.
-- **Input injection in tests:** use `root.push_input(event, true)` (local coordinates). Without `true` the window stretch transform is applied and clicks miss.
-- **The "Stiffness" parameter means firmness** (shape matching). Perimeter springs are `edge_stiffness` ("Edge stretch"). This rests on measured sweep data (SESSION-001, D-001-2).
-- **Performance budget:** about 5 ms of physics per tick for 10 jellies on the desktop. Measure with `tests/profile_physics.gd` before optimizing anything.
-- **Screenshots:** the first frames of a windowed run are slow (~5 FPS), so wall-clock-timed captures run ahead of the physics. Judge impact behaviour from the headless test.
-- **Docs:** a file can't record its own commit hash; refer to `git log` for the latest docs-only commit. Old reports are append-only; corrections go in a revision section with the original wording quoted.
+## Not under git
+Build outputs (`rust/target`, several GB; `bin/windows`, `bin/android`). Test APKs and logs from this work were in the temporary session folder and may be gone; the scripts recreate them. Raw benchmark and soak data is in `docs/session-log/reports/SESSION-0NN-data/`.

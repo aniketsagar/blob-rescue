@@ -7,8 +7,10 @@ This folder preserves development context across Claude Code sessions.
 | `BASELINE-STATUS.md` | The **current**, authoritative project state | Updated after every meaningful change |
 | `reports/SESSION-NNN.md` | Record of one substantial development session | **Append-only**; never rewritten |
 | `HANDOVER.md` | Short "pick up here" note for the next session: resume prompt, open decisions, gotchas | Replaced when work pauses |
+| `reports/SESSION-NNN-data/` | Raw logs and measurements behind a report | Append-only |
 
 Methodology and verification standards: `../AI-ASSISTED-DEVELOPMENT-AND-VERIFICATION.md`.
+Rust physics migration: `reports/SESSION-006.md` to `SESSION-014.md`, one per checkpoint; engine description in `../architecture/RUST-PHYSICS-ENGINE.md`.
 Architecture: `../architecture/`.
 
 ## Starting a session
