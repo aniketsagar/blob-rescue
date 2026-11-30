@@ -8,3 +8,5 @@ reloadable = true
 ; GDScript solver. Add a platform here only once its library has been built.
 windows.debug.x86_64 = "res://bin/windows/jelly_physics.debug.dll"
 windows.release.x86_64 = "res://bin/windows/jelly_physics.release.dll"
+android.debug.arm64 = "res://bin/android/arm64-v8a/libjelly_physics.debug.so"
+android.release.arm64 = "res://bin/android/arm64-v8a/libjelly_physics.release.so"

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/android/device_benchmark.gd" id="1_device"]
+
+[node name="DeviceBenchmark" type="Node"]
+script = ExtResource("1_device")
