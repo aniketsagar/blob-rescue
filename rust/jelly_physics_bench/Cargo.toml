@@ -5,6 +5,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
+default-run = "jelly_physics_bench"
 
 [dependencies]
 jelly_physics = { path = "../jelly_physics" }
