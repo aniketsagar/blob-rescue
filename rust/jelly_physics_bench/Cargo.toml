@@ -1,0 +1,10 @@
+[package]
+name = "jelly_physics_bench"
+description = "Benchmarks and GDScript parity replay for jelly_physics."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+jelly_physics = { path = "../jelly_physics" }

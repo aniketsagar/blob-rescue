@@ -312,6 +312,14 @@ impl Body {
         self.update_bounds();
     }
 
+    /// Restores derived state recorded elsewhere. Derived state is refreshed once
+    /// per tick, so between ticks it may differ from what the positions imply.
+    pub fn set_derived(&mut self, centroid: Vec2, rotation: f64, aabb: Rect2) {
+        self.centroid = centroid;
+        self.rotation = rotation;
+        self.aabb = aabb;
+    }
+
     /// Mean per-step displacement (Verlet velocity * dt).
     pub fn mean_step_velocity(&self) -> Vec2 {
         let mut sum = Vec2::ZERO;

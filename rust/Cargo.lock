@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "jelly_physics"
 version = "0.1.0"
+
+[[package]]
+name = "jelly_physics_bench"
+version = "0.1.0"
+dependencies = [
+ "jelly_physics",
+]

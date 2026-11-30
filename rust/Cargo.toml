@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["jelly_physics"]
+members = ["jelly_physics", "jelly_physics_bench"]
 
 [workspace.package]
 version = "0.1.0"
