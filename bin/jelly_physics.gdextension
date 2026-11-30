@@ -1,0 +1,10 @@
+[configuration]
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = 4.7
+reloadable = true
+
+[libraries]
+; Built by rust/build.ps1 and not committed. Without them the game falls back to the
+; GDScript solver. Add a platform here only once its library has been built.
+windows.debug.x86_64 = "res://bin/windows/jelly_physics.debug.dll"
+windows.release.x86_64 = "res://bin/windows/jelly_physics.release.dll"

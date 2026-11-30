@@ -8,3 +8,7 @@
 
 # Rust build output (libraries are copied to bin/, see rust/build.ps1)
 /rust/target/
+
+# Native physics libraries (bin/jelly_physics.gdextension is committed)
+/bin/windows/
+/bin/android/
