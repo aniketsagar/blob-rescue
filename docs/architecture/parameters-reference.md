@@ -56,12 +56,13 @@ Defined as exports in `scripts/physics/soft_body_world.gd`. They live on the wor
 | `gravity` | 1400 px/s² | 0–5000 | "Gravity" 0–4000 | Downward acceleration. | `SoftBodyWorld.step` builds the vector and passes it to `VerletIntegrator.integrate` |
 | `iterations` | 6 | 1–30 | "Iterations" 1–20 | Solver passes per substep for edges, area, pointer drag and bounds projection. | `SoftBodyWorld.step` (inner loop); also `GrabConstraint.solve` |
 | `substeps` | 4 | 1–8 | "Substeps" 1–8 | Splits each 60 Hz tick into `substeps` integration steps (`h = dt / substeps`). More = stabler and costlier. | `SoftBodyWorld.step` |
-| `bounds` | `Rect2(14, -4000, 452, 4778)` | n/a | none | Playfield: walls at x = 14 and 466, floor at y = 774, open top (to y = -4000). | `CollisionSolver.resolve_bounds_with_response`, `project_bounds`; `SoftBodyWorld._recover` |
+| `bounds` | `Rect2(14, -4000, 452, 4778)` | n/a | none | Playfield: walls at x = 14 and 466, floor at y = 778, open top (to y = -4000). | `CollisionSolver.resolve_bounds_with_response`, `project_bounds`; `SoftBodyWorld._recover` |
 | `recovery_cap_factor` | 1.0 | 0–2 | none (code / Inspector) | Largest correction per embedded particle per recovery call, in particle radii of the moved body (`cap = particle_radius × factor`, about 7.3 px at the defaults). 0 disables penetration recovery (the pre-Step-3 behaviour, used for A/B tests). Measured: 0.25 and 0.5 left embeds; 1.0 with 2 recovery passes passes the suite; 2.0 also did but corrects more per substep. | `SoftBodyWorld.step` passes it to `CollisionSolver.recover_embedded` |
 | `contact_passes` | 1 | 1–4 | none | Full jelly-vs-jelly contact passes (`solve_body_pair`, then recovery) per substep. 2 improved results about as much as extra recovery passes but cost about +45% on the 10-jelly tick, so it is not used. | `SoftBodyWorld.step` |
 | `recovery_passes` | 2 | 1–4 | none | Maximum recovery rounds after each contact pass; a further round runs only while the previous one recovered a particle, so the steady-state cost is that of one round. | `SoftBodyWorld.step` |
 | `shell_target_factor` | 1.0 | 0–1 | none | Edge-skin contact: a particle outside another outline but nearer to its edge than this fraction of the contact distance `ra + rb` is pushed away (see architecture doc). 0 disables. Measured: 0.6 left stuck crossings; 0.85 failed one speed check; 1.0 passed the whole suite. | `SoftBodyWorld.step` → `CollisionSolver.resolve_shell_contacts` |
 | `shell_gate_factor` | 0.75 | 0.3–1 | none | Candidates for edge-skin contact are particles closer than this fraction of `ra + rb` to a particle of another jelly. Must stay above about 0.71 so every edge crossing yields a candidate. | `SoftBodyWorld.step` → `CollisionSolver.solve_body_pair` |
+| `backend` | `GDSCRIPT` (the Jelly Lab scene sets `AUTO`) | `GDSCRIPT`, `RUST`, `AUTO` | none | Which solver runs the tick. Overridden by `-- physics=gdscript\|rust\|auto` or the project setting `jellypop/physics/backend`. See the architecture document, "Solver backends". | `SoftBodyWorld.current_backend` |
 | `paused` | false | n/a | "Pause" button, Esc | Stops `_physics_process` stepping. | `SoftBodyWorld._physics_process`; toggled by `JellyLab.toggle_pause` |
 
 The physics tick rate (60 Hz) is a Godot project setting (`project.godot`, default `physics/common/physics_ticks_per_second`), not a script value. Godot re-saved `project.godot` and dropped the explicit default (SESSION-001 §4).
@@ -151,6 +152,8 @@ Other rendering values are constants: arena colours and `grid_spacing` / `view_s
 | Jellies pass into each other | `recovery_cap_factor`, `recovery_passes`, `contact_passes`, `shell_target_factor` on `SoftBodyWorld`; `GrabConstraint.max_step_factor` |
 | Spawned jelly overlaps another | `JellyLab.is_spawn_position_valid`, `SPAWN_CANDIDATES` |
 | Constraint maths | `scripts/physics/*_constraint.gd`; overview in `soft-body-architecture.md` |
+
+**Both solvers:** the parameters in sections 1 to 4 mean the same on the Rust backend. The source locations given are those of the GDScript reference; the Rust equivalents are in `rust/jelly_physics/src/`. The floor height in section 2 was corrected from 774 to 778 on 2026-11-30.
 
 ## Known gaps in this reference
 - **Not verified:** I did not read `distance_constraint.gd`, `area_constraint.gd` or `jelly_lab.gd`'s `_unhandled_input` bodies in full. Their parameter wiring above comes from `constraint_solver.gd`, `soft_body_2d.gd` and grep results.

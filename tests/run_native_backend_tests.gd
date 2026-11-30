@@ -12,6 +12,8 @@ const CLASS := &"JellyPhysicsWorld"
 
 var _failures := 0
 var _checks := 0
+## Test sections that ran to their end.
+var _completed := 0
 
 
 func _initialize() -> void:
@@ -31,6 +33,7 @@ func _run() -> void:
 	_test_grab()
 	_test_argument_checks()
 	_test_lifecycle()
+	_check(_completed == 5, "every test section ran to its end (%d of 5)" % _completed)
 	print("")
 	if _failures == 0:
 		print("ALL NATIVE BACKEND TESTS PASSED (%d checks)" % _checks)
@@ -101,6 +104,7 @@ func _test_bodies_and_state() -> void:
 	_check(c > b, "handles are not reused")
 	native.clear()
 	_check(native.body_count() == 0, "clear removes every body")
+	_completed += 1
 
 
 ## The raw native API against the GDScript solver (the full parity check is
@@ -108,6 +112,7 @@ func _test_bodies_and_state() -> void:
 func _test_simulation_against_reference() -> void:
 	print("[simulation through the extension]")
 	var world := SoftBodyWorld.new()
+	world.use_backend(GDScriptPhysicsBackend.new())
 	var native := _new_world()
 	native.set_config(world.bounds, world.gravity, world.iterations, world.substeps, world.recovery_cap_factor,
 			world.contact_passes, world.recovery_passes, world.shell_target_factor, world.shell_gate_factor)
@@ -151,7 +156,7 @@ func _test_simulation_against_reference() -> void:
 			finite = finite and p.is_finite()
 	_check(finite, "state is finite afterwards")
 	world.free()
-
+	_completed += 1
 
 func _test_grab() -> void:
 	print("[grab]")
@@ -175,7 +180,7 @@ func _test_grab() -> void:
 			PackedFloat32Array([1.0, 0.5])) and native.grab_active(), "a patch can be supplied")
 	native.remove_body(h)
 	_check(not native.grab_active(), "removing the grabbed body releases the grab")
-
+	_completed += 1
 
 func _test_argument_checks() -> void:
 	print("[argument checking]  --- expected errors start ---")
@@ -210,7 +215,7 @@ func _test_argument_checks() -> void:
 			"an out-of-range grab index is accepted and ignored, like the reference")
 	native.step(DT)
 	_check(native.positions(h).size() == 20, "stepping with it does not crash")
-
+	_completed += 1
 
 func _working_set_mb() -> float:
 	if OS.get_name() != "Windows":
@@ -271,3 +276,4 @@ func _test_lifecycle() -> void:
 	_check(native.body_count() == 1, "40000 add/remove cycles in one world")
 	if first_memory > 0.0:
 		_check(last_memory - first_memory < 8.0, "and process memory is stable (%.1f -> %.1f MB)" % [first_memory, last_memory])
+	_completed += 1

@@ -64,10 +64,17 @@ func _begin(scenario: String) -> void:
 	if not _w.open(_out.path_join(scenario + ".trace"), "JPT1"):
 		quit(2)
 		return
-	_world = SoftBodyWorld.new()
+	_world = _reference_world()
 	_files += 1
 	print("recording ", scenario)
 	_config()
+
+
+## A world pinned to the reference solver, whatever the command line asks for.
+func _reference_world() -> SoftBodyWorld:
+	var world := SoftBodyWorld.new()
+	world.use_backend(GDScriptPhysicsBackend.new())
+	return world
 
 
 func _end() -> void:
@@ -618,7 +625,7 @@ func _group_phases() -> void:
 
 ## Body states taken from a running, dragged pile.
 func _source_states() -> Array:
-	var world := SoftBodyWorld.new()
+	var world := _reference_world()
 	var shared := SoftBodyParams.new()
 	for i in 12:
 		world.add_body(SoftBody2D.new(shared, _grid_position(i)))

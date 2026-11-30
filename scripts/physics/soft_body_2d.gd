@@ -10,7 +10,9 @@ extends RefCounted
 ## speed (~2x vs repeated property access). In Godot 4 packed arrays held in
 ## variables share their storage, so writes to the local update the body;
 ## verified on 4.7.2 and covered indirectly by tests/run_tests.gd. Never call
-## duplicate() in a hot loop, and never replace the arrays outside build().
+## duplicate() in a hot loop. Only build() and a PhysicsBackend (between solver
+## loops, see physics_backend.gd) may replace the arrays, so do not keep a
+## reference to them across ticks.
 
 var params: SoftBodyParams
 
@@ -23,6 +25,8 @@ var inv_masses := PackedFloat32Array()
 ## the outline by this amount so the visible edge matches the collision edge.
 var particle_radius: float = 0.0
 var particle_count: int = 0
+## Increases every time build() replaces the rest configuration.
+var build_revision: int = 0
 
 # --- Rest configuration ---
 ## Particle offsets from the centroid in the rest pose (used by shape matching).
@@ -54,6 +58,7 @@ func _init(p_params: SoftBodyParams, center: Vector2) -> void:
 ## (Re)creates particles and constraints as a circle around `center`.
 ## Allocates; call only on spawn or when a structural parameter changes.
 func build(center: Vector2, initial_rotation: float = 0.0) -> void:
+	build_revision += 1
 	particle_count = maxi(params.particle_count, 6)
 	var n := particle_count
 	# Choose the ring radius and particle radius so that neighbouring particle

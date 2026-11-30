@@ -14,6 +14,7 @@ position = Vector2(240, 427)
 
 [node name="World" type="Node" parent="."]
 script = ExtResource("2_world")
+backend = 2
 
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("3_arena")

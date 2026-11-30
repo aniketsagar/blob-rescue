@@ -2,19 +2,33 @@ class_name SoftBodyWorld
 extends Node
 ## Owns all soft bodies and steps them together on Godot's fixed physics tick.
 ##
-## Per physics tick (60 Hz) the step is split into `substeps`. Each substep:
-##   1. Verlet-integrate every body, then resolve boundary contacts with
-##      restitution/friction (velocity response).
-##      Then the weak smoothing constraints (bending, shape memory) once.
-##   2. `iterations` passes of: stiff internal constraints (edges, area),
-##      pointer grab (displacement-limited, see GrabConstraint), boundary projection.
-##   3. One jelly-vs-jelly collision pass (AABB culled): particle contacts, then
-##      deep-penetration recovery in both directions; then boundaries again.
-## Substepping is cheaper and more stable than adding iterations for stiff,
-## fast-moving contacts.
+## The solving itself is done by a PhysicsBackend: GDScriptPhysicsBackend (the
+## reference, where the step schedule is documented) or RustPhysicsBackend (the same
+## schedule in native code). The world's properties, bodies, grab and contacts are
+## the same with both.
+##
+## Which backend runs, highest priority first:
+##   1. use_backend()
+##   2. the command-line user argument  -- physics=gdscript|rust|auto
+##   3. the project setting jellypop/physics/backend
+##   4. the `backend` property
+## RUST and AUTO fall back to GDScript, with a warning, if the native library is not
+## loaded.
 
 signal body_recovered(body: SoftBody2D)
 
+enum Backend { GDSCRIPT, RUST, AUTO }
+
+const BACKEND_SETTING := "jellypop/physics/backend"
+const BACKEND_ARGUMENT := "physics="
+
+## Requested solver. Defaults to the reference, so that tools which create a bare
+## world measure it; the Jelly Lab scene asks for AUTO.
+@export var backend: Backend = Backend.GDSCRIPT:
+	set(value):
+		if value != backend:
+			backend = value
+			_solver = null
 ## Play area. Floor = bottom edge, walls = left/right edges, top is open.
 @export var bounds := Rect2(14.0, -4000.0, 452.0, 4778.0)
 @export_range(0.0, 5000.0, 10.0) var gravity: float = 1400.0
@@ -39,11 +53,12 @@ signal body_recovered(body: SoftBody2D)
 var bodies: Array[SoftBody2D] = []
 var grab := GrabConstraint.new()
 var contacts := CollisionSolver.ContactBuffer.new()
-var _shell := CollisionSolver.ShellBuffer.new()
 ## Wall-clock cost of the last step in microseconds (for the HUD).
 var last_step_usec: int = 0
 ## Average of the last step costs (exponential moving average).
 var average_step_usec: float = 0.0
+
+var _solver: PhysicsBackend
 
 
 func add_body(body: SoftBody2D) -> void:
@@ -65,72 +80,74 @@ func _physics_process(delta: float) -> void:
 
 ## Advances the simulation by `dt` seconds. Public so tests can drive it.
 func step(dt: float) -> void:
+	var solver := current_backend()
 	var start := Time.get_ticks_usec()
-	var steps := maxi(substeps, 1)
-	var iters := maxi(iterations, 1)
-	var h := dt / float(steps)
-	var gravity_vector := Vector2(0.0, gravity)
-	contacts.clear()
-
-	for s in steps:
-		var record := contacts if s == steps - 1 else null
-		for body in bodies:
-			# Never move more than one particle radius per substep (anti-tunnelling).
-			VerletIntegrator.integrate(body, gravity_vector, h, body.particle_radius)
-			CollisionSolver.resolve_bounds_with_response(body, bounds, record)
-			ConstraintSolver.solve_substep(body)
-
-		grab.begin_substep()
-		for _i in iters:
-			for body in bodies:
-				ConstraintSolver.solve_iteration(body, iters)
-			grab.solve(iters)
-			for body in bodies:
-				CollisionSolver.project_bounds(body, bounds)
-
-		if bodies.size() > 1:
-			for body in bodies:
-				body.update_bounds()
-			for _pass in contact_passes:
-				var use_shell := shell_target_factor > 0.0
-				_shell.clear()
-				for a in bodies.size():
-					for b in range(a + 1, bodies.size()):
-						var pa := bodies[a]
-						var pb := bodies[b]
-						if use_shell:
-							var gate := (pa.particle_radius + pb.particle_radius) * shell_gate_factor
-							CollisionSolver.solve_body_pair(pa, pb, record, _shell, gate * gate)
-						else:
-							CollisionSolver.solve_body_pair(pa, pb, record)
-				if use_shell:
-					CollisionSolver.resolve_shell_contacts(_shell, shell_target_factor, recovery_cap_factor)
-				# Extra recovery passes only run while the previous pass still recovered
-				# something: with nothing embedded a repeat pass cannot find anything
-				# either (positions are unchanged), so this is exact, not approximate.
-				for _r in recovery_passes:
-					var recovered := 0
-					for a in bodies.size():
-						for b in range(a + 1, bodies.size()):
-							recovered += CollisionSolver.recover_embedded(bodies[a], bodies[b], record, recovery_cap_factor)
-							recovered += CollisionSolver.recover_embedded(bodies[b], bodies[a], record, recovery_cap_factor)
-					if recovered == 0:
-						break
-			for body in bodies:
-				CollisionSolver.project_bounds(body, bounds)
-
-	for body in bodies:
-		if not body.is_state_finite():
-			_recover(body)
-		body.update_derived()
-
+	solver.step(self, dt)
 	last_step_usec = Time.get_ticks_usec() - start
 	average_step_usec = lerpf(average_step_usec, float(last_step_usec), 0.05)
 
 
-## Safety net: a body with NaN/INF state is rebuilt at the top centre instead of
-## corrupting the whole simulation.
-func _recover(body: SoftBody2D) -> void:
+## Runs this world on `solver`, ignoring the argument, setting and property.
+## Used by tests that compare backends.
+func use_backend(solver: PhysicsBackend) -> void:
+	_solver = solver
+
+
+## The backend in use, created on first need.
+func current_backend() -> PhysicsBackend:
+	if _solver == null:
+		_solver = _create_backend(requested_backend())
+		if is_inside_tree():
+			print("SoftBodyWorld: physics backend = ", _solver.backend_name())
+	return _solver
+
+
+## "gdscript" or "rust": what actually runs, after any fallback.
+func backend_name() -> String:
+	return current_backend().backend_name()
+
+
+## The backend asked for by argument, project setting or property.
+func requested_backend() -> Backend:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with(BACKEND_ARGUMENT):
+			return _parsed_or_default(argument.trim_prefix(BACKEND_ARGUMENT), "argument")
+	if ProjectSettings.has_setting(BACKEND_SETTING):
+		return _parsed_or_default(str(ProjectSettings.get_setting(BACKEND_SETTING)), "project setting")
+	return backend
+
+
+## The Backend value named by `text`, or -1.
+static func parse_backend(text: String) -> int:
+	match text.strip_edges().to_lower():
+		"gdscript":
+			return Backend.GDSCRIPT
+		"rust":
+			return Backend.RUST
+		"auto":
+			return Backend.AUTO
+	return -1
+
+
+func _parsed_or_default(text: String, source: String) -> Backend:
+	var value := parse_backend(text)
+	if value < 0:
+		push_warning("SoftBodyWorld: unknown physics backend '%s' in the %s, ignored." % [text, source])
+		return backend
+	return value as Backend
+
+
+func _create_backend(requested: Backend) -> PhysicsBackend:
+	if requested != Backend.GDSCRIPT:
+		if RustPhysicsBackend.is_available():
+			return RustPhysicsBackend.new()
+		push_warning("SoftBodyWorld: native physics library not loaded, using the GDScript solver (build it with rust/build.ps1).")
+	return GDScriptPhysicsBackend.new()
+
+
+## Safety net used by the backends: a body with NaN/INF state is rebuilt at the top
+## centre instead of corrupting the whole simulation.
+func recover_body(body: SoftBody2D) -> void:
 	push_warning("SoftBodyWorld: non-finite soft body state, rebuilding body.")
 	if grab.body == body:
 		grab.release()

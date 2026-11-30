@@ -56,6 +56,20 @@ func is_active() -> bool:
 	return body != null
 
 
+## The grabbed patch, chosen by begin(), for backends that apply the grab
+## themselves: particle indices, offsets from the pointer and weights.
+func patch_indices() -> PackedInt32Array:
+	return _indices
+
+
+func patch_offsets() -> PackedVector2Array:
+	return _offsets
+
+
+func patch_weights() -> PackedFloat32Array:
+	return _weights
+
+
 ## Starts dragging `p_body` at `point`. Returns false if nothing was grabbed.
 func begin(p_body: SoftBody2D, point: Vector2) -> bool:
 	release()

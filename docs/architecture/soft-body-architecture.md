@@ -23,6 +23,20 @@ and binds the renderer.
 - **Gameplay** (`scripts/gameplay/`): orchestration and the future home of game rules (tiers, merging).
 - **UI** (`scripts/ui/debug_panel.gd`): edits `SoftBodyParams` and `SoftBodyWorld` properties live.
 
+## Solver backends
+
+`SoftBodyWorld` keeps the state and delegates each tick to a `PhysicsBackend` (`scripts/physics/backends/`):
+
+| Backend | Class | Runs |
+|---|---|---|
+| `gdscript` | `GDScriptPhysicsBackend` | the reference solver: the schedule described under "Step" below, using the solver classes in `scripts/physics/` |
+| `rust` | `RustPhysicsBackend` → GDExtension class `JellyPhysicsWorld` → crate `jelly_physics` (`rust/`) | the same schedule in native code |
+
+- **State ownership:** `SoftBody2D`, `SoftBodyParams`, `GrabConstraint` and the contact buffer are the state that gameplay, rendering, UI and tests see, whichever backend runs. The Rust backend copies settings, parameters, particle state and the grab to the native world before each step and copies positions, previous positions, derived state and contacts back. Rest structure is copied only when `SoftBody2D.build_revision` changes. A world can switch backend between any two ticks.
+- **Selection** (highest first): `use_backend()`, command-line user argument `-- physics=gdscript|rust|auto`, project setting `jellypop/physics/backend`, the `backend` property. The property defaults to GDScript; `jelly_lab.tscn` sets AUTO. RUST and AUTO fall back to GDScript with a warning when the library is not loaded. The HUD shows the active backend.
+- **Array identity:** the Rust backend replaces `positions` and `prev_positions` each tick, so references to them must not be kept across ticks.
+- **Keeping the two alike:** any solver change must be made in both, then checked with `tests/parity/run_parity.ps1` and `tests/run_backend_tests.gd` (see `RUST-PHYSICS-PARITY.md`).
+
 ## Scene tree
 
 `scenes/main/jelly_lab.tscn`:

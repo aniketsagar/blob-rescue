@@ -1,6 +1,7 @@
 class_name CollisionSolver
 extends RefCounted
-## Collision handling for soft bodies.
+## Collision handling for soft bodies (the reference solver; the Rust port is in
+## rust/jelly_physics/src/collision/).
 ##
 ## 1. Static boundaries (floor, left wall, right wall; open top) as half-spaces.
 ##    resolve_bounds_with_response() runs once per substep right after
@@ -31,6 +32,13 @@ class ContactBuffer:
 		if count < points.size():
 			points[count] = point
 			count += 1
+
+	## Takes over a whole list of contact points, keeping the capacity.
+	func replace(values: PackedVector2Array) -> void:
+		var capacity := points.size()
+		points = values
+		count = mini(values.size(), capacity)
+		points.resize(capacity)
 
 
 ## Fixed-capacity list of (particle, own body, other body) triples: particles that were

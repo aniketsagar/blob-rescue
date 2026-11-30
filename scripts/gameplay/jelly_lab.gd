@@ -42,10 +42,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	hud.text = "FPS %d   jellies %d   physics %.2f ms%s\nDrag: pull/fling   Space: spawn   R: reset\nD: debug   Esc: pause   Tab: panel" % [
+	hud.text = "FPS %d   jellies %d   physics %.2f ms (%s)%s\nDrag: pull/fling   Space: spawn   R: reset\nD: debug   Esc: pause   Tab: panel" % [
 		Engine.get_frames_per_second(),
 		world.bodies.size(),
 		world.average_step_usec / 1000.0,
+		world.backend_name(),
 		"   PAUSED" if world.paused else "",
 	]
 
