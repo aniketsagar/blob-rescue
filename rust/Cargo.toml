@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["jelly_physics"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.94"
+publish = false
+
+# Physics must stay deterministic: no fast-math style flags and no target-cpu
+# tuning here (see docs/architecture/RUST-PHYSICS-MIGRATION-PLAN.md section 3.3).
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+
+# The editor and debug exports load the debug library. Unoptimised physics would be
+# far too slow to play, so it is optimised but keeps debug assertions.
+[profile.dev]
+opt-level = 2
