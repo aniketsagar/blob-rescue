@@ -3,7 +3,7 @@ extends Node2D
 ## Procedural renderer for one soft body. It reads particle positions only and
 ## never writes physics state.
 ##
-## Pipeline per frame (all buffers reused; reallocated only when the particle
+## Pipeline per redraw (all buffers reused; reallocated only when the particle
 ## count changes):
 ##   1. Hull: each particle pushed outward along its vertex normal by the
 ##      particle radius, so the drawn edge matches the collision edge.
@@ -14,18 +14,92 @@ extends Node2D
 ##   4. Inner glass rim, outline, specular highlights, face.
 ##
 ## The node expects an identity transform: positions are in world space.
+##
+## Redraw invalidation (`invalidation_enabled`): Godot keeps a canvas item's last
+## draw commands, so a redraw is requested only when something _draw() reads has
+## changed since _draw() last ran:
+##   - Body state (compared each frame): any particle, the centroid or an AABB corner
+##     more than REDRAW_EPSILON px from where it was drawn; the rotation by more than
+##     the equivalent angle; particle count, particle radius, winding or
+##     params.radius changed at all. The reference is the *drawn* state, so slow
+##     drift accumulates and the picture is never staler than the epsilon.
+##   - Blink: any change of the eye closure.
+##   - Everything else calls invalidate(): the setters below (including `body`) and
+##     returning to the application.
+## queue_redraw() only requests a draw (a hidden node drops the request, and Godot
+## redraws it itself when it is shown), so the drawn state is recorded in _draw().
+## Any new input to _draw() (selection, merge effects, ...) must either be compared
+## in _needs_redraw() or call invalidate() when it changes.
 
-@export var base_color := Color("ff5fa2")
-@export_range(0.0, 1.0, 0.01) var highlight_intensity: float = 0.75
+## Pixels a particle may move from its drawn position before the jelly is redrawn.
+const REDRAW_EPSILON := 0.05
+
+## false = rebuild and redraw every frame (the behaviour before invalidation).
+@export var invalidation_enabled: bool = true:
+	set(value):
+		if value != invalidation_enabled:
+			invalidation_enabled = value
+			invalidate()
+@export var base_color := Color("ff5fa2"):
+	set(value):
+		if value != base_color:
+			base_color = value
+			invalidate()
+@export_range(0.0, 1.0, 0.01) var highlight_intensity: float = 0.75:
+	set(value):
+		if value != highlight_intensity:
+			highlight_intensity = value
+			invalidate()
 ## Fill opacity (1 - transparency).
-@export_range(0.1, 1.0, 0.01) var opacity: float = 0.86
-@export_range(0.0, 10.0, 0.5) var outline_thickness: float = 3.0
+@export_range(0.1, 1.0, 0.01) var opacity: float = 0.86:
+	set(value):
+		if value != opacity:
+			opacity = value
+			invalidate()
+@export_range(0.0, 10.0, 0.5) var outline_thickness: float = 3.0:
+	set(value):
+		if value != outline_thickness:
+			outline_thickness = value
+			invalidate()
 ## Eye radius as a fraction of the jelly radius.
-@export_range(0.0, 0.3, 0.005) var eye_size: float = 0.11
-@export var show_face: bool = true
-@export_range(2, 12, 1) var samples_per_segment: int = 5
+@export_range(0.0, 0.3, 0.005) var eye_size: float = 0.11:
+	set(value):
+		if value != eye_size:
+			eye_size = value
+			invalidate()
+@export var show_face: bool = true:
+	set(value):
+		if value != show_face:
+			show_face = value
+			invalidate()
+@export_range(2, 12, 1) var samples_per_segment: int = 5:
+	set(value):
+		if value != samples_per_segment:
+			samples_per_segment = value
+			invalidate()
 
-var body: SoftBody2D
+var body: SoftBody2D:
+	set(value):
+		if value != body:
+			body = value
+			invalidate()
+
+## Working copy of REDRAW_EPSILON; only the tests change it.
+var redraw_epsilon: float = REDRAW_EPSILON
+## Times _draw() has run, and frames on which no redraw was requested.
+var draw_count: int = 0
+var skip_count: int = 0
+
+# --- What the last _draw() consumed (valid while _dirty is false) ---
+var _dirty: bool = true
+var _drawn_positions := PackedVector2Array()
+var _drawn_centroid := Vector2.ZERO
+var _drawn_rotation: float = 0.0
+var _drawn_aabb := Rect2()
+var _drawn_particle_radius: float = 0.0
+var _drawn_winding_sign: float = 0.0
+var _drawn_rest_radius: float = 0.0
+var _drawn_blink: float = 0.0
 
 var _hull := PackedVector2Array()
 var _outline := PackedVector2Array()  # spline samples + closing point
@@ -42,9 +116,67 @@ func _ready() -> void:
 	_blink_timer = randf_range(1.5, 4.0)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		invalidate()
+
+
+## Forces a redraw. The request stays pending until _draw() has actually run.
+func invalidate() -> void:
+	_dirty = true
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
 	_update_blink(delta)
-	queue_redraw()
+	if not invalidation_enabled or (is_visible_in_tree() and _needs_redraw()):
+		queue_redraw()
+	else:
+		skip_count += 1
+
+
+## True if the picture drawn last would differ (beyond the epsilon) from one drawn now.
+func _needs_redraw() -> bool:
+	if _dirty:
+		return true
+	if body == null:
+		return false
+	if _blink_amount != _drawn_blink \
+			or body.particle_count != _drawn_positions.size() \
+			or body.particle_radius != _drawn_particle_radius \
+			or body.winding_sign != _drawn_winding_sign \
+			or body.params.radius != _drawn_rest_radius:
+		return true
+	var limit := redraw_epsilon * redraw_epsilon
+	var pos := body.positions
+	var drawn := _drawn_positions
+	for i in drawn.size():
+		if pos[i].distance_squared_to(drawn[i]) > limit:
+			return true
+	# Derived values are refreshed separately from the positions (update_derived()),
+	# so they are checked too. Positions within the epsilon move the centroid and
+	# AABB corners by no more than it, and the rotation by less than twice
+	# epsilon / radius.
+	if body.centroid.distance_squared_to(_drawn_centroid) > limit:
+		return true
+	var box := body.aabb
+	var low := (box.position - _drawn_aabb.position).abs()
+	var high := (box.end - _drawn_aabb.end).abs()
+	if maxf(maxf(low.x, low.y), maxf(high.x, high.y)) > redraw_epsilon:
+		return true
+	return absf(angle_difference(_drawn_rotation, body.rotation)) * _drawn_rest_radius > 2.0 * redraw_epsilon
+
+
+func _store_drawn_state() -> void:
+	# duplicate(): a plain assignment would share storage with the live array.
+	_drawn_positions = body.positions.duplicate()
+	_drawn_centroid = body.centroid
+	_drawn_rotation = body.rotation
+	_drawn_aabb = body.aabb
+	_drawn_particle_radius = body.particle_radius
+	_drawn_winding_sign = body.winding_sign
+	_drawn_rest_radius = body.params.radius
+	_drawn_blink = _blink_amount
 
 
 func _update_blink(delta: float) -> void:
@@ -56,7 +188,10 @@ func _update_blink(delta: float) -> void:
 
 
 func _draw() -> void:
+	draw_count += 1
+	_dirty = false
 	if body == null or body.particle_count < 3:
+		_drawn_positions.clear()
 		return
 	_ensure_buffers()
 	_build_hull()
@@ -68,6 +203,8 @@ func _draw() -> void:
 	_draw_highlights(center, extent)
 	if show_face:
 		_draw_face(center, extent)
+	if invalidation_enabled:
+		_store_drawn_state()
 
 
 func _ensure_buffers() -> void:

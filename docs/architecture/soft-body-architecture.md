@@ -1,6 +1,6 @@
 # Soft-Body Architecture (Jelly Lab)
 
-Describes the code as of SESSION-001 (2026-11-22). Update this document when the structure or algorithms change.
+Describes the code as of SESSION-001 (2026-11-22), with the collision sections from SESSION-003 and rendering invalidation from SESSION-005. Update this document when the structure or algorithms change.
 
 ## Layers
 
@@ -134,9 +134,29 @@ The particle and the point `(1-t)e0 + t e1` separate by `Λ(wa + we) = Δ`, and 
 
 `JellyLab.spawn_random()` (used by Space and the Spawn button) picks up to 24 candidate positions (random x, rows `SPAWN_ROW_TRIES` = 3 candidates per height, each row one `params.radius` higher) and accepts the first that passes `JellyLab.is_spawn_position_valid(at)`. A candidate is rejected if its centre is inside an existing jelly's outline, or closer to that outline than `params.radius + body.particle_radius` (new jelly's outer radius plus the existing jelly's particle radius). If no candidate passes, or `max_jellies` is reached, nothing is spawned and `null` is returned; it never falls back to an overlapping spot. Counters `spawn_attempted`, `spawn_accepted`, `spawn_refused_full`, `spawn_refused_no_space` and `spawn_candidates_rejected` are reset by `reset_lab()`. `spawn_jelly(at)` itself does not validate (explicit positions are the caller's business). The physics code is not involved.
 
-## Rendering: `JellyRenderer._draw()`
+## Rendering: `JellyRenderer`
 
-The work buffers are reallocated only when the particle count changes. Each frame:
+### Redraw invalidation (SESSION-005)
+
+Godot keeps a canvas item's last draw commands, so `JellyRenderer` requests a redraw only when something `_draw()` reads has changed since `_draw()` last ran. With `invalidation_enabled = false` it requests one every frame (the earlier behaviour).
+
+| Input | How a change is detected |
+|---|---|
+| Particle positions, centroid, AABB corners | Moved more than `REDRAW_EPSILON` (0.05 px) from the drawn state |
+| Rotation | Changed by more than 2 × epsilon / radius |
+| Particle count, particle radius, winding sign, `params.radius`, blink value | Any change |
+| `body`, `base_color`, `highlight_intensity`, `opacity`, `outline_thickness`, `eye_size`, `show_face`, `samples_per_segment`, `invalidation_enabled` | Setter calls `invalidate()` |
+| Application resumed or focused | `invalidate()` |
+
+- The comparison is against the **drawn** state, so slow drift accumulates and the picture is never staler than the epsilon.
+- `queue_redraw()` is only a request: a hidden node or one outside the tree does not run `_draw()`, and Godot redraws it itself when shown or re-added. The drawn state and the dirty flag are therefore updated only inside `_draw()`.
+- A new input to `_draw()` (selection, merge effects) must be compared in `_needs_redraw()` or call `invalidate()`.
+- `draw_count` and `skip_count` expose the behaviour to tests (`tests/run_render_invalidation_tests.gd`; pixels: `tests/run_render_pixel_tests.gd`).
+- Settled piles of 8 or more jellies keep a sub-pixel jitter (about 0.03 px per tick), so some of them still redraw periodically (SESSION-005).
+
+### `_draw()`
+
+The work buffers are reallocated only when the particle count changes. Each redraw:
 
 1. **Hull:** each particle is offset outward by `particle_radius` along its normal, `(t.y, −t.x)·winding_sign`.
 2. **Outline:** a closed uniform Catmull-Rom spline with `samples_per_segment` samples per segment (5).

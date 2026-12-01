@@ -1,0 +1,124 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 595.79 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3070
+
+viewports (480, 854) (scale 1.00) | NVIDIA GeForce RTX 3070 | variants: reference, eps0, eps0.05, eps0.1, eps0.25, control, original
+  ran fall_collide (150 frames)
+  ran settling (330 frames)
+  ran settled (480 frames)
+  ran drag (150 frames)
+  ran release (240 frames)
+  ran rest_after_release (300 frames)
+  ran spawn (120 frames)
+  ran slow_drift (200 frames)
+  ran appearance (70 frames)
+  ran blink (120 frames)
+  ran rebuild (180 frames)
+  ran hidden (40 frames)
+  ran shown_again (40 frames)
+  ran reset_reassign (90 frames)
+
+frames compared: 2512. 'exact' = byte-identical to the reference; max and rms are channel errors in 0-255 levels.
+variant    scenario                    exact      max worst rms
+eps0       fall_collide            150/150          0     0.000
+eps0       settling                330/330          0     0.000
+eps0       settled                 480/480          0     0.000
+eps0       drag                    150/150          0     0.000
+eps0       release                 240/240          0     0.000
+eps0       rest_after_release      300/300          0     0.000
+eps0       spawn                   120/120          0     0.000
+eps0       slow_drift              200/200          0     0.000
+eps0       appearance               70/70           0     0.000
+eps0       blink                   120/120          0     0.000
+eps0       rebuild                 180/180          0     0.000
+eps0       hidden                   40/40           0     0.000
+eps0       shown_again              40/40           0     0.000
+eps0       reset_reassign           90/90           0     0.000
+eps0       TOTAL exact 2510/2510 | _draw calls 18924 (reference 19878)
+PASS  eps0 is byte-identical to the reference on every frame
+
+eps0.05    fall_collide            150/150          0     0.000
+eps0.05    settling                107/330         24     0.151
+eps0.05    settled                   0/480          9     0.149
+eps0.05    drag                    131/150          8     0.088
+eps0.05    release                 223/240          8     0.111
+eps0.05    rest_after_release       85/300         24     0.152
+eps0.05    spawn                    72/120         20     0.153
+eps0.05    slow_drift                0/200         10     0.275
+eps0.05    appearance               32/70           9     0.161
+eps0.05    blink                   120/120          0     0.000
+eps0.05    rebuild                 178/180          8     0.031
+eps0.05    hidden                   40/40           0     0.000
+eps0.05    shown_again              40/40           0     0.000
+eps0.05    reset_reassign           90/90           0     0.000
+eps0.05    TOTAL exact 1268/2510 | _draw calls 12126 (reference 19878)
+  worst frame (slow_drift): 21404 px differ (5.222%), >8 levels 41, >32 levels 0, >96 levels 0
+
+eps0.1     fall_collide            150/150          0     0.000
+eps0.1     settling                 68/330         24     0.251
+eps0.1     settled                   0/480         16     0.245
+eps0.1     drag                    102/150         14     0.171
+eps0.1     release                 199/240         24     0.205
+eps0.1     rest_after_release       42/300         24     0.232
+eps0.1     spawn                    73/120         21     0.215
+eps0.1     slow_drift                0/200         18     0.522
+eps0.1     appearance               32/70          17     0.309
+eps0.1     blink                   111/120         29     0.082
+eps0.1     rebuild                 159/180         29     0.094
+eps0.1     hidden                   40/40           0     0.000
+eps0.1     shown_again              40/40           0     0.000
+eps0.1     reset_reassign           90/90           0     0.000
+eps0.1     TOTAL exact 1106/2510 | _draw calls 10621 (reference 19878)
+  worst frame (slow_drift): 29549 px differ (7.208%), >8 levels 665, >32 levels 0, >96 levels 0
+
+eps0.25    fall_collide            145/150         44     1.364
+eps0.25    settling                 29/330         37     0.609
+eps0.25    settled                   0/480         35     0.467
+eps0.25    drag                     15/150         38     0.469
+eps0.25    release                 163/240         36     0.488
+eps0.25    rest_after_release        3/300         37     0.593
+eps0.25    spawn                    72/120         32     0.485
+eps0.25    slow_drift                0/200         44     1.170
+eps0.25    appearance               32/70          36     0.764
+eps0.25    blink                    76/120         35     0.456
+eps0.25    rebuild                 101/180         37     0.421
+eps0.25    hidden                   40/40           0     0.000
+eps0.25    shown_again              40/40           0     0.000
+eps0.25    reset_reassign           90/90           0     0.000
+eps0.25    TOTAL exact 806/2510 | _draw calls 8729 (reference 19878)
+  worst frame (fall_collide): 47495 px differ (11.586%), >8 levels 5476, >32 levels 112, >96 levels 0
+
+control    fall_collide              0/150        229    53.003
+control    settling                  0/330        228    20.904
+control    settled                   0/480         67     0.648
+control    drag                      0/150        231    27.192
+control    release                   0/240        229    32.667
+control    rest_after_release        0/300        228    13.753
+control    spawn                     0/120        229    32.601
+control    slow_drift                0/200        229    29.053
+control    appearance               32/70          68     1.210
+control    blink                     6/120        230    18.239
+control    rebuild                   1/180        229    31.236
+control    hidden                   40/40           0     0.000
+control    shown_again              40/40           0     0.000
+control    reset_reassign            1/90         144    11.232
+control    TOTAL exact 120/2510 | _draw calls 1020 (reference 19878)
+  worst frame (fall_collide): 118322 px differ (28.865%), >8 levels 117867, >32 levels 110901, >96 levels 85958
+PASS  control (stale on purpose) is detected as different
+
+original   fall_collide            150/150          0     0.000
+original   settling                330/330          0     0.000
+original   settled                 480/480          0     0.000
+original   drag                    150/150          0     0.000
+original   release                 240/240          0     0.000
+original   rest_after_release      300/300          0     0.000
+original   spawn                   120/120          0     0.000
+original   slow_drift              200/200          0     0.000
+original   appearance               70/70           0     0.000
+original   blink                   120/120          0     0.000
+original   rebuild                 180/180          0     0.000
+original   hidden                   40/40           0     0.000
+original   shown_again              40/40           0     0.000
+original   reset_reassign           90/90           0     0.000
+original   TOTAL exact 2510/2510 | _draw calls 19870 (reference 19878)
+PASS  original is byte-identical to the reference on every frame
+

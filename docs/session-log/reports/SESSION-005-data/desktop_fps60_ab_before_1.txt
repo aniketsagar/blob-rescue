@@ -1,0 +1,67 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 595.79 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3070
+
+INVALIDATION PROFILE  model=MS-7C56 os=Windows | godot 4.7.2-stable (official) | gl_compatibility | NVIDIA GeForce RTX 3070
+refresh 144.0 Hz | window (480, 854) | vsync mode 0 (0=disabled) | max_fps 60 | frames 300 | reps 2
+
+=== 4 jellies ===
+r1 settled original   fps   60.0 | script  1.834 p95  2.317 | RS  1.05 p95  1.39 | tick  1.98 p95  2.31 ms | ticks/f 1.00 | draws/f  4.00 skip   0.0%
+r1 dragging original  fps   60.0 | script  1.706 p95  2.093 | RS  1.03 p95  1.23 | tick  2.11 p95  2.41 ms | ticks/f 1.00 | draws/f  4.00 skip   0.0%
+r1 paused original    fps   60.0 | script  1.605 p95  1.897 | RS  0.97 p95  1.16 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f  4.00 skip   0.0%
+r2 settled original   fps   60.0 | script  1.601 p95  1.918 | RS  0.98 p95  1.19 | tick  1.95 p95  2.25 ms | ticks/f 1.00 | draws/f  4.00 skip   0.0%
+r2 dragging original  fps   60.0 | script  1.580 p95  1.860 | RS  0.98 p95  1.16 | tick  2.10 p95  2.36 ms | ticks/f 1.00 | draws/f  4.00 skip   0.0%
+r2 paused original    fps   60.0 | script  1.640 p95  2.044 | RS  1.05 p95  1.44 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f  4.00 skip   0.0%
+--- 4 jellies: lowest-script run of 2 per case
+MIN 4   settled original   fps   60.0 | script  1.601 p95  1.918 | RS  0.98 p95  1.19 | tick  1.95 p95  2.25 ms | ticks/f 1.00 | draws/f  4.00 skip   0.0%
+MIN 4   dragging original  fps   60.0 | script  1.580 p95  1.860 | RS  0.98 p95  1.16 | tick  2.10 p95  2.36 ms | ticks/f 1.00 | draws/f  4.00 skip   0.0%
+MIN 4   paused original    fps   60.0 | script  1.605 p95  1.897 | RS  0.97 p95  1.16 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f  4.00 skip   0.0%
+
+=== 8 jellies ===
+r1 settled original   fps   60.0 | script  3.271 p95  4.341 | RS  1.65 p95  2.59 | tick  4.34 p95  4.80 ms | ticks/f 1.00 | draws/f  8.00 skip   0.0%
+r1 dragging original  fps   60.0 | script  3.772 p95  6.814 | RS  1.89 p95  3.63 | tick  4.51 p95  6.07 ms | ticks/f 1.00 | draws/f  8.00 skip   0.0%
+r1 paused original    fps   60.0 | script  3.622 p95  5.165 | RS  1.90 p95  3.01 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f  8.00 skip   0.0%
+r2 settled original   fps   60.0 | script  3.114 p95  4.101 | RS  1.46 p95  2.04 | tick  4.30 p95  4.74 ms | ticks/f 1.00 | draws/f  8.00 skip   0.0%
+r2 dragging original  fps   60.0 | script  3.528 p95  5.109 | RS  1.76 p95  2.69 | tick  4.33 p95  5.39 ms | ticks/f 1.00 | draws/f  8.00 skip   0.0%
+r2 paused original    fps   60.0 | script  3.205 p95  4.164 | RS  1.62 p95  2.49 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f  8.00 skip   0.0%
+--- 8 jellies: lowest-script run of 2 per case
+MIN 8   settled original   fps   60.0 | script  3.114 p95  4.101 | RS  1.46 p95  2.04 | tick  4.30 p95  4.74 ms | ticks/f 1.00 | draws/f  8.00 skip   0.0%
+MIN 8   dragging original  fps   60.0 | script  3.528 p95  5.109 | RS  1.76 p95  2.69 | tick  4.33 p95  5.39 ms | ticks/f 1.00 | draws/f  8.00 skip   0.0%
+MIN 8   paused original    fps   60.0 | script  3.205 p95  4.164 | RS  1.62 p95  2.49 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f  8.00 skip   0.0%
+
+=== 10 jellies ===
+r1 settled original   fps   60.0 | script  4.273 p95  5.067 | RS  2.07 p95  2.74 | tick  5.54 p95  6.10 ms | ticks/f 1.00 | draws/f 10.00 skip   0.0%
+r1 dragging original  fps   60.0 | script  4.460 p95  5.790 | RS  2.07 p95  2.99 | tick  5.42 p95  6.30 ms | ticks/f 1.00 | draws/f 10.00 skip   0.0%
+r1 paused original    fps   60.0 | script  4.147 p95  6.210 | RS  2.00 p95  3.38 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f 10.00 skip   0.0%
+r2 settled original   fps   60.0 | script  4.116 p95  5.251 | RS  1.97 p95  2.68 | tick  5.52 p95  6.10 ms | ticks/f 1.00 | draws/f 10.00 skip   0.0%
+r2 dragging original  fps   60.0 | script  4.277 p95  5.312 | RS  2.03 p95  2.84 | tick  5.46 p95  6.30 ms | ticks/f 1.00 | draws/f 10.00 skip   0.0%
+r2 paused original    fps   60.0 | script  4.271 p95  5.825 | RS  2.09 p95  3.34 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f 10.00 skip   0.0%
+--- 10 jellies: lowest-script run of 2 per case
+MIN 10  settled original   fps   60.0 | script  4.116 p95  5.251 | RS  1.97 p95  2.68 | tick  5.52 p95  6.10 ms | ticks/f 1.00 | draws/f 10.00 skip   0.0%
+MIN 10  dragging original  fps   60.0 | script  4.277 p95  5.312 | RS  2.03 p95  2.84 | tick  5.46 p95  6.30 ms | ticks/f 1.00 | draws/f 10.00 skip   0.0%
+MIN 10  paused original    fps   60.0 | script  4.147 p95  6.210 | RS  2.00 p95  3.38 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f 10.00 skip   0.0%
+
+=== 12 jellies ===
+r1 settled original   fps   60.0 | script  4.974 p95  6.836 | RS  2.25 p95  3.70 | tick  6.85 p95  7.80 ms | ticks/f 1.00 | draws/f 12.00 skip   0.0%
+r1 dragging original  fps   59.7 | script  5.471 p95  7.234 | RS  2.46 p95  3.64 | tick  7.02 p95  8.93 ms | ticks/f 1.01 | draws/f 12.00 skip   0.0%
+r1 paused original    fps   60.0 | script  5.038 p95  7.414 | RS  2.34 p95  3.67 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f 12.00 skip   0.0%
+r2 settled original   fps   59.0 | script  4.876 p95  6.755 | RS  2.20 p95  3.45 | tick  6.86 p95  8.55 ms | ticks/f 1.01 | draws/f 12.00 skip   0.0%
+r2 dragging original  fps   60.0 | script  4.713 p95  5.728 | RS  2.03 p95  2.62 | tick  6.61 p95  7.79 ms | ticks/f 1.00 | draws/f 12.00 skip   0.0%
+r2 paused original    fps   60.0 | script  4.782 p95  5.724 | RS  2.21 p95  3.04 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f 12.00 skip   0.0%
+--- 12 jellies: lowest-script run of 2 per case
+MIN 12  settled original   fps   59.0 | script  4.876 p95  6.755 | RS  2.20 p95  3.45 | tick  6.86 p95  8.55 ms | ticks/f 1.01 | draws/f 12.00 skip   0.0%
+MIN 12  dragging original  fps   60.0 | script  4.713 p95  5.728 | RS  2.03 p95  2.62 | tick  6.61 p95  7.79 ms | ticks/f 1.00 | draws/f 12.00 skip   0.0%
+MIN 12  paused original    fps   60.0 | script  4.782 p95  5.724 | RS  2.21 p95  3.04 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f 12.00 skip   0.0%
+
+=== 16 jellies ===
+r1 settled original   fps   55.8 | script  5.708 p95  6.942 | RS  2.27 p95  2.88 | tick  9.02 p95  9.51 ms | ticks/f 1.08 | draws/f 16.00 skip   0.0%
+r1 dragging original  fps   46.2 | script  6.599 p95  9.519 | RS  2.63 p95  4.24 | tick  9.25 p95 11.45 ms | ticks/f 1.30 | draws/f 16.00 skip   0.0%
+r1 paused original    fps   60.0 | script  7.398 p95 10.338 | RS  3.39 p95  5.02 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f 16.00 skip   0.0%
+r2 settled original   fps   49.9 | script  6.252 p95  8.020 | RS  2.55 p95  3.65 | tick  9.24 p95 10.31 ms | ticks/f 1.20 | draws/f 16.00 skip   0.0%
+r2 dragging original  fps   56.5 | script  5.856 p95  6.983 | RS  2.25 p95  3.12 | tick  8.94 p95 10.31 ms | ticks/f 1.06 | draws/f 16.00 skip   0.0%
+r2 paused original    fps   60.0 | script  6.556 p95  8.932 | RS  2.90 p95  4.39 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f 16.00 skip   0.0%
+--- 16 jellies: lowest-script run of 2 per case
+MIN 16  settled original   fps   55.8 | script  5.708 p95  6.942 | RS  2.27 p95  2.88 | tick  9.02 p95  9.51 ms | ticks/f 1.08 | draws/f 16.00 skip   0.0%
+MIN 16  dragging original  fps   56.5 | script  5.856 p95  6.983 | RS  2.25 p95  3.12 | tick  8.94 p95 10.31 ms | ticks/f 1.06 | draws/f 16.00 skip   0.0%
+MIN 16  paused original    fps   60.0 | script  6.556 p95  8.932 | RS  2.90 p95  4.39 | tick  0.00 p95  0.00 ms | ticks/f 1.00 | draws/f 16.00 skip   0.0%
+
+DONE

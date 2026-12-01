@@ -1,0 +1,76 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 595.79 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3070
+
+viewports (1080, 1921) (scale 2.25) | NVIDIA GeForce RTX 3070 | variants: reference, eps0, eps0.05, eps0.1, eps0.25, control, original
+  ran fall_collide (150 frames)
+  ran settling (330 frames)
+  ran settled (480 frames)
+  ran drag (150 frames)
+  ran release (240 frames)
+  ran rest_after_release (300 frames)
+  ran spawn (120 frames)
+  ran slow_drift (200 frames)
+  ran appearance (70 frames)
+  ran blink (120 frames)
+  ran rebuild (180 frames)
+  ran hidden (40 frames)
+  ran shown_again (40 frames)
+  ran reset_reassign (90 frames)
+
+== eps0.05  scale 2.25  viewport (1080, 1921)
+frames 2510 | frames with any difference 1264 | largest channel difference 36 | frames containing a pixel >32: 1 | compute_image_metrics disagreements: 0
+max at: slow_drift #47 pixel (633,1382) reference rgb(65,113,131) variant rgb(86,145,167); that frame: >8 11 px, >32 1 px
+pixel-frames compared 5207446800, differing 46220272 (0.8876%)
+  diff   1-1   :     41059881 pixel-frames  88.8352% of differing  0.788484% of all
+  diff   2-4   :      4882388 pixel-frames  10.5633% of differing  0.093758% of all
+  diff   5-8   :       268535 pixel-frames   0.5810% of differing  0.005157% of all
+  diff   9-16  :         8177 pixel-frames   0.0177% of differing  0.000157% of all
+  diff  17-24  :         1286 pixel-frames   0.0028% of differing  0.000025% of all
+  diff  25-32  :            4 pixel-frames   0.0000% of differing  0.000000% of all
+  diff  33-40  :            1 pixel-frames   0.0000% of differing  0.000000% of all
+  diff  41-255 :            0 pixel-frames   0.0000% of differing  0.000000% of all
+most pixels >8 in one frame: 361 (0.017%) at settling #182 | most pixels >32 in one frame: 1 (0.0000%) at slow_drift #47
+per scenario: frames, max, most >8 px in a frame, most >32 px in a frame
+  fall_collide          150    0        0      0
+  settling              330   22      361      0
+  settled               480    9        1      0
+  drag                  150    8        0      0
+  release               240    8        0      0
+  rest_after_release    300   25      277      0
+  spawn                 120   23      262      0
+  slow_drift            200   36       95      1
+  appearance             70    8        0      0
+  blink                 120    0        0      0
+  rebuild               180    0        0      0
+  hidden                 40    0        0      0
+  shown_again            40    0        0      0
+  reset_reassign         90    0        0      0
+
+== eps0.1  scale 2.25  viewport (1080, 1921)
+frames 2510 | frames with any difference 1428 | largest channel difference 36 | frames containing a pixel >32: 1 | compute_image_metrics disagreements: 0
+max at: slow_drift #47 pixel (633,1382) reference rgb(65,113,131) variant rgb(86,145,167); that frame: >8 166 px, >32 1 px
+pixel-frames compared 5207446800, differing 81211487 (1.5595%)
+  diff   1-1   :     67051434 pixel-frames  82.5640% of differing  1.287607% of all
+  diff   2-4   :     11812719 pixel-frames  14.5456% of differing  0.226843% of all
+  diff   5-8   :      2114753 pixel-frames   2.6040% of differing  0.040610% of all
+  diff   9-16  :       226612 pixel-frames   0.2790% of differing  0.004352% of all
+  diff  17-24  :         5882 pixel-frames   0.0072% of differing  0.000113% of all
+  diff  25-32  :           86 pixel-frames   0.0001% of differing  0.000002% of all
+  diff  33-40  :            1 pixel-frames   0.0000% of differing  0.000000% of all
+  diff  41-255 :            0 pixel-frames   0.0000% of differing  0.000000% of all
+most pixels >8 in one frame: 3007 (0.145%) at slow_drift #7 | most pixels >32 in one frame: 1 (0.0000%) at slow_drift #47
+per scenario: frames, max, most >8 px in a frame, most >32 px in a frame
+  fall_collide          150    0        0      0
+  settling              330   26      640      0
+  settled               480   17      277      0
+  drag                  150   14      192      0
+  release               240   25      493      0
+  rest_after_release    300   25      473      0
+  spawn                 120   23      329      0
+  slow_drift            200   36     3007      1
+  appearance             70   16      387      0
+  blink                 120   29       29      0
+  rebuild               180   29       31      0
+  hidden                 40    0        0      0
+  shown_again            40    0        0      0
+  reset_reassign         90    0        0      0
