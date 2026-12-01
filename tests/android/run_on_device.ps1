@@ -40,6 +40,16 @@ if (-not $Serial) {
 function Invoke-Adb { & $Adb -s $Serial @args }
 function Get-Shell([string]$Command) { ((Invoke-Adb shell $Command 2>&1) -join "`n").Trim() }
 
+# Behind a lock screen the app is not shown and the screen switches off mid-run.
+if ((Get-Shell 'dumpsys window | grep isKeyguardShowing') -notmatch 'isKeyguardShowing=false') {
+    throw 'The phone is locked (or its lock state cannot be read). Unlock it and run again.'
+}
+$stayAwake = Get-Shell 'settings get global stay_on_while_plugged_in'
+function Restore-StayAwake {
+    if ($stayAwake -match '^\d+$') { Get-Shell "settings put global stay_on_while_plugged_in $stayAwake" | Out-Null }
+    else { Get-Shell 'settings delete global stay_on_while_plugged_in' | Out-Null }
+}
+
 $cpu = '/sys/devices/system/cpu/cpufreq'
 function Get-Sample {
     $battery = Get-Shell 'dumpsys battery'
@@ -77,8 +87,12 @@ if ($Mode -eq 'native') {
     cargo build --release --target aarch64-linux-android --manifest-path (Join-Path $repo 'rust\Cargo.toml') -p jelly_physics_bench --bins
     if ($LASTEXITCODE) { throw 'cargo build failed' }
     $remote = '/data/local/tmp/jellypop'
+    # The folder is deleted afterwards, so it must not hold anything from before.
+    if (Get-Shell "ls -d $remote 2>/dev/null") { throw "$remote already exists on the phone; inspect and remove it first." }
     Get-Shell "mkdir -p $remote/traces" | Out-Null
     try {
+        Get-Shell 'settings put global stay_on_while_plugged_in 7' | Out-Null
+        Get-Shell 'input keyevent KEYCODE_WAKEUP' | Out-Null
         foreach ($name in 'jelly_physics_bench', 'parity') {
             Invoke-Adb push (Join-Path $repo "rust\target\aarch64-linux-android\release\$name") "$remote/$name" | Out-Null
             Get-Shell "chmod 755 $remote/$name" | Out-Null
@@ -99,7 +113,10 @@ if ($Mode -eq 'native') {
             Receive-Job $job -Wait -AutoRemoveJob
         }
     }
-    finally { Get-Shell "rm -rf /data/local/tmp/jellypop" | Out-Null }
+    finally {
+        Get-Shell "rm -rf /data/local/tmp/jellypop" | Out-Null
+        Restore-StayAwake
+    }
 }
 else {
     if (-not $Apk -or -not (Test-Path $Apk)) { throw 'app mode needs -Apk <file>.' }
@@ -109,7 +126,6 @@ else {
     if (-not $package) { throw 'cannot read the package name from the APK' }
     if ($package -notlike 'com.jellypop.rust*') { throw "refusing to install unexpected package $package" }
     "apk: $Apk`npackage: $package`nsha256: $((Get-FileHash $Apk).Hash)" | Tee-Object (Join-Path $OutDir 'device.txt') -Append
-    $stayAwake = Get-Shell 'settings get global stay_on_while_plugged_in'
     Invoke-Adb install -r $Apk
     if ($LASTEXITCODE) { throw 'install failed' }
     $logFile = Join-Path $OutDir 'logcat.txt'
@@ -118,7 +134,11 @@ else {
         Get-Shell 'settings put global stay_on_while_plugged_in 7' | Out-Null
         Get-Shell 'input keyevent KEYCODE_WAKEUP' | Out-Null
         Get-Shell "am force-stop $package" | Out-Null
-        Get-Shell "monkey -p $package -c android.intent.category.LAUNCHER 1" | Out-Null
+        # Not `monkey`: it can unfreeze screen rotation, a setting change.
+        $activity = (Get-Shell "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER $package") -split "`n" | Select-Object -Last 1
+        if ($activity -notlike "$package/*") { throw "no launcher activity found for $package" }
+        $started = Get-Shell "am start -n $activity"
+        if ($started -match '(?m)^Error') { throw "launch failed: $started" }
         $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
         $done = $false; $tick = 0
         while (-not $done -and (Get-Date) -lt $deadline) {
@@ -138,12 +158,11 @@ else {
     }
     finally {
         Stop-Process -Id $logcat.Id -Force -Confirm:$false -ErrorAction SilentlyContinue
-        if ($stayAwake -match '^\d+$') { Get-Shell "settings put global stay_on_while_plugged_in $stayAwake" | Out-Null }
-        else { Get-Shell 'settings delete global stay_on_while_plugged_in' | Out-Null }
+        Restore-StayAwake
         Get-Shell "am force-stop $package" | Out-Null
     }
     Select-String -Path $logFile -Pattern 'JB\|' | ForEach-Object { $_.Line -replace '^.*?(JB\|)', '$1' } | Set-Content (Join-Path $OutDir 'results.txt')
-    Select-String -Path $logFile -Pattern 'limitCPUFreq|FATAL EXCEPTION|Fatal signal|SCRIPT ERROR|E godot' | Set-Content (Join-Path $OutDir 'system_events.txt')
+    Select-String -Path $logFile -Pattern 'limitCPUFreq|FATAL EXCEPTION|Fatal signal|SCRIPT ERROR|E/godot' | Set-Content (Join-Path $OutDir 'system_events.txt')
     "results: $(@(Get-Content (Join-Path $OutDir 'results.txt')).Count) lines; installed package left on the device: $package"
 }
 Get-Sample | Export-Csv $samples -Append -NoTypeInformation
