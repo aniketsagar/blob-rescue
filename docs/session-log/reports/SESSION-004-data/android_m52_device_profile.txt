@@ -1,0 +1,77 @@
+DEVICE PROFILE (diagnosis only)  model=SM-M526B  os=Android
+godot 4.7.2-stable (official) | renderer gl_compatibility | adapter Adreno (TM) 642L
+screen (1080, 2400) refresh 120.0 Hz | window (1080, 2400) | physics 60 Hz, max steps/frame 8
+vsync mode before 1, requested DISABLED, after 1 (0=disabled; if still not 0 the frame rate is display-capped)
+timer overhead 0.099 us/call | frames per case 300
+window mode 3, focused true
+
+=== 4 jellies ===
+A running, overlay off             fps 120.0 | frame ms mean   8.33 p95  13.41 max  18.79 | script mean   2.68 p95   3.77 max   4.40 | RS mean  3.20 p95  6.08 | ticks/frame mean 0.50 max 1
+    physics tick ms: mean 3.65 p95 5.11 max 6.74 | static mem 73.4 MB | objects 1581
+B running, overlay ON              fps  86.0 | frame ms mean  11.63 p95  13.03 max  13.55 | script mean   5.86 p95   6.28 max   6.71 | RS mean  3.04 p95  3.19 | ticks/frame mean 0.70 max 1
+    physics tick ms: mean 3.12 p95 3.21 max 3.27 | static mem 73.6 MB | objects 1601
+C1 paused, shown, overlay ON       fps 103.4 | frame ms mean   9.67 p95  10.04 max  10.28 | script mean   6.04 p95   6.28 max   6.48 | RS mean  3.09 p95  3.25 | ticks/frame mean 0.58 max 1
+C2 paused, shown, overlay off      fps 120.4 | frame ms mean   8.30 p95   9.68 max  10.76 | script mean   3.56 p95   4.22 max   4.61 | RS mean  3.95 p95  5.66 | ticks/frame mean 0.50 max 1
+C3 paused, jellies HIDDEN          fps 120.4 | frame ms mean   8.30 p95   9.57 max  10.56 | script mean   0.36 p95   0.42 max   1.73 | RS mean  6.58 p95  7.81 | ticks/frame mean 0.50 max 1
+D physics-only, settled: tick mean 3044 us  p95 3165  max 9709  (18% of a 16.7 ms tick budget at the mean)
+    area 903 (30%, max 2962) | edges 835 (27%, max 2460) | project bounds (iter) 386 (13%, max 1147) | shape match (weak) 191 (6%, max 621) | bending (weak) 142 (5%, max 463) | integrate 128 (4%, max 447) | bounds response 126 (4%, max 416) | penetration recovery 59 (2%, max 282) | project bounds (contact) 57 (2%, max 153) | finite check + derived 52 (2%, max 106) | pair pass (cull+contacts) 43 (1%, max 213) | update_bounds 34 (1%, max 105) | grab 16 (1%, max 76) | edge-skin resolve 5 (0%, max 26)
+E physics-only, dragging bottom jelly: tick mean 3260 us  p95 3432  max 3711  (20% of a 16.7 ms tick budget at the mean)
+    area 889 (27%, max 974) | edges 828 (25%, max 973) | project bounds (iter) 362 (11%, max 498) | shape match (weak) 189 (6%, max 307) | pair pass (cull+contacts) 168 (5%, max 275) | penetration recovery 149 (5%, max 252) | bending (weak) 140 (4%, max 210) | integrate 128 (4%, max 209) | bounds response 102 (3%, max 144) | grab 88 (3%, max 146) | project bounds (contact) 59 (2%, max 170) | finite check + derived 52 (2%, max 94) | update_bounds 34 (1%, max 136) | edge-skin resolve 9 (0%, max 83)
+window mode 3, focused true
+
+=== 8 jellies ===
+A running, overlay off             fps  80.5 | frame ms mean  12.43 p95  14.85 max  18.04 | script mean   4.15 p95   4.54 max   5.16 | RS mean  2.19 p95  2.45 | ticks/frame mean 0.75 max 1
+    physics tick ms: mean 7.35 p95 7.44 max 8.30 | static mem 74.2 MB | objects 1629
+B running, overlay ON              fps  30.1 | frame ms mean  33.18 p95  34.28 max  35.08 | script mean  12.65 p95  13.61 max  14.31 | RS mean  5.42 p95  5.73 | ticks/frame mean 1.99 max 2
+    physics tick ms: mean 7.16 p95 7.27 max 7.38 | static mem 74.4 MB | objects 1629
+C1 paused, shown, overlay ON       fps  50.4 | frame ms mean  19.83 p95  20.34 max  21.98 | script mean  13.72 p95  14.12 max  15.64 | RS mean  5.52 p95  5.75 | ticks/frame mean 1.19 max 2
+C2 paused, shown, overlay off      fps 120.9 | frame ms mean   8.27 p95   9.41 max  10.06 | script mean   4.64 p95   4.95 max   5.41 | RS mean  3.07 p95  4.40 | ticks/frame mean 0.50 max 1
+C3 paused, jellies HIDDEN          fps 120.3 | frame ms mean   8.32 p95  10.04 max  30.22 | script mean   0.31 p95   0.45 max   1.68 | RS mean  6.85 p95  8.35 | ticks/frame mean 0.50 max 1
+D physics-only, settled: tick mean 7815 us  p95 8159  max 43330  (47% of a 16.7 ms tick budget at the mean)
+    area 1914 (24%, max 11001) | edges 1773 (23%, max 10339) | pair pass (cull+contacts) 808 (10%, max 4049) | penetration recovery 800 (10%, max 3817) | project bounds (iter) 768 (10%, max 4259) | shape match (weak) 422 (5%, max 2492) | bending (weak) 322 (4%, max 2259) | integrate 278 (4%, max 1590) | bounds response 246 (3%, max 1243) | project bounds (contact) 124 (2%, max 763) | finite check + derived 115 (1%, max 612) | update_bounds 75 (1%, max 387) | grab 23 (0%, max 920) | edge-skin resolve 13 (0%, max 58)
+E physics-only, dragging bottom jelly: tick mean 7227 us  p95 8059  max 25989  (43% of a 16.7 ms tick budget at the mean)
+    area 1850 (26%, max 6751) | edges 1704 (24%, max 6610) | project bounds (iter) 718 (10%, max 2351) | penetration recovery 613 (8%, max 1725) | pair pass (cull+contacts) 583 (8%, max 1818) | shape match (weak) 397 (5%, max 1038) | bending (weak) 296 (4%, max 933) | integrate 273 (4%, max 3070) | bounds response 197 (3%, max 473) | finite check + derived 122 (2%, max 3934) | project bounds (contact) 120 (2%, max 280) | grab 102 (1%, max 435) | update_bounds 71 (1%, max 227) | edge-skin resolve 57 (1%, max 683)
+window mode 3, focused true
+
+=== 10 jellies ===
+A running, overlay off             fps  50.7 | frame ms mean  19.73 p95  27.89 max  28.80 | script mean   5.42 p95   6.05 max   6.33 | RS mean  2.62 p95  3.19 | ticks/frame mean 1.18 max 2
+    physics tick ms: mean 9.37 p95 9.54 max 9.71 | static mem 75.1 MB | objects 1643
+B running, overlay ON              fps  18.5 | frame ms mean  54.11 p95  61.42 max  62.49 | script mean  16.66 p95  17.73 max  18.33 | RS mean  6.71 p95  6.98 | ticks/frame mean 3.25 max 4
+    physics tick ms: mean 9.16 p95 9.26 max 9.33 | static mem 75.2 MB | objects 1643
+C1 paused, shown, overlay ON       fps  39.1 | frame ms mean  25.55 p95  26.18 max  27.01 | script mean  18.13 p95  18.55 max  19.37 | RS mean  6.84 p95  7.17 | ticks/frame mean 1.54 max 2
+C2 paused, shown, overlay off      fps 110.5 | frame ms mean   9.05 p95   9.38 max   9.71 | script mean   5.80 p95   6.09 max   6.50 | RS mean  2.71 p95  2.90 | ticks/frame mean 0.54 max 1
+C3 paused, jellies HIDDEN          fps 120.4 | frame ms mean   8.30 p95   9.52 max  10.78 | script mean   0.37 p95   0.44 max   2.19 | RS mean  6.69 p95  7.79 | ticks/frame mean 0.50 max 1
+D physics-only, settled: tick mean 9870 us  p95 11388  max 55570  (59% of a 16.7 ms tick budget at the mean)
+    area 2355 (24%, max 11385) | edges 2176 (22%, max 11817) | pair pass (cull+contacts) 1187 (12%, max 9903) | penetration recovery 1120 (11%, max 6066) | project bounds (iter) 938 (10%, max 4458) | shape match (weak) 507 (5%, max 3966) | bending (weak) 378 (4%, max 2761) | integrate 339 (3%, max 2770) | bounds response 294 (3%, max 3315) | project bounds (contact) 156 (2%, max 1405) | finite check + derived 141 (1%, max 1623) | update_bounds 86 (1%, max 390) | grab 21 (0%, max 222) | edge-skin resolve 16 (0%, max 1524)
+E physics-only, dragging bottom jelly: tick mean 10777 us  p95 13863  max 76064  (65% of a 16.7 ms tick budget at the mean)
+    area 2607 (24%, max 15456) | edges 2513 (23%, max 17844) | penetration recovery 1103 (10%, max 9140) | project bounds (iter) 1035 (10%, max 10377) | pair pass (cull+contacts) 967 (9%, max 5062) | shape match (weak) 594 (6%, max 4683) | bending (weak) 443 (4%, max 2455) | integrate 400 (4%, max 7287) | bounds response 281 (3%, max 1775) | project bounds (contact) 172 (2%, max 2633) | finite check + derived 150 (1%, max 1048) | grab 115 (1%, max 2146) | edge-skin resolve 105 (1%, max 7663) | update_bounds 104 (1%, max 734)
+window mode 3, focused true
+
+=== 12 jellies ===
+A running, overlay off             fps  30.7 | frame ms mean  32.53 p95  33.74 max  36.02 | script mean   6.44 p95   6.92 max   7.73 | RS mean  2.96 p95  3.23 | ticks/frame mean 1.95 max 2
+    physics tick ms: mean 11.41 p95 11.62 max 11.91 | static mem 76.3 MB | objects 1659
+B running, overlay ON              fps   9.3 | frame ms mean 107.05 p95 114.49 max 119.17 | script mean  20.71 p95  21.33 max  24.67 | RS mean 11.76 p95 12.22 | ticks/frame mean 6.42 max 7
+    physics tick ms: mean 11.35 p95 11.48 max 11.71 | static mem 76.4 MB | objects 1659
+C1 paused, shown, overlay ON       fps  31.0 | frame ms mean  32.28 p95  34.04 max  35.39 | script mean  23.38 p95  24.66 max  25.91 | RS mean  8.24 p95  8.75 | ticks/frame mean 1.94 max 3
+C2 paused, shown, overlay off      fps  92.7 | frame ms mean  10.78 p95  11.35 max  12.16 | script mean   7.04 p95   7.40 max   7.98 | RS mean  3.17 p95  3.42 | ticks/frame mean 0.65 max 1
+C3 paused, jellies HIDDEN          fps 120.5 | frame ms mean   8.30 p95   9.03 max   9.50 | script mean   0.34 p95   0.42 max   1.27 | RS mean  6.81 p95  7.58 | ticks/frame mean 0.50 max 1
+D physics-only, settled: tick mean 11616 us  p95 11925  max 17662  (70% of a 16.7 ms tick budget at the mean)
+    area 2723 (23%, max 4469) | edges 2523 (22%, max 4072) | pair pass (cull+contacts) 1506 (13%, max 2073) | penetration recovery 1469 (13%, max 1607) | project bounds (iter) 1085 (9%, max 1727) | shape match (weak) 570 (5%, max 961) | bending (weak) 425 (4%, max 745) | integrate 379 (3%, max 659) | bounds response 316 (3%, max 643) | project bounds (contact) 174 (1%, max 280) | finite check + derived 154 (1%, max 194) | update_bounds 98 (1%, max 160) | grab 18 (0%, max 27) | edge-skin resolve 9 (0%, max 39)
+E physics-only, dragging bottom jelly: tick mean 11243 us  p95 13300  max 14023  (67% of a 16.7 ms tick budget at the mean)
+    area 2713 (24%, max 2950) | edges 2524 (22%, max 2812) | penetration recovery 1380 (12%, max 3042) | pair pass (cull+contacts) 1116 (10%, max 1800) | project bounds (iter) 1052 (9%, max 1152) | shape match (weak) 571 (5%, max 748) | bending (weak) 423 (4%, max 534) | integrate 380 (3%, max 497) | bounds response 269 (2%, max 404) | project bounds (contact) 173 (2%, max 265) | finite check + derived 154 (1%, max 221) | edge-skin resolve 124 (1%, max 812) | grab 102 (1%, max 152) | update_bounds 98 (1%, max 154)
+window mode 3, focused true
+
+=== 16 jellies ===
+A running, overlay off             fps   6.9 | frame ms mean 144.37 p95 145.86 max 149.50 | script mean   8.75 p95   9.63 max  10.27 | RS mean  7.37 p95  7.95 | ticks/frame mean 8.00 max 8
+    physics tick ms: mean 15.80 p95 15.94 max 16.31 | static mem 77.0 MB | objects 1687
+B running, overlay ON              fps   5.8 | frame ms mean 171.08 p95 173.05 max 175.40 | script mean  28.28 p95  29.37 max  31.13 | RS mean 14.14 p95 14.59 | ticks/frame mean 8.00 max 8
+    physics tick ms: mean 15.81 p95 15.97 max 16.33 | static mem 77.2 MB | objects 1687
+C1 paused, shown, overlay ON       fps  22.6 | frame ms mean  44.27 p95  45.82 max  49.69 | script mean  33.01 p95  34.28 max  37.29 | RS mean 10.57 p95 10.92 | ticks/frame mean 2.65 max 3
+C2 paused, shown, overlay off      fps  71.4 | frame ms mean  14.00 p95  14.46 max  14.89 | script mean   9.59 p95   9.97 max  10.47 | RS mean  3.81 p95  4.01 | ticks/frame mean 0.84 max 1
+C3 paused, jellies HIDDEN          fps 120.4 | frame ms mean   8.31 p95   9.53 max  11.64 | script mean   0.37 p95   0.46 max   1.84 | RS mean  6.73 p95  7.87 | ticks/frame mean 0.50 max 1
+D physics-only, settled: tick mean 16192 us  p95 16670  max 21676  (97% of a 16.7 ms tick budget at the mean)
+    area 3649 (23%, max 5283) | edges 3394 (21%, max 4853) | pair pass (cull+contacts) 2357 (15%, max 2654) | penetration recovery 2290 (14%, max 2663) | project bounds (iter) 1439 (9%, max 2058) | shape match (weak) 765 (5%, max 1304) | bending (weak) 570 (4%, max 991) | integrate 507 (3%, max 875) | bounds response 408 (3%, max 665) | project bounds (contact) 230 (1%, max 351) | finite check + derived 205 (1%, max 268) | update_bounds 130 (1%, max 196) | grab 19 (0%, max 36) | edge-skin resolve 9 (0%, max 25)
+E physics-only, dragging bottom jelly: tick mean 15935 us  p95 18228  max 19150  (96% of a 16.7 ms tick budget at the mean)
+    area 3644 (23%, max 3872) | edges 3387 (21%, max 3596) | penetration recovery 2431 (15%, max 4968) | pair pass (cull+contacts) 1828 (11%, max 2667) | project bounds (iter) 1404 (9%, max 1587) | shape match (weak) 761 (5%, max 975) | bending (weak) 568 (4%, max 738) | integrate 506 (3%, max 674) | bounds response 350 (2%, max 462) | project bounds (contact) 231 (1%, max 296) | finite check + derived 205 (1%, max 266) | edge-skin resolve 161 (1%, max 743) | update_bounds 130 (1%, max 222) | grab 106 (1%, max 173)
+
+DONE. Results also in user://device_profile.txt
