@@ -1,0 +1,848 @@
+== 2026-12-02T00:07:52.7096530+05:30 elapsed 9 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1115293333 Realtime: 2031673583
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    88108    88040       12      214    89604   105252    94506     5559
+  Dalvik Heap     9690     9672        0     1654    10672     8866     2722     6144
+ Dalvik Other      932      932        0        1     1336                           
+        Stack      616      616        0        0      620                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     3286     3264       20        0     3596                           
+     .so mmap    39359     1840    36540        2    54888                           
+    .jar mmap     1000        0      312        0    14560                           
+    .apk mmap      136        0       32        0     1448                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2656        0     2648        0     3248                           
+    .oat mmap      426        0       80        0     6236                           
+    .art mmap      680      448        4       78    14024                           
+   Other mmap       12        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2501     2460       24        2     3004                           
+        TOTAL   237137   193048    39672     1951   289932   114118    97228    11703
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    10124                          24696
+         Native Heap:    88040                          89604
+                Code:    41468                          80416
+               Stack:      616                            620
+            Graphics:    85768                          85768
+       Private Other:     6704
+              System:     4417
+             Unknown:                                    8828
+ 
+           TOTAL PSS:   237137            TOTAL RSS:   289932       TOTAL SWAP PSS:     1951
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        6           Activities:        1
+              Assets:       26        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       47
+       Parcel memory:       24         Parcel count:       23
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:08:29.4509573+05:30 elapsed 46 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1115330078 Realtime: 2031710329
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    90364    90336        4       28    91820   106884    94798     6843
+  Dalvik Heap     3010     1220       68       21     7672     8719     2575     6144
+ Dalvik Other      936      920        0        0     1392                           
+        Stack      628      628        0        0      632                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     6974     6952       20        0     7284                           
+     .so mmap    39425     1844    36592        2    55312                           
+    .jar mmap     1023        0      328        0    14620                           
+    .apk mmap      132        0       28        0     1444                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2656        0     2648        0     3248                           
+    .oat mmap      459        0      100        0     6408                           
+    .art mmap     1362      472       12       51    16476                           
+   Other mmap       12        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2541     2460       64        2     3048                           
+        TOTAL   235410   190608    39864      104   296052   115603    97373    12987
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1704                          24148
+         Native Heap:    90336                          91820
+                Code:    41556                          81080
+               Stack:      628                            632
+            Graphics:    85768                          85768
+       Private Other:    10480
+              System:     4938
+             Unknown:                                   12604
+ 
+           TOTAL PSS:   235410            TOTAL RSS:   296052       TOTAL SWAP PSS:      104
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        5         Parcel count:       20
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:09:26.1096668+05:30 elapsed 103 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1115386739 Realtime: 2031766990
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85392    85364        4       28    86848   107164    95222     6706
+  Dalvik Heap     5810     4020       68       21    10472     8735     2591     6144
+ Dalvik Other      956      920        0        0     1424                           
+        Stack      636      636        0        0      640                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7222     7200       20        0     7532                           
+     .so mmap    39570     1844    36700        2    56600                           
+    .jar mmap     1083        0      364        0    14776                           
+    .apk mmap      132        0       28        0     1444                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2664        0     2656        0     3256                           
+    .oat mmap      478        0      112        0     6484                           
+    .art mmap     1371      484        8       51    16480                           
+   Other mmap       12        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2549     2460       72        2     3056                           
+        TOTAL   233763   188704    40032      104   295708   115899    97813    12850
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     4512                          26952
+         Native Heap:    85364                          86848
+                Code:    41712                          82640
+               Stack:      636                            640
+            Graphics:    85768                          85768
+       Private Other:    10744
+              System:     5027
+             Unknown:                                   12860
+ 
+           TOTAL PSS:   233763            TOTAL RSS:   295708       TOTAL SWAP PSS:      104
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        5         Parcel count:       20
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:11:18.5705758+05:30 elapsed 215 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1115499200 Realtime: 2031879450
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85415    85388        4       28    86868   107164    95192     6736
+  Dalvik Heap     2853     1068       60       21     7520     8737     2593     6144
+ Dalvik Other     1084     1048        0        0     1552                           
+        Stack      644      644        0        0      648                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7188     7176        8        0     7496                           
+     .so mmap    39644     1844    36832        2    56624                           
+    .jar mmap     1084        0      364        0    14776                           
+    .apk mmap      138        0       28        0     1444                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2664        0     2656        0     3256                           
+    .oat mmap      485        0      116        0     6488                           
+    .art mmap     1375      488        8       51    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2556     2460       80        2     3064                           
+        TOTAL   231029   185892    40156      104   292912   115901    97785    12880
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1564                          24000
+         Native Heap:    85388                          86868
+                Code:    41848                          82668
+               Stack:      644                            648
+            Graphics:    85768                          85768
+       Private Other:    10836
+              System:     4981
+             Unknown:                                   12960
+ 
+           TOTAL PSS:   231029            TOTAL RSS:   292912       TOTAL SWAP PSS:      104
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        5         Parcel count:       20
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:13:11.0843153+05:30 elapsed 328 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1115611711 Realtime: 2031991961
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85633    85608        4       26    87084   107420    95111     7136
+  Dalvik Heap     2854     1068       60       21     7520     8737     2593     6144
+ Dalvik Other     1068     1024        0        0     1544                           
+        Stack      660      660        0        0      664                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7228     7216        8        0     7536                           
+     .so mmap    39641     1844    36828        2    56812                           
+    .jar mmap     1075        0      356        0    14796                           
+    .apk mmap      137        0       28        0     1444                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2700        0     2692        0     3292                           
+    .oat mmap      485        0      116        0     6492                           
+    .art mmap     1373      488        8       51    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2556     2460       80        2     3064                           
+        TOTAL   231307   186144    40180      102   293424   116157    97704    13280
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1564                          24000
+         Native Heap:    85608                          87084
+                Code:    41872                          82932
+               Stack:      660                            664
+            Graphics:    85768                          85768
+       Private Other:    10852
+              System:     4983
+             Unknown:                                   12976
+ 
+           TOTAL PSS:   231307            TOTAL RSS:   293424       TOTAL SWAP PSS:      102
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:15:03.6405003+05:30 elapsed 440 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1115724276 Realtime: 2032104526
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85661    85636        4       26    87112   107420    95199     7056
+  Dalvik Heap     2842     1056       60       21     7508     8737     2593     6144
+ Dalvik Other     1068     1024        0        0     1544                           
+        Stack      660      660        0        0      664                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7212     7200        8        0     7520                           
+     .so mmap    39641     1844    36828        2    56812                           
+    .jar mmap     1075        0      356        0    14796                           
+    .apk mmap      139        0       28        0     1444                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2700        0     2692        0     3292                           
+    .oat mmap      484        0      116        0     6492                           
+    .art mmap     1373      488        8       51    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2556     2460       80        2     3064                           
+        TOTAL   231308   186144    40180      102   293424   116157    97792    13200
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1552                          23988
+         Native Heap:    85636                          87112
+                Code:    41872                          82932
+               Stack:      660                            664
+            Graphics:    85768                          85768
+       Private Other:    10836
+              System:     4984
+             Unknown:                                   12960
+ 
+           TOTAL PSS:   231308            TOTAL RSS:   293424       TOTAL SWAP PSS:      102
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:16:56.0004982+05:30 elapsed 553 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1115836618 Realtime: 2032216868
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85645    85620        4       26    87096   107420    95084     7171
+  Dalvik Heap     2839     1056       56       21     7508     8722     2578     6144
+ Dalvik Other     1072     1024        0        0     1552                           
+        Stack      660      660        0        0      664                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7228     7216        8        0     7536                           
+     .so mmap    39645     1844    36836        2    56812                           
+    .jar mmap     1073        0      356        0    14796                           
+    .apk mmap      139        0       28        0     1444                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2700        0     2692        0     3292                           
+    .oat mmap      483        0      116        0     6492                           
+    .art mmap     1370      488        8       51    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2556     2460       80        2     3064                           
+        TOTAL   231307   186144    40184      102   293432   116142    97662    13315
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1552                          23988
+         Native Heap:    85620                          87096
+                Code:    41884                          82944
+               Stack:      660                            664
+            Graphics:    85768                          85768
+       Private Other:    10844
+              System:     4979
+             Unknown:                                   12972
+ 
+           TOTAL PSS:   231307            TOTAL RSS:   293432       TOTAL SWAP PSS:      102
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:18:48.3190595+05:30 elapsed 665 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1115948947 Realtime: 2032329197
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85677    85652        4       26    87128   107420    95189     7066
+  Dalvik Heap     2850     1068       56       21     7520     8738     2594     6144
+ Dalvik Other     1088     1028        0        0     1580                           
+        Stack      668      668        0        0      672                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7266     7256        8        0     7576                           
+     .so mmap    39472     1844    36632        2    56736                           
+    .jar mmap      787        0      112        0    14448                           
+    .apk mmap      100        0        0        0     1384                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2704        0     2696        0     3296                           
+    .oat mmap      435        0       76        0     6440                           
+    .art mmap     1369      488        8       51    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2540     2460       64        2     3048                           
+        TOTAL   230853   186240    39656      102   293004   116158    97783    13210
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1564                          24000
+         Native Heap:    85652                          87128
+                Code:    41368                          82432
+               Stack:      668                            672
+            Graphics:    85768                          85768
+       Private Other:    10876
+              System:     4957
+             Unknown:                                   13004
+ 
+           TOTAL PSS:   230853            TOTAL RSS:   293004       TOTAL SWAP PSS:      102
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:20:40.6902886+05:30 elapsed 777 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1116061279 Realtime: 2032441530
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85664    85640        4       26    87116   107420    95220     7035
+  Dalvik Heap     2837     1056       56       21     7508     8722     2578     6144
+ Dalvik Other     1084     1024        0        0     1576                           
+        Stack      668      668        0        0      672                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7246     7236        8        0     7556                           
+     .so mmap    39468     1844    36632        2    56736                           
+    .jar mmap      775        0      112        0    14448                           
+    .apk mmap      100        0        0        0     1384                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2704        0     2696        0     3296                           
+    .oat mmap      432        0       76        0     6440                           
+    .art mmap     1364      488        8       50    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2540     2460       64        2     3048                           
+        TOTAL   230778   186192    39656      101   292956   116142    97798    13179
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1552                          23988
+         Native Heap:    85640                          87116
+                Code:    41368                          82432
+               Stack:      668                            672
+            Graphics:    85768                          85768
+       Private Other:    10852
+              System:     4930
+             Unknown:                                   12980
+ 
+           TOTAL PSS:   230778            TOTAL RSS:   292956       TOTAL SWAP PSS:      101
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:22:33.1441474+05:30 elapsed 890 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1116173750 Realtime: 2032554000
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85680    85656        4       26    87132   107420    95127     7140
+  Dalvik Heap     2849     1072       56       21     7524     8722     2578     6144
+ Dalvik Other     1112     1024        0        0     1632                           
+        Stack      672      672        0        0      676                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7258     7248        8        0     7568                           
+     .so mmap    39469     1844    36632        2    56776                           
+    .jar mmap      760        0       96        0    14480                           
+    .apk mmap       98        0        0        0     1384                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2680        0     2672        0     3272                           
+    .oat mmap      421        0       68        0     6440                           
+    .art mmap     1360      488        8       50    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2544     2460       68        2     3052                           
+        TOTAL   230799   186240    39612      101   293112   116142    97705    13284
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1568                          24004
+         Native Heap:    85656                          87132
+                Code:    41316                          82532
+               Stack:      672                            676
+            Graphics:    85768                          85768
+       Private Other:    10872
+              System:     4947
+             Unknown:                                   13000
+ 
+           TOTAL PSS:   230799            TOTAL RSS:   293112       TOTAL SWAP PSS:      101
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:24:25.6925568+05:30 elapsed 1002 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1116286293 Realtime: 2032666543
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85681    85656        4       26    87132   107420    95217     7051
+  Dalvik Heap     2846     1068       56       21     7520     8739     2595     6144
+ Dalvik Other     1112     1020        0        0     1636                           
+        Stack      672      672        0        0      676                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7282     7272        8        0     7592                           
+     .so mmap    39479     1844    36632        2    56780                           
+    .jar mmap      771        0      108        0    14540                           
+    .apk mmap       99        0        0        0     1384                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2680        0     2672        0     3272                           
+    .oat mmap      427        0       72        0     6472                           
+    .art mmap     1361      488        8       51    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2544     2460       68        2     3052                           
+        TOTAL   230851   186256    39628      102   293232   116159    97812    13195
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1564                          24000
+         Native Heap:    85656                          87132
+                Code:    41328                          82632
+               Stack:      672                            676
+            Graphics:    85768                          85768
+       Private Other:    10896
+              System:     4967
+             Unknown:                                   13024
+ 
+           TOTAL PSS:   230851            TOTAL RSS:   293232       TOTAL SWAP PSS:      102
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:26:18.0438307+05:30 elapsed 1115 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1116398625 Realtime: 2032778875
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85696    85672        4       26    87148   107420    95234     7033
+  Dalvik Heap     2829     1052       56       21     7504     8739     2595     6144
+ Dalvik Other     1112     1020        0        0     1636                           
+        Stack      672      672        0        0      676                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7242     7232        8        0     7552                           
+     .so mmap    39472     1844    36632        2    56780                           
+    .jar mmap      769        0      108        0    14540                           
+    .apk mmap       99        0        0        0     1384                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2680        0     2672        0     3272                           
+    .oat mmap      427        0       72        0     6472                           
+    .art mmap     1359      488        8       50    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2552     2460       76        2     3060                           
+        TOTAL   230805   186216    39636      101   293200   116159    97829    13177
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1548                          23984
+         Native Heap:    85672                          87148
+                Code:    41332                          82636
+               Stack:      672                            676
+            Graphics:    85768                          85768
+       Private Other:    10860
+              System:     4953
+             Unknown:                                   12988
+ 
+           TOTAL PSS:   230805            TOTAL RSS:   293200       TOTAL SWAP PSS:      101
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:28:10.3512195+05:30 elapsed 1227 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1116510938 Realtime: 2032891188
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85704    85680        4       26    87156   107420    95214     7054
+  Dalvik Heap     2834     1056       56       21     7508     8739     2595     6144
+ Dalvik Other     1112     1020        0        0     1636                           
+        Stack      672      672        0        0      676                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7242     7232        8        0     7552                           
+     .so mmap    39451     1844    36624        2    56748                           
+    .jar mmap      746        0      100        0    14484                           
+    .apk mmap       98        0        0        0     1384                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2680        0     2672        0     3272                           
+    .oat mmap      425        0       72        0     6468                           
+    .art mmap     1359      488        8       50    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2552     2460       76        2     3060                           
+        TOTAL   230771   186228    39620      101   293120   116159    97809    13198
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1552                          23988
+         Native Heap:    85680                          87156
+                Code:    41316                          82544
+               Stack:      672                            676
+            Graphics:    85768                          85768
+       Private Other:    10860
+              System:     4923
+             Unknown:                                   12988
+ 
+           TOTAL PSS:   230771            TOTAL RSS:   293120       TOTAL SWAP PSS:      101
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:30:02.7901756+05:30 elapsed 1339 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1116623357 Realtime: 2033003608
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85712    85688        4       26    87164   107420    95177     7090
+  Dalvik Heap     2834     1056       56       21     7508     8739     2595     6144
+ Dalvik Other     1112     1020        0        0     1636                           
+        Stack      672      672        0        0      676                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7258     7248        8        0     7568                           
+     .so mmap    39451     1844    36624        2    56748                           
+    .jar mmap      746        0      100        0    14484                           
+    .apk mmap       98        0        0        0     1384                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2680        0     2672        0     3272                           
+    .oat mmap      425        0       72        0     6468                           
+    .art mmap     1359      488        8       50    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2556     2460       80        2     3064                           
+        TOTAL   230799   186252    39624      101   293148   116159    97772    13234
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1552                          23988
+         Native Heap:    85688                          87164
+                Code:    41316                          82544
+               Stack:      672                            676
+            Graphics:    85768                          85768
+       Private Other:    10880
+              System:     4923
+             Unknown:                                   13008
+ 
+           TOTAL PSS:   230799            TOTAL RSS:   293148       TOTAL SWAP PSS:      101
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:31:55.2549417+05:30 elapsed 1452 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1116735846 Realtime: 2033116096
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85708    85684        4       26    87160   107420    95218     7050
+  Dalvik Heap     2834     1056       56       21     7508     8723     2579     6144
+ Dalvik Other     1112     1020        0        0     1636                           
+        Stack      672      672        0        0      676                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7290     7280        8        0     7600                           
+     .so mmap    39451     1844    36624        2    56748                           
+    .jar mmap      746        0      100        0    14484                           
+    .apk mmap       98        0        0        0     1384                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2680        0     2672        0     3272                           
+    .oat mmap      425        0       72        0     6468                           
+    .art mmap     1359      488        8       50    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2556     2460       80        2     3064                           
+        TOTAL   230827   186280    39624      101   293176   116143    97797    13194
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     1552                          23988
+         Native Heap:    85684                          87160
+                Code:    41316                          82544
+               Stack:      672                            676
+            Graphics:    85768                          85768
+       Private Other:    10912
+              System:     4923
+             Unknown:                                   13040
+ 
+           TOTAL PSS:   230827            TOTAL RSS:   293176       TOTAL SWAP PSS:      101
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0
+== 2026-12-02T00:32:52.7577427+05:30 elapsed 1509 s
+Applications Memory Usage (in Kilobytes):
+Uptime: 1116793335 Realtime: 2033173585
+
+** MEMINFO in pid 12693 [com.jellypop.rustgame.release] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    85692    85668        4       26    87144   107420    95088     7180
+  Dalvik Heap     5818     4040       56       21    10492     8723     2579     6144
+ Dalvik Other      984      892        0        0     1508                           
+        Stack      672      672        0        0      676                           
+       Ashmem       14        0        0        0      488                           
+    Other dev     7226     7216        8        0     7536                           
+     .so mmap    39451     1844    36624        2    56748                           
+    .jar mmap      746        0      100        0    14484                           
+    .apk mmap       98        0        0        0     1384                           
+    .ttf mmap        2        0        0        0       20                           
+    .dex mmap     2680        0     2672        0     3272                           
+    .oat mmap      425        0       72        0     6468                           
+    .art mmap     1359      488        8       50    16480                           
+   Other mmap       11        8        0        0      420                           
+   EGL mtrack    82208    82208        0        0    82208                           
+    GL mtrack     3560     3560        0        0     3560                           
+      Unknown     2556     2460       80        2     3064                           
+        TOTAL   233603   189056    39624      101   295952   116143    97667    13324
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     4536                          26972
+         Native Heap:    85668                          87144
+                Code:    41316                          82544
+               Stack:      672                            676
+            Graphics:    85768                          85768
+       Private Other:    10720
+              System:     4923
+             Unknown:                                   12848
+ 
+           TOTAL PSS:   233603            TOTAL RSS:   295952       TOTAL SWAP PSS:      101
+ 
+ Objects
+               Views:        8         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       25        AssetManagers:        0
+       Local Binders:       13        Proxy Binders:       45
+       Parcel memory:        6         Parcel count:       22
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:        0
+  PAGECACHE_OVERFLOW:        0          MALLOC_SIZE:        0

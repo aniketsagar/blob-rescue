@@ -1,28 +1,28 @@
 # Baseline Status
 
-**Last updated:** 2026-11-23 (SESSION-003: penetration recovery + spawn validation; SESSION-002 records the baseline and grab limiter)
-**Evidence tags:** [V] verified in SESSION-001 against the current code · [R] reported earlier · [A] assumption. Treat [V] items as [R] in later sessions until they are re-checked.
+**Last updated:** 2026-12-02 (SESSION-016: the Rust migration, the renderer's redraw invalidation and the Android validation were integrated into `main`)
+**Evidence tags:** [V] verified, with the session that did it · [M] measured · [R] reported earlier and not re-run · [A] assumption. Treat [V] items as [R] in later sessions until they are re-checked. History lives in `reports/`; this file describes the current state.
 
-## 0. Rust physics migration (branch `feature/rust-physics-engine`)
+## 0. Summary
 
-**Updated 2026-12-01 (SESSION-014).** This section is current for the branch. Statements elsewhere in this file that predate it (implementation language, phone performance, latest commit, git status) describe `main` or earlier sessions.
+JellyPop's Jelly Lab runs its soft-body physics in Rust (GDExtension) with the GDScript solver kept as reference and fallback. The Rust engine is merged into `main`, verified on Windows, and **validated on one Android phone (Galaxy M52 5G, Android 13)**. It is **not declared Android production ready**: screen lock, a hands-on playtest, other devices, release signing and the other platform builds are outstanding.
 
 | Area | State |
 |---|---|
-| Rust core, GDExtension, backend switch, Jelly Lab on Rust | Done; verified on Windows [V] |
-| Parity with the GDScript solver | Particle state bit-identical on Windows x86-64; `rotation` differs by under 5e-16 rad [V] |
-| Behaviour and collision suites | Pass on both backends, collision output identical [V] |
-| Desktop physics tick, 16 jellies, release export | GDScript 7.9 ms, Rust 0.29 ms [V] |
-| Android ARM64 | Libraries and test APKs build and pass static checks. **Never run on a device** |
-| Web | No native library; GDScript fallback runs (headless Edge) [V] |
+| Rust core, GDExtension, backend switch, Jelly Lab on Rust | Done [V, SESSION-014; checks re-run on the final tree in SESSION-016, section 10] |
+| Parity with the GDScript solver | Windows: particle state bit-identical, `rotation` differs by under 5e-16 rad [V, SESSION-014]. ARM64 (quick set against desktop traces): particle state identical, `rotation` up to 4.4e-16 [V, SESSION-015] |
+| Desktop physics tick, 16 jellies, release export | GDScript 7.9 ms, Rust 0.29 ms [M, SESSION-011] |
+| Android ARM64 | **Runs on one phone** [V, SESSION-015]. In the app the Rust tick is 0.55 to 1.74 ms at 16 to 32 jellies (targets 4 and 6 ms); two 25-minute sustained runs stable under the phone's CPU cap with no errors and flat memory; adb-driven interaction and lifecycle checks pass |
+| Renderer redraw invalidation (`invalidation_enabled`, epsilon 0.05 px) | Committed [V, SESSION-005 and SESSION-016]. On the phone, with the CPU capped: settled 16 jellies 70 → 120 FPS, settled 32 jellies 33 → 96 FPS, no change while a 24 or 32 jelly pile moves [M, SESSION-015 §6.5] |
+| Web | No native library; the GDScript fallback runs (headless Edge) [V, SESSION-014] |
 | iOS, macOS, Linux | Not built |
-| Phone tests, hands-on playtest | **NOT RUN** (`docs/MANUAL-TEST-CHECKLIST.md`) |
-| Merged to `main` | No |
+| Hands-on playtest; screen lock or off then resume on a phone | **NOT RUN** (`docs/MANUAL-TEST-CHECKLIST.md`). adb-driven taps are not a playtest |
+| Other devices, Android versions, 16 KB-page devices, release signing, debug APKs on a device | **NOT RUN** or not set up |
 
-Details: `docs/architecture/RUST-PHYSICS-ENGINE.md`; reports `SESSION-006` to `SESSION-014`.
+Details: `docs/architecture/RUST-PHYSICS-ENGINE.md` (section 9.3 for the phone); reports `SESSION-006` to `SESSION-016`.
 
 ## 1. Project overview
-JellyPop is a casual physics-based jelly merging game (Godot 4.7.2, GDScript, GL Compatibility renderer; targets Android, iOS, Web and Windows). The code so far is a reusable 2D soft-body playground, the "Jelly Lab".
+JellyPop is a casual physics-based jelly merging game (Godot 4.7.2, GDScript plus a Rust physics library, GL Compatibility renderer; targets Android, iOS, Web and Windows). The code so far is a reusable 2D soft-body playground, the "Jelly Lab".
 
 ## 2. Current milestone
 **Milestone 1: Jelly Lab.** Implemented and automatically verified. Manual hands-on playtest **pending**.
@@ -32,15 +32,20 @@ Next milestone: **Milestone 2: Jelly Merge Lab** (not started; scope not yet app
 | Area | Status |
 |---|---|
 | Project setup (480×854 portrait, `canvas_items` stretch, Compatibility renderer) | Done [V] |
-| Soft-body physics (Verlet, edges, bending, area, shape matching, substeps) | Done [V] |
+| Soft-body physics (Verlet, edges, bending, area, shape matching, substeps) | Done in GDScript and Rust [V] |
 | Floor and wall collisions with bounce and friction | Done [V] |
 | Jelly-vs-jelly collisions | Particle contacts plus **penetration recovery** and **edge-skin contact** (SESSION-003) [V]; stacks slightly soft |
 | Spawn validation (`JellyLab.spawn_random`) | Done [V] (SESSION-003): never spawns on top of a jelly; refuses when there is no space |
 | Rendering (spline blob, gradient, gloss, face, blink) | Done [V] (screenshots) |
-| Mouse drag, stretch, release, fling | Done [V] (automated input events); feel unverified |
-| Keys R / Space / D / Esc / Tab | Done [V] |
+| Redraw only changed jellies | Done and tested (SESSION-005); committed with the integration |
+| Mouse drag, stretch, release, fling | Done [V] (automated input events, adb drags on the phone); feel unverified |
+| Keys R / Space / D / Esc / Tab and the top-bar buttons | Done [V] (buttons also on the phone, SESSION-015) |
 | Debug overlay and tuning panel (13 parameters) | Done [V] |
-| Manual playtest, phone, Web | **Not done** |
+| Backend switch (`physics=gdscript\|rust\|auto`) | Done [V] |
+| Android test builds and device scripts | Done [V]: `tests/android/export_apk.ps1`, `run_on_device.ps1`, benchmark scene. Debug-signed test APKs only; no release signing, no committed export preset |
+| Performance on phone | Rust tick 0.5 to 1.7 ms. Rendering is the limit for a moving pile of 24 or 32 jellies (script 11 to 20 ms per frame, 33 to 60 FPS); settled piles are cheap. See section 9 |
+| Hands-on playtest (desktop and phone); screen lock then resume | **NOT RUN** |
+| Web, iOS | Not done (Web falls back to GDScript) |
 
 ## 4. Completed features
 - A jelly falls, squashes on impact (min height/width 0.47), keeps its area (≥ 0.96 of rest), rebounds and settles [V] (`tests/run_tests.gd`).
@@ -51,7 +56,7 @@ Next milestone: **Milestone 2: Jelly Merge Lab** (not started; scope not yet app
 - README, the `CLAUDE.md` workflow and this documentation system.
 
 ## 5. Partially implemented
-- **Jelly-vs-jelly:** particle-vs-particle only; no push-out for deep penetration and no friction between jellies.
+- **Jelly-vs-jelly:** particle contacts plus penetration recovery and edge-skin contact (SESSION-003); no friction between jellies; stacks slightly soft.
 - **Appearance:** parameters are exposed in the Inspector (`JellyRenderer` exports) but not in the in-game panel.
 - **Recovery:** the `SoftBodyWorld.body_recovered` signal exists but nothing listens to it.
 
@@ -59,56 +64,86 @@ Next milestone: **Milestone 2: Jelly Merge Lab** (not started; scope not yet app
 - Merge mechanics (tiers, merge sequence, VFX, SFX), Suika-style drop and container, and audio.
 - XPBD solver (the architecture is prepared, but it is not implemented).
 - Render interpolation for displays above 60 Hz.
-- Mobile and Web export presets and profiling.
+- A committed Android export preset (the local `export_presets.cfg` is untracked and at Godot defaults) and release signing; Web and iOS export presets and profiling.
+- Optimisations listed in `RUST-PHYSICS-ENGINE.md` section 14 and `PHYSICS-ALGORITHM-AUDIT.md` (sleeping, broad phase, cheaper state copy), only if measurements ask for them.
 
 ## 7. Architecture
-See `docs/architecture/soft-body-architecture.md`. In brief:
-- `SoftBodyWorld` (Node) steps all `SoftBody2D` bodies (RefCounted, packed arrays) on the 60 Hz physics tick, with 4 substeps and 6 iterations.
-- Constraint classes are driven by `ConstraintSolver`, and collisions by `CollisionSolver`.
-- `JellyRenderer` reads physics state only.
+See `docs/architecture/soft-body-architecture.md` and `docs/architecture/RUST-PHYSICS-ENGINE.md`. In brief:
+- `SoftBodyWorld` (Node) holds the state (`SoftBody2D` bodies, RefCounted, packed arrays) and steps it on the 60 Hz physics tick, with 4 substeps and 6 iterations. The step is delegated to a backend: the GDScript reference solver or Rust through the GDExtension class `JellyPhysicsWorld`.
+- Constraint classes are driven by `ConstraintSolver`, and collisions by `CollisionSolver` (GDScript reference); the Rust crate `rust/jelly_physics` mirrors them.
+- `JellyRenderer` reads physics state only and redraws a jelly only when what it draws has changed.
 - `JellyLab` handles input and orchestration.
 
-## 8. Key technical decisions (details in SESSION-001)
+## 8. Key technical decisions (details in SESSION-001, SESSION-005 and the migration plan)
 - D-001-1: Verlet plus PBD-style constraints with stiffness corrected for the iteration count, structured for later XPBD.
 - D-001-2: The panel's **Stiffness** slider is shape-matching firmness. Perimeter springs are "Edge stretch". Based on measured feel metrics.
-- D-001-3: Weak constraints (bending, shape) run once per substep, stiff ones (edges, area) every iteration. Hot loops use packed-array aliasing. Together these took 10 jellies from 13.8 ms to ~5 ms per tick.
+- D-001-3: Weak constraints (bending, shape) run once per substep, stiff ones (edges, area) every iteration. Hot loops use packed-array aliasing.
 - D-001-4: Damping acts on velocity relative to the body's mean, so falls and throws aren't slowed.
 - D-001-5: The fill is drawn as a triangle fan, which never fails to triangulate.
 - D-001-6: One shared `SoftBodyParams` instance for live tuning.
+- D-005-1: Redraw invalidation compares against the drawn state inside the renderer, with a fixed epsilon of 0.05 px and a switch back to the old behaviour.
+- Rust port: no algorithm, order or parameter changed; 32-bit vectors and 64-bit scalars as in GDScript; the GDScript solver stays as reference (`RUST-PHYSICS-MIGRATION-PLAN.md`).
 
 ## 9. Known bugs and limitations
-- **Jelly tangling (fixed in SESSION-003 for the tested cases) [V]:** penetration recovery plus spawn validation. Collision suite: 35 failing checks before, 0 now. The stuck "edges cross with no particle inside" state seen mid-session is handled by the new edge-skin contact. **Not covered/verified:** mixed jelly sizes, real mouse input, very stretched edges, hand playtest NOT RUN. See SESSION-003 §10.
-- The feel has not been playtested by a human, on desktop or a phone [A: the defaults feel good].
-- Stacks are slightly soft; a particle fully inside another jelly is not pushed out.
-- Faces rotate with the body (an art decision is pending).
-- Damping also damps rigid spin.
-- No render interpolation.
-- No ceiling: a hard upward fling leaves the screen and falls back.
-- `ArenaRenderer.view_size` is hard-coded to 480×854.
-- Performance on mobile and Web is unknown [A: it may need fewer substeps or particles].
+- **Jelly tangling (fixed in SESSION-003 for the tested cases) [V]:** penetration recovery plus spawn validation. Collision suite: 35 failing checks before, 0 now. **Not covered/verified:** mixed jelly sizes, real mouse input, very stretched edges. A tangled jelly was seen once after a scripted drag at 16 jellies in the 2026-11-30 phone profiling (`ANDROID-DEBUG-RELEASE-PROFILING.md`) and has not been investigated [R].
+- The feel has not been played by a human, on desktop or a phone [A: the defaults feel good].
+- Stacks are slightly soft; faces rotate with the body (an art decision is pending); damping also damps rigid spin; no render interpolation; no ceiling (a hard upward fling leaves the screen and falls back); `ArenaRenderer.view_size` is hard-coded to 480×854.
+- Inherited by the Rust port and deliberately unchanged: one NaN particle can spread to other jellies; rebuilding jellies while paused can leave them overlapping a wall until resumed; the engine's object count rose in a few one-off steps in long runs (not identified).
+- Every tick copies all state between Godot and Rust (14 to 26% of the Rust step on desktop).
+- On the phone: the back key quits the game without confirmation; a killed process restarts with fresh state (nothing is saved) [V, SESSION-015].
+- **Phone CPU cap [V, SESSION-015; first found in the 2026-11-30 profiling]:** after about 8 to 11 minutes of continuous load the Galaxy M52's fast cores drop to 1.77 GHz (about 1.35x slower), with battery temperature and Android's thermal status showing nothing; it lifts within about a minute of the load stopping. Whether normal play triggers it is unknown. Compare phone numbers only within the same CPU state.
+- **Performance, Rust backend on the phone [M, SESSION-015, Galaxy M52 5G, release APK, 120 Hz, one run per build]:**
+  - In-app physics tick, ms (whole step): settled 0.55 / 0.81 / 1.13 and dragging 0.67 / 0.87 / 1.26 at 16 / 24 / 32 jellies at full speed; 32 jellies dragging with the CPU capped 1.74 mean (p95 2.1).
+  - Frame rate with the redraw-every-frame renderer (full CPU speed): 16 jellies 87 to 90 FPS, 24: 57 to 59, 32: 43. With the invalidation renderer: settled 16 and 24: 120 (display limit), settled 32: 117; dragging 24 and 32: unchanged (60 and 43). Capped: settled 32: 33 → 96, dragging 32: 32 → 33.
+  - Sustained, 16 jellies, CPU capped, 25 minutes of scripted drags and rest: 68 FPS dragging and 70 at rest (committed renderer), 82 and 120 (invalidation renderer); no errors, flat memory.
+  - Rendering of a moving pile is the limit: script time 11.4 (24) and 15.8 ms (32) per frame at full speed, 16 and 20 ms capped.
+  - Caveats: single runs, an A-then-B order, adb input (two of eight drag starts probably missed), frame data from about a third of each run. `reports/SESSION-015.md` §6 and §7.
+- **Performance, GDScript backend (before the Rust port) [R, SESSION-004 and SESSION-005, same phone, debug builds]:** physics tick 3.7 / 7.4 / 9.4 / 11.4 / 15.8 ms for 4 / 8 / 10 / 12 / 16 jellies; 16 jellies about 7 FPS. SESSION-005's invalidation raised settled FPS (8 jellies 85 → 121, 10: 52 → 92, 12: 32 → 77, 16: 7.2 → 7.5) with no gain while a pile of 10 or more moves; USB power dropped during that run and repetitions varied by more than 10% (`reports/SESSION-005.md` §6, §11). Pixels at epsilon 0.05 against drawing every frame (RTX 3070, 2510 frames): largest channel difference 25 (1x) and 36 (2.25x) of 255; visibility has not been judged by a person. Raw data: `reports/SESSION-004-data/`, `reports/SESSION-005-data/`.
+- Release against debug on the phone: physics 1.33 to 1.36x faster, rendering script 1.07 to 1.15x (`docs/architecture/ANDROID-DEBUG-RELEASE-PROFILING.md`) [R].
+- Web and iOS performance is unknown.
 
-## 10. Verification status (2026-11-22, Windows 11, RTX 3070)
+## 10. Verification status
+Final tree of the integration (SESSION-016), Windows 11, RTX 3070, Godot 4.7.2 [V]:
+
 | Check | Result |
 |---|---|
-| `--headless --editor --quit` (editor load) | PASS [V], no errors |
-| `--headless --quit-after 300/600` (main scene) | PASS [V], no errors |
-| `tests/run_tests.gd` | PASS [V], 43 check lines + summary (re-run 2026-11-23; the earlier "44" probably counted the summary line [A]) |
-| `tests/capture_screens.gd` (windowed, 11 screenshots inspected) | PASS [V] |
-| Physics cost, 10 jellies × 20 particles | 4.6–6.2 ms/tick across runs [V] |
-| `tests/run_collision_tests.gd` (SESSION-003, default settings) | **PASS** [V]: ALL COLLISION TESTS PASSED (~10 min full; `-- quick` ~1.5 min). Same suite on the old behaviour (`-- recovery=0 spawnlegacy`): 35 checks FAIL; limiter alone (SESSION-002): 27 FAIL |
-| Grab limiter: 300 px pointer-jump time | 42 ticks to 9 ticks (limit 84) [V] |
-| `tests/profile_physics.gd` whole tick (min of 3 runs, recovery on) | 10 jellies 5.20 ms settled / 4.86 dragging (+5% / +9% vs the SESSION-002 baseline); 16 jellies 8.75 / 8.42 ms (+13% / ~+9%) [V, desktop only] |
-| Manual mouse/touch playtest | NOT RUN |
-| Android / iOS / Web | NOT RUN |
+| `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings` | PASS |
+| `cargo test` | PASS, 58 tests |
+| `tests/run_tests.gd` | PASS, 43/43 |
+| `tests/run_native_backend_tests.gd` | PASS, 57 checks |
+| `tests/run_backend_tests.gd` | PASS, 31 checks |
+| `tests/run_render_invalidation_tests.gd` | PASS, 108 checks |
+| `--import`, `--editor --quit`, main scene 300 frames headless (Rust backend) | PASS, no errors |
+| `tests/parity/run_parity.ps1 -Quick` | PASS: 52 scenarios, 26,458 ticks, 0 structural mismatches, largest difference 4.4e-16; the negative control is detected |
+| `tests/run_collision_tests.gd`, quick on GDScript | PASS, 40 checks |
+| `tests/run_collision_tests.gd`, full on Rust | PASS, 95 checks |
+| `tests/run_render_pixel_tests.gd` (windowed, 1x, original renderer from `6aba44a`), GDScript and Rust backends | PASS on both: 2,512 frames; epsilon 0 and the original renderer byte-identical to the reference on all 2,510 compared frames; the stale control is detected; no frame over 32 levels at the shipped epsilon (0.05). A first Rust-backend run stalled after its first scenario (killed after 52 minutes) and did not reproduce in two later runs; cause not established |
+
+Earlier results still current [R]: full parity (79 scenarios, 64,450 ticks), the collision suite identical on both backends, and 60-minute soaks (Rust) and 45-minute soaks (GDScript), all SESSION-014 from a fresh clone; the pixel test at 2.25x and the invalidation mutation checks, SESSION-005 §11.
+
+Device, Galaxy M52 5G (SESSION-015, `reports/SESSION-015.md`) [V]:
+
+| Check | Result |
+|---|---|
+| ARM64 parity, quick set, standalone benchmark and 600 s soak | PASS |
+| Committed benchmark APK, 2 rounds | PASS, 0 failures; all 48 Rust-against-GDScript state hashes equal |
+| Sustained load, 25 min, committed game and working-tree game | PASS, both |
+| Interaction and lifecycle (adb): buttons, drag, home and resume, shade, recents, 90 s background, kill, back key | PASS on both builds |
+| Screen lock or off then resume | **NOT RUN** |
+| Hands-on playtest, mouse and touch (feel) | **NOT RUN** |
+| Debug APKs on a device; other devices; release-signed build | **NOT RUN** |
+| iOS / Web native | NOT RUN |
+
+Older checks [R]: collision suite on the old behaviour (`-- recovery=0 spawnlegacy`, SESSION-003) 35 checks FAIL, limiter alone (SESSION-002) 27 FAIL; grab limiter 300 px jump 42 → 9 ticks; `capture_screens.gd` 11 screenshots inspected; physics cost, profiling-tool and M52 profile runs (SESSION-003, SESSION-004).
 
 ## 11. Git status and latest checkpoint
-- Branch `main`, tracking `origin/main` (`git@github.com:aniketsagar/soft-body-exp.git`) [V].
-- **Latest recorded checkpoint: `ce1fe6c`** "docs: record initial commit checkpoint in session log", pushed to `origin/main` on 2026-11-22 [V].
-  - It builds on `49be99c` "Jelly Lab: soft-body physics playground and dev documentation", the initial commit of the whole project, also pushed [V].
-  - After `ce1fe6c` there is one further **documentation-only** commit (the consistency audit, SESSION-001 §11). Its hash is in `git log`; a file cannot contain its own commit hash. No code changed after `49be99c`.
-- `.godot/` is ignored. `*.uid` and `icon.svg.import` are committed with the sources.
+- `main` tracks `origin/main` (`git@github.com:aniketsagar/soft-body-exp.git`). The integration (SESSION-016) fast-forwarded `main` from `6aba44a` over the nine migration commits and the SESSION-015/016 commits; `feature/rust-physics-engine` points at the same commit. `git log` gives the current hash.
+- `.godot/`, `rust/target/`, `bin/windows/` and `bin/android/` are ignored. `*.uid` and `icon.svg.import` are committed with the sources.
+- Left uncommitted and untouched in the working tree: `session-info.md`, `export_presets.cfg`, `rust-migration.md`, `images/tangled-1.png` and the generated `images/*.import` files.
+- Build the native library before using the Rust backend: `pwsh rust/build.ps1`.
 
 ## 12. Immediate next steps
-1. Owner: review SESSION-003 (results, evidence images in `images/step3_*.png`) before any merge work. Do not start the merge mechanic until reviewed.
-2. Owner: playtest the Jelly Lab (drag, spawn-spam, piles) on desktop and a phone; mobile cost of 16 jellies is the open risk. (manual plan in SESSION-001 §9). Decide face orientation and whether the defaults feel right.
-3. Then plan Milestone 2 (Jelly Merge Lab) through the INSPECT → PLAN → APPROVE workflow.
+1. Owner: the screen-lock test and a hands-on playtest on the phone (the working-tree game build is installed), then `docs/MANUAL-TEST-CHECKLIST.md`.
+2. Owner: decide the target jelly count and frame rate on phones. Physics is no longer the limit (1 to 2 ms); the renderer is, for a moving pile of 24 or 32 jellies.
+3. Owner: decide on other devices, a release-signed build, and whether Web or iOS are first-release platforms.
+4. Then plan Milestone 2 (Jelly Merge Lab) through the INSPECT → PLAN → APPROVE workflow. Mixed jelly sizes (needed for merging) are not covered by the collision suite.

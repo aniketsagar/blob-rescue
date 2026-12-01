@@ -21,6 +21,8 @@ G="/e/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
 "$G" --headless --path . --editor --quit                            # editor load check
 "$G" --headless --path . --quit-after 300                           # run main scene headless
 "$G" --headless --path . --script res://tests/run_tests.gd          # behavioural tests, exit 0/1
+"$G" --headless --path . --script res://tests/run_render_invalidation_tests.gd   # redraw invalidation, exit 0/1
+"$G" --path . --fixed-fps 60 --script res://tests/run_render_pixel_tests.gd -- <out_dir>  # windowed pixel comparison (needs GPU)
 "$G" --path . --script res://tests/capture_screens.gd -- <out_dir>  # windowed screenshots (needs GPU)
 "$G" --headless --path . --script res://tests/tune_sweep.gd         # material feel metrics
 "$G" --headless --path . --script res://tests/profile_physics.gd    # per-component physics cost
@@ -31,6 +33,8 @@ cargo test --manifest-path rust/Cargo.toml                          # Rust core 
 "$G" --headless --path . --script res://tests/run_collision_tests.gd -- physics=rust   # or physics=gdscript
 pwsh tests/parity/run_parity.ps1                                    # GDScript vs Rust, about 10 min (-Quick about 2 min)
 cargo run --release --manifest-path rust/Cargo.toml -p jelly_physics_bench   # standalone benchmark
+pwsh tests/android/export_apk.ps1 -Kind game -OutDir <empty folder>          # Android test APKs, debug-signed (last commit; -WorkingTree for uncommitted changes)
+pwsh tests/android/run_on_device.ps1 -Mode native|app ...                     # phone tests: unlocked phone, USB; sets stay-awake and restores it (see SESSION-012 §6.6, SESSION-015)
 ```
 
 ## Code conventions

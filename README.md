@@ -58,11 +58,16 @@ scripts/
     arena_renderer.gd        Background, floor, walls
   ui/
     debug_panel.gd           Physics tuning panel (built in code)
+rust/                        Rust workspace: solver, GDExtension adapter, benchmarks
+bin/                         jelly_physics.gdextension (the libraries are built, not committed)
 tests/
   run_tests.gd               Headless behavioural tests (pass/fail, exit code)
+  run_*_tests.gd             Collision, backend, native-extension and render-invalidation suites
+  parity/                    GDScript-versus-Rust parity traces and replay
+  android/                   Device scripts: APK export, on-device runner, benchmark scene
   capture_screens.gd         Windowed run that saves screenshots
   tune_sweep.gd              Parameter sweep -> feel metrics
-  profile_physics.gd         Per-component cost of the physics step
+  profile_*.gd, device_profile.*  Profiling tools (desktop and phone)
 ```
 
 ## How the physics works
@@ -86,7 +91,7 @@ Stiffness values are per substep and are converted to per-iteration values with 
 
 ## Rendering
 
-`JellyRenderer` only reads particle positions. Per frame:
+`JellyRenderer` only reads particle positions. A jelly is redrawn only when something it draws has changed by more than 0.05 px (`invalidation_enabled = false` redraws every frame; see `docs/architecture/soft-body-architecture.md`). Per redraw:
 
 1. **Hull:** particles are pushed outward along vertex normals by the particle radius, so the visible edge matches the collision edge.
 2. **Smooth outline:** a closed **Catmull-Rom spline**, 5 samples per segment, so no polygon edges are visible.
@@ -137,7 +142,7 @@ Without it the game still works, after logging a "dynamic library not found" err
 
 To force a backend, run `& $godot --path . -- physics=gdscript` (or `rust`), or set the project setting `jellypop/physics/backend`.
 
-- **Android:** `pwsh rust/build.ps1 -Android -NdkHome <ndk folder>`, then `pwsh tests/android/export_apk.ps1 -Kind game -OutDir <empty folder>` for debug-signed test APKs. See `docs/architecture/ANDROID-TOOLCHAIN.md`. **Nothing has been run on a phone yet.**
+- **Android:** `pwsh rust/build.ps1 -Android -NdkHome <ndk folder>`, then `pwsh tests/android/export_apk.ps1 -Kind game -OutDir <empty folder>` for debug-signed test APKs, and `tests/android/run_on_device.ps1` to run them on a phone. See `docs/architecture/ANDROID-TOOLCHAIN.md`. **Validated on one phone** (Galaxy M52 5G, Android 13, SESSION-015): parity, speed, 25-minute sustained runs and adb-driven lifecycle checks pass. **Not covered:** screen lock, a hands-on playtest, other devices and Android versions, release signing.
 - **Web:** there is no native library, so GDScript runs. Exclude `bin/*` in the Web export preset to avoid load errors.
 - **iOS, macOS, Linux:** the native library hasn't been built.
 
@@ -151,7 +156,9 @@ cargo test --manifest-path rust/Cargo.toml                             # Rust ph
 & $godot --headless --path . --script res://tests/run_native_backend_tests.gd   # native extension (build it first)
 & $godot --headless --path . --script res://tests/run_backend_tests.gd          # both backends in the Jelly Lab
 pwsh tests/parity/run_parity.ps1                                       # GDScript against Rust
-& $godot --headless --path . --script res://tests/run_collision_tests.gd   # jelly-vs-jelly interpenetration suite (~7 min; add -- quick for ~1.5 min)
+& $godot --headless --path . --script res://tests/run_render_invalidation_tests.gd   # redraw invalidation, 108 checks, exit code 0/1
+& $godot --path . --fixed-fps 60 --script res://tests/run_render_pixel_tests.gd -- C:\tmp\pixels   # windowed pixel comparison; options in the script header
+& $godot --headless --path . --script res://tests/run_collision_tests.gd   # jelly-vs-jelly interpenetration suite (~9 min; add -- quick for ~1.5 min; add -- physics=rust or gdscript)
 & $godot --path . --script res://tests/capture_collision_evidence.gd -- C:\tmp\shots   # before/after screenshots of the pile fix (windowed)
 & $godot --path . --script res://tests/capture_screens.gd -- C:\tmp\shots   # windowed screenshots
 & $godot --headless --path . --script res://tests/tune_sweep.gd
@@ -170,11 +177,11 @@ pwsh tests/parity/run_parity.ps1                                       # GDScrip
 ## Known limitations
 
 - **Feel isn't playtested yet.** Defaults are tuned from measured metrics and screenshots, not hands-on play, and not on a phone.
-- **Jelly-vs-jelly** is particle-vs-particle only, once per substep. Stacks are slightly soft (centres can come to ~0.87 × the radii sum). A particle that gets fully inside another jelly isn't pushed out (it's rare, thanks to the step clamp). There's no friction between jellies.
+- **Jelly-vs-jelly** uses particle contacts, edge-skin contacts and penetration recovery (a particle that gets inside another jelly is pushed out), once per substep. Stacks are slightly soft (centres can come to ~0.87 × the radii sum). There's no friction between jellies. Mixed jelly sizes and real mouse or touch input are not covered by the collision suite.
 - **Faces rotate with the body**, so a rolled jelly looks sideways. This is physically faithful; keeping faces upright would be an art decision.
 - **Damping** also damps rigid spin, so rolling jellies stop turning fairly quickly.
 - **No render interpolation:** rendering shows the latest 60 Hz physics state, which may look slightly steppy on 120 Hz+ displays.
-- **Performance:** on a desktop one physics tick for 16 jellies takes about 0.3 ms with the Rust backend and about 8 ms with GDScript. The Rust backend hasn't been measured on a phone, Web runs GDScript, and rendering cost is unchanged.
+- **Performance:** on a desktop one physics tick for 16 jellies takes about 0.3 ms with the Rust backend and about 8 ms with GDScript. On the Galaxy M52 the Rust tick is 0.4 to 1.7 ms for 16 to 32 jellies (GDScript: 11 to 38 ms). Rendering is now the limit: settled piles redraw almost nothing, but a moving pile of 24 or 32 jellies costs 11 to 20 ms of script per frame. The phone limits its fast cores to 1.77 GHz after about 8 to 11 minutes of continuous load, which slows everything by about a third. Web runs GDScript.
 - The play area has walls and a floor but no ceiling. A hard fling upward leaves the screen and falls back.
 
 ## Development documentation
@@ -190,6 +197,6 @@ pwsh tests/parity/run_parity.ps1                                       # GDScrip
 
 1. **Playtest pass:** tune defaults on desktop and a real phone; decide face orientation.
 2. **Jelly Merge Lab:** jelly tiers (size/colour), equal-tier contact detection, a merge sequence (compress → absorb → expand → wobble) using the existing `pressure`, `radius` and rebuild hooks, and merge VFX/SFX.
-3. **Collision upgrade:** point-in-polygon push-out and jelly friction for stable tall stacks.
+3. **Collision upgrade:** jelly friction and mixed-size collision tests for stable tall stacks (penetration push-out is done).
 4. **Drop mechanic and container:** a Suika-style aim-and-drop over a cup, plus a game-over line.
-5. **Platform checks:** Web and Android exports, mobile profiling, then the XPBD migration if stiffness/stacking demands it.
+5. **Platform checks:** a hands-on phone playtest, Web and iOS exports, release signing, then the XPBD migration if stiffness/stacking demands it. (Android test APKs and phone profiling exist: SESSION-004, 005, 015.)

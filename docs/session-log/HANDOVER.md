@@ -1,39 +1,38 @@
 # Handover
 
-**Written:** 2026-12-01, after the Rust physics migration (checkpoints 0 to 8).
+**Written:** 2026-12-02, after the Rust physics migration and the Android validation were integrated into `main` (SESSION-016).
 
 This is the short "pick up here" note. History belongs in `reports/`, current state in `BASELINE-STATUS.md`. Replace this file when work pauses.
 
 ## How to resume
-> Read CLAUDE.md, docs/session-log/HANDOVER.md, BASELINE-STATUS.md, docs/architecture/RUST-PHYSICS-ENGINE.md and SESSION-014. Check git status, then give me a context summary. Don't implement anything until I approve.
+> Read CLAUDE.md, docs/session-log/HANDOVER.md, BASELINE-STATUS.md, docs/architecture/RUST-PHYSICS-ENGINE.md and SESSION-016 (and SESSION-015 for the phone results). Check git status, then give me a context summary. Don't implement anything until I approve.
 
 ## Where we are
-- Branch `feature/rust-physics-engine`, pushed. **Not merged;** `main` is still `6aba44a`.
-- The Jelly Lab runs physics in Rust; the GDScript solver remains as reference and fallback.
-- Everything achievable on this Windows machine is done and verified (`reports/SESSION-006.md` to `SESSION-014.md`).
-- **Android device validation is pending and nobody has playtested.** The brief allows completion only with that marked pending; nothing may be claimed about Android behaviour or speed.
-- **Your earlier work is still uncommitted:** SESSION-004 and SESSION-005 (including the renderer change), the audit, verification and profiling documents, and the other untracked files. The previous handover, about the profiling, is saved as `docs/session-log/HANDOVER-before-rust-migration.md` (untracked); its phone gotchas still apply.
+- `main` (and `origin/main`) contains everything: the Rust solver and GDExtension, the backend switch, the Jelly Lab on Rust, the benchmarks, the Android build and test scripts, the renderer's redraw invalidation (SESSION-005), the profiling tools (SESSION-004), the audit documents, and the SESSION-015 phone evidence. The branch `feature/rust-physics-engine` points at the same commit.
+- The Jelly Lab runs physics in Rust when the library is built; the GDScript solver remains as reference and fallback.
+- **Android has been validated on one phone only** (Galaxy M52 5G, Android 13): parity, speed, two 25-minute sustained runs and adb-driven lifecycle checks pass (`reports/SESSION-015.md`). **It is not declared production ready.**
 
-- Committed documents refer to the audit, verification, profiling, SESSION-004 and SESSION-005 documents. Those are **not in git**: a clone elsewhere will not have them until they are committed.
+## Still outstanding (each needs the owner or more devices)
+1. **Screen lock then resume** on the phone: lock, wait, unlock, check that the jellies are drawn and move. Not run because the phone has a secure lock and cannot be unlocked over adb.
+2. **Hands-on playtest** on desktop and phone (feel, touch, the back key, the renderer at epsilon 0.05), then `docs/MANUAL-TEST-CHECKLIST.md`.
+3. Other devices and Android versions, a 16 KB-page device, a release-signed build (the test APKs use the debug keystore), the full parity set on ARM64, debug APKs on a device.
+4. iOS, macOS, Linux and a native Web build do not exist yet; Web runs the GDScript fallback.
+5. Rendering is the limit for a moving pile of 24 or 32 jellies (script time 11 to 20 ms per frame), not physics (1 to 2 ms). Decide the jelly count and frame rate before spending effort there.
+6. Observed, not investigated: the back key quits without confirmation; game state is not saved; a tangled jelly seen once after a scripted drag in the 2026-11-30 phone profiling; one 12 ms tick in a phone run.
 
-## Next steps (each needs the owner)
-1. **Connect the M52** and run the device tests in `reports/SESSION-012.md` §6.6: native binaries first (parity and solver speed), then the app. About 30 minutes with the phone unlocked and untouched.
-2. Work through `docs/MANUAL-TEST-CHECKLIST.md`.
-3. Compare the phone results with the targets (16 and 24 jellies ≤ 4 ms, 32 ≤ 6 ms). Rendering is unchanged and was a separate limit.
-4. Decide: merge to `main`; what to commit of the earlier work; whether to publish a signed release.
+## Left out of the commits on purpose
+`session-info.md` (a personal session-resume note), `export_presets.cfg` (Godot defaults; the docs say it is not committed), `rust-migration.md` (the owner's migration brief, which SESSION-006 mentions), `images/tangled-1.png` and the generated `images/*.import` files. They are still in the working tree, untouched.
 
 ## Gotchas
-- **Build first:** `pwsh rust/build.ps1`. Without the library the game still runs, on GDScript, with only a logged error and warning; check the HUD says `(rust)`.
-- A first `--import` crashes at exit unless the extension is already listed in `.godot/extension_list.cfg`; the build script does that.
+- **Build first:** `pwsh rust/build.ps1` (add `-Android -NdkHome E:\Android\Sdk\ndk\29.0.14206865` for the phone). Without the library the game still runs, on GDScript; check the HUD says `(rust)`. Godot 4.7.2 crashes at the end of a first headless `--import` unless `.godot/extension_list.cfg` already lists the extension; the build script writes it.
 - **Changing the solver:** both implementations, then parity, backend tests and the collision suite.
-- **Switching to `main`:** Git refuses while `docs/architecture/soft-body-architecture.md` has uncommitted changes. Do not force it. On `main`, ignored build outputs (`rust/target`, `bin/`) show as untracked.
-- An Android export of the repository needs the `import_etc2_astc` line in `project.godot`, which is one of the uncommitted changes. `export_apk.ps1` adds it to its copy.
-- The device script (`tests/android/run_on_device.ps1`) has never run against a phone.
+- **Phone tests** (`tests/android/run_on_device.ps1`, tools in `reports/SESSION-015-data/tools/`): the phone must be unlocked and plugged in; the scripts set "stay awake while charging" and restore it. Reading `adb shell date` shows the phone's clock about 55 s ahead of the PC. `export_apk.ps1` exports the last commit unless given `-WorkingTree`.
+- **CPU cap on the M52:** after about 8 to 11 minutes of continuous load the fast cores drop to 1.77 GHz (about 1.35x slower) although battery temperature and Android's thermal status show nothing; it lifts within about a minute of the load stopping. Compare phone numbers only within the same CPU state (`/sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq`, or `limitCPUFreq` in logcat). Older phone details: `HANDOVER-before-rust-migration.md`.
+- **adb drag tests:** the floor is at about y = 1990 on the 1080x2400 screen; start drags above it, inside a jelly.
 - **Godot path:** `E:\Godot_v4.7.2-stable_win64.exe` is a folder; the CLI is the `..._console.exe` inside it.
-- Line endings are LF. Old reports are append-only.
+- **Docs:** line endings are LF; old reports are append-only (add dated corrections). A new input to `JellyRenderer._draw()` must be compared in `_needs_redraw()` or call `invalidate()`.
 
-## Machine changes made
-Android NDK r29 in `E:\Android\Sdk\ndk\29.0.14206865` and the Rust target `aarch64-linux-android`. Details and removal: `docs/architecture/ANDROID-TOOLCHAIN.md`.
-
-## Not under git
-Build outputs (`rust/target`, several GB; `bin/windows`, `bin/android`). Test APKs and logs from this work were in the temporary session folder and may be gone; the scripts recreate them. Raw benchmark and soak data is in `docs/session-log/reports/SESSION-0NN-data/`.
+## Machine and phone state
+- Android NDK r29 in `E:\Android\Sdk\ndk\29.0.14206865` and the Rust target `aarch64-linux-android` (`docs/architecture/ANDROID-TOOLCHAIN.md`).
+- The phone has `com.jellypop.rustgame.release` and `com.jellypop.rustbench.release` installed (test builds; `adb uninstall <package>` removes them). Its settings are as before the tests.
+- Not under git: build outputs (`rust/target`, `bin/windows`, `bin/android`). Raw phone data is in `reports/SESSION-015-data/`; the older profiling folder `E:\dev\projects\jellypop-profiling\` is outside the repository.

@@ -1,0 +1,7 @@
+apk: <scratch>\run\worktree-game\apk\jellypop-game-release.apk
+package: com.jellypop.rustgame.release
+sha256: 7FE14C07CC94A212351F4A7236414D39B21F0E0216C320AA7E894105B21C82EB
+started: 2026-12-02T01:18:05.9817260+05:30
+minutes: 25
+surface layer: SurfaceView[com.jellypop.rustgame.release/com.godot.game.GodotAppLauncher]@0(BLAST)#127442
+stopped: time reached at 2026-12-02T01:43:23.9967608+05:30, elapsed 1512 s

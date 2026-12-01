@@ -1,8 +1,8 @@
 # The Rust physics engine
 
-**Written:** checkpoint 8, 2026-12-01. Describes branch `feature/rust-physics-engine`. Evidence: **[V]** verified in this migration · **[M]** measured · **[R]** reported by external documentation, not tried · **[A]** assumption · **[U]** unknown.
+**Written:** checkpoint 8, 2026-12-01; Android and performance sections updated 2026-12-02 (SESSION-015). Describes the engine as merged into `main` (SESSION-016). Evidence: **[V]** verified in this migration · **[M]** measured · **[R]** reported by external documentation, not tried · **[A]** assumption · **[U]** unknown.
 
-**Status in one line:** complete and verified on Windows; built but **never run** on Android; not built for iOS, macOS, Linux or Web.
+**Status in one line:** complete and verified on Windows. Validated on **one** Android phone (Galaxy M52 5G, Android 13; SESSION-015): parity, speed, 25-minute sustained runs and adb-driven lifecycle checks pass. **Not declared Android production ready:** screen lock, a hands-on playtest, other devices and Android versions, and release signing are outstanding. Not built for iOS, macOS, Linux or native Web.
 
 Companions: [migration plan](RUST-PHYSICS-MIGRATION-PLAN.md) · [parity](RUST-PHYSICS-PARITY.md) · [Android toolchain](ANDROID-TOOLCHAIN.md) · [manual checklist](../MANUAL-TEST-CHECKLIST.md) · [solver algorithms](soft-body-architecture.md).
 
@@ -119,7 +119,7 @@ pwsh tests/android/export_apk.ps1 -Kind game -OutDir <empty folder>          # t
 pwsh tests/android/run_on_device.ps1 -Mode native -OutDir <folder>           # needs a phone
 ```
 
-**Release signing and store publishing are not set up.** The repository's `export_presets.cfg` is not committed. An Android export of the repository needs `textures/vram_compression/import_etc2_astc=true` in `project.godot`; at the time of writing that line is an uncommitted local change, so `export_apk.ps1` adds it to its copy.
+**Release signing and store publishing are not set up.** The repository's `export_presets.cfg` is not committed. An Android export of the repository needs `textures/vram_compression/import_etc2_astc=true`, which `project.godot` now contains (`export_apk.ps1` still adds it to its copy if it is missing).
 
 **Changing the solver:** change both implementations, then run parity, the backend tests and the collision suite on both backends.
 
@@ -128,7 +128,7 @@ pwsh tests/android/run_on_device.ps1 -Mode native -OutDir <folder>           # n
 | Platform | Built | Runs | Notes |
 |---|---|---|---|
 | Windows x86-64 | yes [V] | yes [V] | editor and release export |
-| Android arm64 | yes [V] | **not verified** | API 24+, 16 KB aligned; device tests pending |
+| Android arm64 | yes [V] | **one phone** [V] (SESSION-015) | API 24+, 16 KB aligned; Galaxy M52 5G only, see 9.3 |
 | Android 32-bit, x86 | no | | not listed in the manifest |
 | Web | no native library | GDScript fallback runs [V] | see below |
 | iOS arm64 | no | [U] | needs a Mac; see below |
@@ -145,9 +145,27 @@ pwsh tests/android/run_on_device.ps1 -Mode native -OutDir <folder>           # n
 
 Not buildable on Windows. According to the binding's guide [R]: a Mac with Xcode, `rustup target add aarch64-apple-ios`, `cargo build --release --target aarch64-apple-ios`, wrap the `.dylib` in a `.framework` with an `Info.plist`, add `ios.release` to the manifest, then sign with the app. Support is described as experimental. Until then an iOS export would be expected to log the load error and use GDScript [A].
 
+### 9.3 Android validation (SESSION-015)
+
+One device: Samsung SM-M526B (Galaxy M52 5G), Android 13 (API 33), SM7325, 4 KB pages, 120 Hz. Release-export test APKs, debug-signed, built from `74ddb25` and from the working tree that added the renderer invalidation. Raw data: `docs/session-log/reports/SESSION-015-data/`.
+
+| Check | Result [V] |
+|---|---|
+| ARM64 parity against the desktop GDScript traces (quick set, 52 scenarios) | Within tolerance; position, velocity, bounds and contacts identical; largest difference 4.4e-16 (`rotation`) |
+| Standalone solver, ms per tick at 16 / 24 / 32 jellies | settled 0.40 / 0.63 / 0.89, dragging 0.43 / 0.69 / 1.01 |
+| In the app (whole step, Rust), ms per tick at 16 / 24 / 32 jellies | 0.55 to 1.26 at full CPU speed, up to 1.74 mean (p95 2.1) at 32 jellies with the CPU capped; targets 4 / 4 / 6 ms met |
+| GDScript backend in the same app | 11 to 38 ms; Rust is 18 to 27x faster over the whole step |
+| Soak, 600 s standalone | no non-finite rebuilds, none outside the arena, heap depends only on jelly count |
+| Sustained load, 25 minutes, real game, 16 jellies, adb input | Same process throughout, no errors, memory flat, no slowdown; 68 FPS dragging and 70 FPS at rest with the committed renderer, 82 and 120 with the invalidation renderer (CPU capped) |
+| Interaction and lifecycle (adb): buttons, pause, debug overlay, drag, home and resume, notification shade, recent apps, 90 s in the background, process kill, back key | Pass on both builds. The back key quits without confirmation; a killed process restarts with fresh state |
+
+**CPU cap.** After about 8 to 11 minutes of continuous load the phone limits cores 4 to 7 to 1.77 GHz (device-health service), roughly 1.35x slower, although battery temperature (31 to 36 °C) and Android's thermal status (0) show nothing. It lifts within about a minute of the load stopping. Plan with the capped figures.
+
+**Not covered:** screen lock or off then resume; a hands-on playtest; debug APKs on the device; release-signed builds; other devices, Android versions and 16 KB-page devices; the full parity set on ARM64. Do not read this section as production readiness.
+
 ## 10. Performance
 
-Desktop only: Ryzen 7 5700G, Windows release export, median of three, µs per tick [M]. Details: `SESSION-011.md`.
+Desktop table: Ryzen 7 5700G, Windows release export, median of three, µs per tick [M]. Details: `SESSION-011.md`.
 
 | Jellies | Settled GDScript → Rust | Dragging GDScript → Rust |
 |---:|---|---|
@@ -159,12 +177,12 @@ Desktop only: Ryzen 7 5700G, Windows release export, median of three, µs per ti
 
 22-28× for the whole step, including 14-26% spent copying state; 27-34× inside the solver.
 
-**Phone speed is unknown [U].** The targets (16 and 24 jellies ≤ 4 ms, 32 ≤ 6 ms on the M52) are untested. Scaling the desktop factor onto earlier phone figures would be a guess, not a result. Rendering is unchanged and was the other limit at 24 and 32 jellies [R].
+**Phone speed (Galaxy M52 5G, SESSION-015) [M].** The targets (16 and 24 jellies ≤ 4 ms, 32 ≤ 6 ms) are met with a margin of more than 3x, also with the CPU capped; see 9.3. Rendering was the other limit at 24 and 32 jellies and still is while a large pile moves: script time 11 to 20 ms per frame, so those cases run at 33 to 60 FPS. The renderer's invalidation removes most of the cost of settled piles (32 jellies settled: 44 → 117 FPS at full CPU speed) and none while the pile moves.
 
 ## 11. Known limitations
 
-- Nothing has run on a phone; no person has playtested either backend.
-- Parity is exact for particle state on Windows only; `rotation` differs by up to 4.4e-16 rad between the maths libraries. ARM64 parity is unverified.
+- Validated on one phone only (9.3); no person has playtested either backend, and screen lock, other devices and release signing are untested.
+- Parity is exact for particle state on Windows and, on the quick set, on ARM64 (SESSION-015); `rotation` differs by up to 4.4e-16 rad between the maths libraries. The full set has not been replayed on ARM64.
 - Every tick copies all state each way and allocates new packed arrays on the Godot side.
 - A grab on a body outside the world is ignored by the Rust backend.
 - Inherited from the reference and deliberately unchanged:

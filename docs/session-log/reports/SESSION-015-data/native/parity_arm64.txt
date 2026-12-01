@@ -1,0 +1,157 @@
+target: aarch64 android
+whole-step scenario           ticks bodies       values  differing     max diff  first tick  result
+bad_degenerate                  420      6       400209        847    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+bad_inf_x                       360      8       463687        702    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+bad_nan_prev                    360      8       463687        702    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+bad_nan_x                       360      8       463687        702    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+bad_nan_y                       360      8       463687        702    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+bad_neg_inf_y                   360      8       463687        702    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+bad_overlapping_spawns          600      8       797406       1059    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+bad_settings                    120      4        25532        103    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[3] y rest offset: got 4.340442461285739e-15, reference 4.340298889201179e-15
+drag_s1_v040                   1200     12      2395299       3497    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+drop_onto_stack                1140      3       492966        883    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+drop_single                     240      1        36778         77    6.939e-18           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+every_jelly                    1200     12      2358313       3200    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_all_soft                390      5       397987        554    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_damping_0               390      5       311477        445    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_damping_8               390      5       311015        502    2.220e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_edge_002                390      5       313845        490    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_edge_1                  390      5       301235        439    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_elasticity_1            390      5       309513        451    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_friction_1              390      5       310073        477    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_gravity_0               390      5       288393       1103    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_gravity_4000            390      5       325173        489    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_iterations_1            390      5       311281        455    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_iterations_20           390      5       309215        543    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_mass_02                 390      5       310179        449    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_mass_10                 390      5       309861        462    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_narrow_arena            390      5       338163        431    4.441e-16           2  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_particles_40            390      5       610321        449    2.220e-16           1  within tolerance
+    first difference: tick 0 body 0 build[10] x rest offset: got 3.065762060720529e-15, reference 3.0656606285250953e-15
+extreme_particles_8             390      5       130681        456    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[2] x rest offset: got 2.374200316868861e-15, reference 2.374121754563003e-15
+extreme_passes_3_4              390      5       315735        490    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_pressure_06             390      5       294911        432    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_pressure_14             390      5       303379        427    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_recovery_off            390      5       309993        448    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_shell_off               390      5       312125        466    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_stiffness_0             390      5       313851        477    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_stiffness_05            390      5       295009        514    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_substeps_1              390      5       333013        520    2.220e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+extreme_substeps_8              390      5       298525        516    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+fuzz_00                         520     16      1008324       1431    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[6] x rest offset: got 2.3985328205863984e-15, reference 2.39845362300583e-15
+fuzz_01                         520     15      1040521       1312    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[13] y rest offset: got -2.273339021641608e-14, reference -2.273367651355225e-14
+mixed                          1362     12      2373814       3491    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+pile_01                         360      1        54379         94    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+pile_02                         360      2       109893        151    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+pile_04                         360      4       224667        354    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+pile_08                         360      8       458019        829    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+pile_16                         360     16       935527       1494    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+pile_24                         360     24      1416265       2422    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+pile_32                         360     32      1915431       3277    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+repeated_drags                 1560     12      3094462       3744    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+slow_drag_and_jump             1290     12      1808940       2586    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+spawn_s1_i01                    616     16      1252519       1644    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+spawn_s1_i05                    680     16      1334399       1640    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+spawn_s1_i20                    920     16      1675137       2319    4.441e-16           1  within tolerance
+    first difference: tick 0 body 0 build[5] x rest offset: got 2.8576653355796974e-15, reference 2.8575708914060785e-15
+whole step: 0/52 scenarios bit-identical; 26458 ticks, 219199 body-ticks, 35492188 values, 52449 differing, 0 structural mismatches, largest difference 4.441e-16
+
+whole step, by value         compared  differing     max diff
+  bend rest length               8629          0      0.000e0
+  bounds                       878532          0      0.000e0
+  centroid                     439266          0      0.000e0
+  contact point               3267836          0      0.000e0
+  edge rest length               8629          0      0.000e0
+  grab offset                    1036          0      0.000e0
+  grab weight                     518          0      0.000e0
+  inverse mass                4378507          0      0.000e0
+  particle radius                 434          0      0.000e0
+  position                    8757014          0      0.000e0
+  previous position           8757014          0      0.000e0
+  rest area                       434          0      0.000e0
+  rest offset                   17258       1231    4.557e-19
+  rotation                     219633      51218    4.441e-16
+  velocity                    8757014          0      0.000e0
+  winding                         434          0      0.000e0
+
+single phase                 calls       values  differing     max diff      acted  result
+derived state                 3000       886830       1259    4.441e-16          0  within tolerance
+    first difference: case 1 body 1 rotation: got 1.9499556918293097, reference 1.9499556918293095
+integrate                      600       177366          0      0.000e0          0  identical
+bounds response                600       187718          0      0.000e0          0  identical
+bending                        600       177366          0      0.000e0          0  identical
+shape matching                 600       177366          0      0.000e0          0  identical
+edges                          600       177366          0      0.000e0          0  identical
+area                           600       177366          0      0.000e0          0  identical
+bounds projection              600       177366          0      0.000e0          0  identical
+particle contacts              600       200742          0      0.000e0        281  identical
+edge skin                      600       177366          0      0.000e0        121  identical
+penetration recovery          3600      1071834          0      0.000e0        865  identical
+grab                           600       177366          0      0.000e0        570  identical
+iteration stiffness           3000         3000          2    1.110e-16          0  within tolerance
+    first difference: k 0.8398364186286926 n 30 stiffness: got 0.05922566929384099, reference 0.05922566929384088
+point in polygon              4000         4000          0      0.000e0       1850  identical
+
+single phase, by value       compared  differing     max diff
+  bounds                       100800          0      0.000e0
+  centroid                      50400          0      0.000e0
+  contact point                 41366          0      0.000e0
+  inverse mass                 506898          0      0.000e0
+  position                    1013796          0      0.000e0
+  previous position           1013796          0      0.000e0
+  rotation                      25200       1259    4.441e-16
+  stiffness                      3000          2    1.110e-16
+  velocity                    1013796          0      0.000e0
+
+PARITY PASSED
+parity exit 0

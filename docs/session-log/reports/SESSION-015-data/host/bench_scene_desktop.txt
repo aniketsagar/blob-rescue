@@ -1,0 +1,31 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+JB|device|model=MS-7C56|os=Windows 10.0.26200|processor=AMD Ryzen 7 5700G with Radeon Graphics|cores=16|gpu=|engine_debug=true|refresh_hz=-1.0|minutes=0.0|counts=16,24,32|cpu_limit=unreadable
+JB|round|round=1|elapsed_s=0|cpu_limit=unreadable
+JB|physics|round=1|count=16|scenario=settled|backend=rust|ticks=300|mean_us=285.6|p95_us=302.0|p99_us=386.0|max_us=437.0|solver_mean_us=226.0|solver_p95_us=234.0|hash=3e98712e7bf29d90|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=16|scenario=settled|backend=gdscript|ticks=300|mean_us=9968.5|p95_us=13520.0|p99_us=14064.0|max_us=14709.0|solver_mean_us=0.0|solver_p95_us=0.0|hash=3e98712e7bf29d90|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=16|scenario=dragging|backend=rust|ticks=300|mean_us=318.0|p95_us=419.0|p99_us=467.0|max_us=471.0|solver_mean_us=246.9|solver_p95_us=327.0|hash=6069ea8364825b60|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=16|scenario=dragging|backend=gdscript|ticks=300|mean_us=9726.3|p95_us=12666.0|p99_us=14074.0|max_us=14451.0|solver_mean_us=0.0|solver_p95_us=0.0|hash=6069ea8364825b60|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=16|scenario=pile|backend=rust|ticks=300|mean_us=301.3|p95_us=394.0|p99_us=423.0|max_us=466.0|solver_mean_us=233.2|solver_p95_us=292.0|hash=da81f2d1c8112075|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=16|scenario=pile|backend=gdscript|ticks=300|mean_us=9760.0|p95_us=13329.0|p99_us=14210.0|max_us=14856.0|solver_mean_us=0.0|solver_p95_us=0.0|hash=da81f2d1c8112075|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=16|scenario=chain|backend=rust|ticks=300|mean_us=308.1|p95_us=403.0|p99_us=463.0|max_us=493.0|solver_mean_us=241.7|solver_p95_us=307.0|hash=722c745941daa1ae|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=16|scenario=chain|backend=gdscript|ticks=300|mean_us=9857.5|p95_us=12767.0|p99_us=13932.0|max_us=14045.0|solver_mean_us=0.0|solver_p95_us=0.0|hash=722c745941daa1ae|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=24|scenario=settled|backend=rust|ticks=300|mean_us=473.1|p95_us=572.0|p99_us=675.0|max_us=710.0|solver_mean_us=372.9|solver_p95_us=449.0|hash=7539ec7b70d78e0c|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=24|scenario=settled|backend=gdscript|ticks=300|mean_us=16257.7|p95_us=20081.0|p99_us=21998.0|max_us=22461.0|solver_mean_us=0.0|solver_p95_us=0.0|hash=7539ec7b70d78e0c|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=24|scenario=dragging|backend=rust|ticks=300|mean_us=473.1|p95_us=584.0|p99_us=658.0|max_us=838.0|solver_mean_us=380.1|solver_p95_us=488.0|hash=eb9f0c9a7951348a|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=24|scenario=dragging|backend=gdscript|ticks=300|mean_us=15190.3|p95_us=18865.0|p99_us=21353.0|max_us=22136.0|solver_mean_us=0.0|solver_p95_us=0.0|hash=eb9f0c9a7951348a|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=24|scenario=pile|backend=rust|ticks=300|mean_us=468.8|p95_us=555.0|p99_us=596.0|max_us=642.0|solver_mean_us=371.9|solver_p95_us=435.0|hash=02770e26238faf38|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=24|scenario=pile|backend=gdscript|ticks=300|mean_us=14813.8|p95_us=20135.0|p99_us=21661.0|max_us=21823.0|solver_mean_us=0.0|solver_p95_us=0.0|hash=02770e26238faf38|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=24|scenario=chain|backend=rust|ticks=300|mean_us=448.1|p95_us=511.0|p99_us=613.0|max_us=815.0|solver_mean_us=360.5|solver_p95_us=389.0|hash=ab785be31ad79d88|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=24|scenario=chain|backend=gdscript|ticks=300|mean_us=16525.6|p95_us=21141.0|p99_us=22834.0|max_us=23981.0|solver_mean_us=0.0|solver_p95_us=0.0|hash=ab785be31ad79d88|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=32|scenario=settled|backend=rust|ticks=300|mean_us=714.5|p95_us=886.0|p99_us=921.0|max_us=953.0|solver_mean_us=560.8|solver_p95_us=673.0|hash=54d131dfafda4f5d|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=32|scenario=settled|backend=gdscript|ticks=300|mean_us=21781.2|p95_us=30084.0|p99_us=31338.0|max_us=32936.0|solver_mean_us=0.0|solver_p95_us=0.0|hash=54d131dfafda4f5d|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=32|scenario=dragging|backend=rust|ticks=300|mean_us=735.4|p95_us=1021.0|p99_us=1092.0|max_us=1127.0|solver_mean_us=596.8|solver_p95_us=816.0|hash=447d5d34ad648b8f|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=32|scenario=dragging|backend=gdscript|ticks=300|mean_us=22610.1|p95_us=33292.0|p99_us=35957.0|max_us=36172.0|solver_mean_us=0.0|solver_p95_us=0.0|hash=447d5d34ad648b8f|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=32|scenario=pile|backend=rust|ticks=300|mean_us=686.3|p95_us=858.0|p99_us=936.0|max_us=966.0|solver_mean_us=544.0|solver_p95_us=648.0|hash=cc80ce1514842a75|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=32|scenario=pile|backend=gdscript|ticks=300|mean_us=21221.9|p95_us=28748.0|p99_us=30251.0|max_us=31455.0|solver_mean_us=0.0|solver_p95_us=0.0|hash=cc80ce1514842a75|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=32|scenario=chain|backend=rust|ticks=300|mean_us=648.5|p95_us=762.0|p99_us=875.0|max_us=938.0|solver_mean_us=519.9|solver_p95_us=587.0|hash=5bde479c43cd6d20|agrees=true|cpu_limit=unreadable
+JB|physics|round=1|count=32|scenario=chain|backend=gdscript|ticks=300|mean_us=20998.0|p95_us=29781.0|p99_us=30885.0|max_us=31250.0|solver_mean_us=0.0|solver_p95_us=0.0|hash=5bde479c43cd6d20|agrees=true|cpu_limit=unreadable
+JB|screen|skipped=headless|cpu_limit=unreadable
+JB|done|rounds=1|elapsed_s=128|failures=0|cpu_limit=unreadable
