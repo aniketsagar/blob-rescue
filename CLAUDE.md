@@ -1,10 +1,10 @@
 # CLAUDE.md: JellyPop
 
-JellyPop is a casual physics-based jelly merging game (Suika / 2048 / JellyCar inspired) built in **Godot 4.7.2, GDScript**, targeting Android, iOS, Web and Windows. The current codebase is the **Jelly Lab**: a custom 2D soft-body physics playground (Verlet + PBD-style constraints) that the game will be built on.
+JellyPop is a casual physics-based jelly merging game built in **Godot 4.7.2, GDScript**, targeting Android, iOS, Web and Windows. The main scene is the **JellyPop MVP** (`scenes/main/jellypop_game.tscn`: shoot jellies up from a launcher, merge equal tiers, combos, Jelly Grip; see `docs/architecture/JELLYPOP-MVP.md`). It is built on the **Jelly Lab** (`scenes/main/jelly_lab.tscn`), a custom 2D soft-body physics playground (Verlet + PBD-style constraints).
 
 User-facing instructions: `README.md`. Current project state: `docs/session-log/BASELINE-STATUS.md`.
 
-**Physics backends:** the solver exists twice, as the GDScript reference (`scripts/physics/`) and as a Rust port (`rust/`, GDExtension) that the Jelly Lab uses when its library is built. Read `docs/architecture/RUST-PHYSICS-ENGINE.md` before changing physics.
+**Physics backends:** the solver exists twice, as the GDScript reference (`scripts/physics/`) and as a Rust port (`rust/`, GDExtension) that the game and the Jelly Lab use when its library is built. Read `docs/architecture/RUST-PHYSICS-ENGINE.md` before changing physics.
 
 ## Environment
 
@@ -20,7 +20,9 @@ G="/e/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
 "$G" --headless --path . --import                                   # register classes / import assets
 "$G" --headless --path . --editor --quit                            # editor load check
 "$G" --headless --path . --quit-after 300                           # run main scene headless
-"$G" --headless --path . --script res://tests/run_tests.gd          # behavioural tests, exit 0/1
+"$G" --headless --path . --script res://tests/run_tests.gd          # behavioural tests (lab), exit 0/1
+"$G" --headless --path . --script res://tests/run_game_tests.gd     # JellyPop game loop, exit 0/1 (-- physics=gdscript|rust)
+"$G" --path . res://scenes/main/jelly_lab.tscn                      # run the Jelly Lab instead of the game
 "$G" --headless --path . --script res://tests/run_render_invalidation_tests.gd   # redraw invalidation, exit 0/1
 "$G" --path . --fixed-fps 60 --script res://tests/run_render_pixel_tests.gd -- <out_dir>  # windowed pixel comparison (needs GPU)
 "$G" --path . --script res://tests/capture_screens.gd -- <out_dir>  # windowed screenshots (needs GPU)

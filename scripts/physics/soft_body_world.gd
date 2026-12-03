@@ -16,6 +16,9 @@ extends Node
 ## loaded.
 
 signal body_recovered(body: SoftBody2D)
+## Emitted at the end of every step(), after all bodies are solved. Listeners may add
+## or remove bodies here: the solver is not running.
+signal stepped(dt: float)
 
 enum Backend { GDSCRIPT, RUST, AUTO }
 
@@ -85,6 +88,7 @@ func step(dt: float) -> void:
 	solver.step(self, dt)
 	last_step_usec = Time.get_ticks_usec() - start
 	average_step_usec = lerpf(average_step_usec, float(last_step_usec), 0.05)
+	stepped.emit(dt)
 
 
 ## Runs this world on `solver`, ignoring the argument, setting and property.

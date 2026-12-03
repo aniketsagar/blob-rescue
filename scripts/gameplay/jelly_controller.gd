@@ -9,6 +9,16 @@ extends Node2D
 var body: SoftBody2D
 var world: SoftBodyWorld
 
+# --- JellyPop gameplay state (unused by the Jelly Lab) ---
+## JellyTiers index, or -1 for a lab jelly without a tier.
+var tier: int = -1
+## Unique, increasing per game; gives merges a deterministic order.
+var jelly_id: int = 0
+## Seconds of simulated time since this jelly appeared (advanced by the game).
+var age: float = 0.0
+## Set once the jelly is chosen for a merge, so it cannot join a second one.
+var merging: bool = false
+
 
 ## Must be called right after instancing, before or after adding to the tree.
 func setup(p_world: SoftBodyWorld, params: SoftBodyParams, spawn_position: Vector2, color: Color) -> void:

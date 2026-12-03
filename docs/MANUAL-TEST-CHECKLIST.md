@@ -1,4 +1,33 @@
-# Manual test checklist: Rust physics backend
+# Manual test checklists
+
+Two checklists: the **JellyPop MVP** (added in SESSION-017) and the **Rust physics backend** in the Jelly Lab (below it).
+
+**Since SESSION-017 the main scene is the game**, so `export_apk.ps1 -Kind game` and `export_windows.ps1` build the JellyPop MVP. Run the lab checks on the desktop with `--path . res://scenes/main/jelly_lab.tscn` (or open the scene in the editor and press F6); for the lab on a phone, export from a copy whose main scene is `jelly_lab.tscn`.
+
+# JellyPop MVP
+
+**Status on 2026-12-03: none of these has been run by a person.** Set up as in "Set up" below (`-WorkingTree` until the change is committed). Delete `%APPDATA%\Godot\app_userdata\JellyPop\jellypop_save.cfg` on the desktop for a fresh best score.
+
+| # | Action | Expected | Phone | Desktop |
+|---|---|---|---|---|
+| G1 | Start the app | Level with shelves, launcher at the bottom, hint "Drag to aim, release to shoot", score 0, a loaded jelly and a NEXT jelly | | |
+| G2 | Press, drag and release in the play area, 10 times at different angles | A dotted guide follows the finger or mouse; each release shoots; the next jelly moves into the launcher | | |
+| G3 | Land two equal jellies together | They merge into one bigger jelly of the next colour with a ring, "+points" and a sound; score rises | | |
+| G4 | Two different jellies touching | No merge | | |
+| G5 | Make two merges within 2 s (or a chain) | "COMBO x2" appears and fades; higher score | | |
+| G6 | Fill the GRIP meter and tap GRIP | Button shows time and drags left; jellies get a yellow ring; shooting does nothing | | |
+| G7 | During Grip, drag a jelly onto an equal one | It follows the finger, collides with others, cannot pass through a shelf; equal jellies merge | | |
+| G8 | Use 3 drags, or wait 8 s | Grip ends; shooting works again | | |
+| G9 | Tap II, then Resume; tap II, then Restart | Everything freezes while paused; Restart clears all jellies and resets score, combo and grip | | |
+| G10 | Let a jelly sit above the red dashed line, or bury the launcher | "DANGER!" or "LAUNCHER BLOCKED!" flashes; after 3 s (4 s) Game Over with the score and best | | |
+| G11 | A single high bounce through the line | No game over | | |
+| G12 | Play again; quit and restart the app | Best score kept | | |
+| G13 | Tap the top and bottom bars and the buttons | They never shoot or aim | | |
+| G14 | Android back key; home button and return; lock the screen and unlock | Back pauses (again resumes); leaving the app pauses it; returning shows the paused game drawn correctly | | n/a |
+| G15 | Rotate or resize (desktop: resize the window tall and wide) | The whole level stays visible; HUD at the screen edges | | |
+| G16 | Play 10 minutes | Feels fun? Note anything unfair, unclear, too easy or too hard; no slow-down or crash | | |
+
+# Rust physics backend (Jelly Lab)
 
 For the checks that need a person. **Status on 2026-12-01: none of these has been run.** Automated tests, synthetic input events and screenshots are not a substitute.
 

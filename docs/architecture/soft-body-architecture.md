@@ -59,6 +59,7 @@ JellyLab (Node2D, jelly_lab.gd)
 - `build(center)` places N particles on a ring. It sets `ring_radius = radius / (1 + π/N)` and `particle_radius = ring_radius·π/N`, so neighbouring particle circles touch and ring + r equals `params.radius`.
 - Rest data: `rest_offsets` (relative to the centroid), signed `rest_area`, and `winding_sign`, used for outward normals.
 - Derived each tick by `update_derived()`: `centroid`, `rotation` (least-squares fit to the rest shape) and `aabb` (including the particle radius).
+- `build_static_outline(outline, particle_radius)` (SESSION-017) builds an immovable body instead: a particle ring along a polygon with every inverse mass 0 (`is_static`). The JellyPop platforms use it; see `JELLYPOP-MVP.md`.
 - **Packed-array aliasing:** solvers write through locals (`var pos := body.positions`). In Godot 4.7.2 these share storage with the body. This was verified empirically in SESSION-001; it's a GDScript semantic the hot loops rely on.
 
 ## Step: `SoftBodyWorld.step(dt)`
@@ -78,7 +79,7 @@ JellyLab (Node2D, jelly_lab.gd)
    - `contact_passes` times (default 1): `CollisionSolver.solve_body_pair(a, b)` for every pair (it also lists deep particle contacts for the edge-skin step), then `CollisionSolver.resolve_shell_contacts` on that list, then up to `recovery_passes` (default 2) rounds of `CollisionSolver.recover_embedded(a, b)` and `recover_embedded(b, a)` for every pair. A further recovery round runs only while the previous round recovered a particle; with nothing embedded a repeat cannot find anything, so this is exact.
    - `project_bounds` again.
 
-After the substeps, each body is checked with `is_state_finite()` (and rebuilt by `_recover()` if it fails), then `update_derived()` runs. Step cost is recorded in `last_step_usec` and `average_step_usec`.
+After the substeps, each body is checked with `is_state_finite()` (and rebuilt by `_recover()` if it fails), then `update_derived()` runs. Step cost is recorded in `last_step_usec` and `average_step_usec`. Finally the world emits `stepped(dt)`; listeners (the JellyPop game) may add or remove bodies there, because the solver is not running.
 
 ## Algorithms
 
@@ -182,6 +183,8 @@ The work buffers are reallocated only when the particle count changes. Each redr
 - **Panel controls** use `FOCUS_NONE`, so Space and Tab never activate buttons.
 
 ## Extension points for the merge game
+
+*Superseded by the JellyPop MVP (SESSION-017, `JELLYPOP-MVP.md`): tiers have one `SoftBodyParams` each in `JellyTiers`, gameplay state is in `JellyController`, merges replace two bodies with a new one between steps (`SoftBodyWorld.stepped`), and contact is tested by particle distance in `MergeRules`. The notes below are kept as written.*
 
 - Per-jelly gameplay state goes in `JellyController`.
 - Size tiers map to `SoftBodyParams.radius` plus `SoftBody2D.build()`.

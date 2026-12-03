@@ -1,14 +1,15 @@
 # Baseline Status
 
-**Last updated:** 2026-12-02 (SESSION-016: the Rust migration, the renderer's redraw invalidation and the Android validation were integrated into `main`)
+**Last updated:** 2026-12-03 (SESSION-017: JellyPop MVP game loop, uncommitted)
 **Evidence tags:** [V] verified, with the session that did it · [M] measured · [R] reported earlier and not re-run · [A] assumption. Treat [V] items as [R] in later sessions until they are re-checked. History lives in `reports/`; this file describes the current state.
 
 ## 0. Summary
 
-JellyPop's Jelly Lab runs its soft-body physics in Rust (GDExtension) with the GDScript solver kept as reference and fallback. The Rust engine is merged into `main`, verified on Windows, and **validated on one Android phone (Galaxy M52 5G, Android 13)**. It is **not declared Android production ready**: screen lock, a hands-on playtest, other devices, release signing and the other platform builds are outstanding.
+**The JellyPop MVP game loop exists (SESSION-017, uncommitted, not yet played by a person):** `scenes/main/jellypop_game.tscn` is the main scene; design in `docs/architecture/JELLYPOP-MVP.md`. The Jelly Lab runs its soft-body physics in Rust (GDExtension) with the GDScript solver kept as reference and fallback; the game uses the same world. The Rust engine is merged into `main`, verified on Windows, and **validated on one Android phone (Galaxy M52 5G, Android 13)**. It is **not declared Android production ready**: screen lock, a hands-on playtest, other devices, release signing and the other platform builds are outstanding.
 
 | Area | State |
 |---|---|
+| JellyPop MVP (launcher, 7 tiers, merges, chains, combo, Jelly Grip, platforms, danger and jam game over, pause/restart, best score, HUD, sounds) | Implemented [V, SESSION-017]: 104 game checks pass on both backends with identical output; scripted windowed session and 30-minute simulated soak clean. **Hands-on play and phone run NOT RUN** |
 | Rust core, GDExtension, backend switch, Jelly Lab on Rust | Done [V, SESSION-014; checks re-run on the final tree in SESSION-016, section 10] |
 | Parity with the GDScript solver | Windows: particle state bit-identical, `rotation` differs by under 5e-16 rad [V, SESSION-014]. ARM64 (quick set against desktop traces): particle state identical, `rotation` up to 4.4e-16 [V, SESSION-015] |
 | Desktop physics tick, 16 jellies, release export | GDScript 7.9 ms, Rust 0.29 ms [M, SESSION-011] |
@@ -25,8 +26,8 @@ Details: `docs/architecture/RUST-PHYSICS-ENGINE.md` (section 9.3 for the phone);
 JellyPop is a casual physics-based jelly merging game (Godot 4.7.2, GDScript plus a Rust physics library, GL Compatibility renderer; targets Android, iOS, Web and Windows). The code so far is a reusable 2D soft-body playground, the "Jelly Lab".
 
 ## 2. Current milestone
-**Milestone 1: Jelly Lab.** Implemented and automatically verified. Manual hands-on playtest **pending**.
-Next milestone: **Milestone 2: Jelly Merge Lab** (not started; scope not yet approved).
+**JellyPop MVP** (owner brief, SESSION-017): implemented and automatically verified; hands-on playtest on desktop and phone **pending**; not committed.
+Milestone 1 (Jelly Lab) is complete apart from its own hands-on playtest.
 
 ## 3. Implementation status
 | Area | Status |
@@ -44,6 +45,8 @@ Next milestone: **Milestone 2: Jelly Merge Lab** (not started; scope not yet app
 | Backend switch (`physics=gdscript\|rust\|auto`) | Done [V] |
 | Android test builds and device scripts | Done [V]: `tests/android/export_apk.ps1`, `run_on_device.ps1`, benchmark scene. Debug-signed test APKs only; no release signing, no committed export preset |
 | Performance on phone | Rust tick 0.5 to 1.7 ms. Rendering is the limit for a moving pile of 24 or 32 jellies (script 11 to 20 ms per frame, 33 to 60 FPS); settled piles are cheap. See section 9 |
+| Game loop (JellyPop MVP) | Done [V, SESSION-017] (`scripts/gameplay/jellypop_game.gd` and friends); platforms are static soft bodies (inverse mass 0) in the existing collision pipeline; no solver change |
+| Best-score persistence | Done [V]: `user://jellypop_save.cfg` (`SaveData`) |
 | Hands-on playtest (desktop and phone); screen lock then resume | **NOT RUN** |
 | Web, iOS | Not done (Web falls back to GDScript) |
 
@@ -61,7 +64,7 @@ Next milestone: **Milestone 2: Jelly Merge Lab** (not started; scope not yet app
 - **Recovery:** the `SoftBodyWorld.body_recovered` signal exists but nothing listens to it.
 
 ## 6. Outstanding (planned, not implemented)
-- Merge mechanics (tiers, merge sequence, VFX, SFX), Suika-style drop and container, and audio.
+- Animated merge sequence (merges are instant replacements), richer VFX/SFX, music, more levels, difficulty tuning, an aiming guide with bounces.
 - XPBD solver (the architecture is prepared, but it is not implemented).
 - Render interpolation for displays above 60 Hz.
 - A committed Android export preset (the local `export_presets.cfg` is untracked and at Godot defaults) and release signing; Web and iOS export presets and profiling.
@@ -103,6 +106,9 @@ See `docs/architecture/soft-body-architecture.md` and `docs/architecture/RUST-PH
 - Web and iOS performance is unknown.
 
 ## 10. Verification status
+SESSION-017 (working tree, Windows 11, RTX 3070) [V]: `run_game_tests.gd` PASS 104/104 on Rust and GDScript (identical output); `run_tests.gd` 43/43, render invalidation 108, native backend 57, backend 31, collision quick (GDScript) 40 and full (Rust) 95 all PASS; import, editor load and main scene headless clean. Quick parity PASS (52 scenarios, largest difference 4.4e-16); Android debug and release APKs of the game export cleanly (not installed: no device attached). Details: `reports/SESSION-017.md` §6.
+
+Integration (SESSION-016):
 Final tree of the integration (SESSION-016), Windows 11, RTX 3070, Godot 4.7.2 [V]:
 
 | Check | Result |
@@ -140,10 +146,11 @@ Older checks [R]: collision suite on the old behaviour (`-- recovery=0 spawnlega
 - `main` tracks `origin/main` (`git@github.com:aniketsagar/soft-body-exp.git`). The integration (SESSION-016) fast-forwarded `main` from `6aba44a` over the nine migration commits and the SESSION-015/016 commits; `feature/rust-physics-engine` points at the same commit. `git log` gives the current hash.
 - `.godot/`, `rust/target/`, `bin/windows/` and `bin/android/` are ignored. `*.uid` and `icon.svg.import` are committed with the sources.
 - Left uncommitted and untouched in the working tree: `session-info.md`, `export_presets.cfg`, `rust-migration.md`, `images/tangled-1.png` and the generated `images/*.import` files.
+- **SESSION-017 work is uncommitted** (the MVP scripts, scene, test, docs; list in `reports/SESSION-017.md` §8).
 - Build the native library before using the Rust backend: `pwsh rust/build.ps1`.
 
 ## 12. Immediate next steps
-1. Owner: the screen-lock test and a hands-on playtest on the phone (the working-tree game build is installed), then `docs/MANUAL-TEST-CHECKLIST.md`.
-2. Owner: decide the target jelly count and frame rate on phones. Physics is no longer the limit (1 to 2 ms); the renderer is, for a moving pile of 24 or 32 jellies.
+1. Owner: play the JellyPop MVP on desktop and a phone (`docs/MANUAL-TEST-CHECKLIST.md`, JellyPop section; APK with `export_apk.ps1 -Kind game -WorkingTree`), including the screen-lock test.
+2. Tune from the playtest (`jellypop_config.gd`, `jelly_tiers.gd`); commit when asked.
 3. Owner: decide on other devices, a release-signed build, and whether Web or iOS are first-release platforms.
-4. Then plan Milestone 2 (Jelly Merge Lab) through the INSPECT → PLAN → APPROVE workflow. Mixed jelly sizes (needed for merging) are not covered by the collision suite.
+4. Candidates: animated merges; a mixed-size collision suite (the game uses mixed sizes; only the game tests and soaks cover them).

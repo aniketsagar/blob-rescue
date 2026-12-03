@@ -27,6 +27,10 @@ var particle_radius: float = 0.0
 var particle_count: int = 0
 ## Increases every time build() replaces the rest configuration.
 var build_revision: int = 0
+## True for bodies made by build_static_outline(): every particle has inverse mass 0,
+## so the solvers never move them (integration, constraints and contacts all skip or
+## fully yield for zero inverse mass). Used for platforms.
+var is_static: bool = false
 
 # --- Rest configuration ---
 ## Particle offsets from the centroid in the rest pose (used by shape matching).
@@ -59,6 +63,7 @@ func _init(p_params: SoftBodyParams, center: Vector2) -> void:
 ## Allocates; call only on spawn or when a structural parameter changes.
 func build(center: Vector2, initial_rotation: float = 0.0) -> void:
 	build_revision += 1
+	is_static = false
 	particle_count = maxi(params.particle_count, 6)
 	var n := particle_count
 	# Choose the ring radius and particle radius so that neighbouring particle
@@ -94,8 +99,60 @@ func build(center: Vector2, initial_rotation: float = 0.0) -> void:
 	update_derived()
 
 
-## Re-applies params.mass without rebuilding geometry.
+## (Re)creates the body as an immovable ring of particles along a closed `outline`
+## (polygon corners in world space, either winding). Particles are spaced at most
+## 1.6 x `p_particle_radius` apart along every side so their circles overlap and
+## nothing slips between them; the collision edge is the outline inflated by
+## `p_particle_radius`. Constraints are created as for a jelly (edges i..i+1, bending
+## i..i+2, area) so the body has the same structure for every backend; with all
+## inverse masses 0 they never move anything.
+## Allocates; call when creating a level, not per step. build() turns it back into a
+## dynamic circle.
+func build_static_outline(outline: PackedVector2Array, p_particle_radius: float) -> void:
+	build_revision += 1
+	is_static = true
+	particle_radius = p_particle_radius
+	var max_spacing := p_particle_radius * 1.6
+	var points := PackedVector2Array()
+	var corners := outline.size()
+	for c in corners:
+		var a := outline[c]
+		var b := outline[(c + 1) % corners]
+		var pieces := maxi(1, ceili(a.distance_to(b) / max_spacing))
+		for k in pieces:
+			points.append(a.lerp(b, float(k) / float(pieces)))
+	var n := points.size()
+	particle_count = n
+	positions = points.duplicate()
+	prev_positions = points.duplicate()
+	inv_masses.resize(n)
+	rest_offsets.resize(n)
+	update_mass()
+
+	rest_area = compute_signed_area()
+	winding_sign = 1.0 if rest_area >= 0.0 else -1.0
+	var center := compute_centroid()
+	for i in n:
+		rest_offsets[i] = points[i] - center
+
+	edge_constraints.clear()
+	bend_constraints.clear()
+	for i in n:
+		var j := (i + 1) % n
+		var k := (i + 2) % n
+		edge_constraints.add(i, j, points[i].distance_to(points[j]))
+		bend_constraints.add(i, k, points[i].distance_to(points[k]))
+	area_constraint.setup(n, rest_area)
+	shape_constraint.setup(n)
+	update_derived()
+
+
+## Re-applies params.mass without rebuilding geometry (static bodies stay at 0).
 func update_mass() -> void:
+	if is_static:
+		for i in particle_count:
+			inv_masses[i] = 0.0
+		return
 	var inv := float(particle_count) / maxf(params.mass, 0.001)
 	for i in particle_count:
 		inv_masses[i] = inv

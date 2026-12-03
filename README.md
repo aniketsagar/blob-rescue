@@ -1,23 +1,47 @@
-# JellyPop: Jelly Lab (Milestone 1)
+# JellyPop
 
-A 2D soft-body physics playground in **Godot 4.7.2 / GDScript**, with the physics solver also ported to **Rust**. It's the foundation for JellyPop, a physics-based jelly merging game. Jellies are real deformable geometry (particles + constraints). They are not rigid circles with squash-and-stretch animation.
+A casual 2D soft-body physics merge puzzle in **Godot 4.7.2 / GDScript**, with the physics solver also ported to **Rust**. Jellies are real deformable geometry (particles + constraints). They are not rigid circles with squash-and-stretch animation.
 
-Portrait 480×854 viewport, GL Compatibility renderer (targets Android, iOS, Web and Windows).
+The project has two scenes:
+
+- **JellyPop MVP** (`scenes/main/jellypop_game.tscn`, the main scene): the first playable game loop. Shoot jellies up from a launcher, merge equal tiers, build combos, and use **Jelly Grip** to drag jellies together. Design and code: `docs/architecture/JELLYPOP-MVP.md`.
+- **Jelly Lab** (`scenes/main/jelly_lab.tscn`): the physics sandbox the game is built on.
+
+Portrait 480×854 design view (the game fills any screen shape), GL Compatibility renderer (targets Android, iOS, Web and Windows).
 
 ## Open and run
 
 1. Godot 4.7.2: `E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe`.
-2. **Project Manager → Import →** select `project.godot` in this folder, then press **F5** to run.
+2. **Project Manager → Import →** select `project.godot` in this folder, then press **F5** to run the game. To run the lab, open `scenes/main/jelly_lab.tscn` and press **F6**.
+3. Build the native physics library once (`pwsh rust/build.ps1`), or the game runs on the slower GDScript solver.
 
 Command line:
 
 ```powershell
 $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
-& $godot --path .            # run the game
-& $godot --path . --editor   # open the editor
+& $godot --path .                                   # run the game
+& $godot --path . res://scenes/main/jelly_lab.tscn  # run the Jelly Lab
+& $godot --path . --editor                          # open the editor
+& $godot --path . -- physics=gdscript               # force the GDScript solver (also physics=rust)
 ```
 
-## Controls
+## How to play (JellyPop MVP)
+
+| Input | Action |
+|---|---|
+| Press and drag in the play area (mouse or touch) | Aim; a dotted guide shows the flight path |
+| Release | Shoot the loaded jelly (the bottom bar shows the next one) |
+| **GRIP** button (or G) when the meter is full | Start Jelly Grip: for 8 s or 3 drags, press on a jelly and drag it; shooting is off meanwhile |
+| **II** button, Esc, P or Android back | Pause / resume |
+| R | Restart |
+| Space | Shoot at the current aim |
+
+- Two jellies of the same tier that touch merge into the next tier (7 tiers: Berry, Tangerine, Lemon, Lime, Sky, Grape, Royal). Two Royals pop for a bonus.
+- Merges within 2 s of each other build a **combo**, which multiplies the score and charges Jelly Grip faster.
+- If the launch spot is covered, shooting **bumps** the covering jelly away instead.
+- **Game over** if a jelly stays above the red dashed line for 3 s, or the launcher stays blocked for 4 s. The best score is saved.
+
+## Jelly Lab controls
 
 | Input | Action |
 |---|---|
@@ -35,6 +59,7 @@ The top bar has the same actions as buttons, plus **Physics ▸**, which opens t
 ```
 project.godot
 scenes/
+  main/jellypop_game.tscn    The game (main scene): world, level, jellies, launcher, effects, sound, HUD
   main/jelly_lab.tscn        Lab scene: camera, world, arena, jellies, debug draw, UI
   jelly/jelly.tscn           One jelly: JellyController + JellyRenderer
 scripts/
@@ -50,18 +75,29 @@ scripts/
     grab_constraint.gd       Pointer drag constraint
     soft_body_world.gd       SoftBodyWorld: steps all bodies on the fixed tick
   gameplay/
-    jelly_controller.gd      Owns one body, registers it, binds the renderer
-    jelly_lab.gd             Spawning, reset, input, HUD
+    jelly_controller.gd      Owns one body, registers it, binds the renderer; tier and merge state
+    jelly_lab.gd             Lab: spawning, reset, input, HUD
+    jellypop_game.gd         Game: launcher, merges, score, combo, Jelly Grip, danger, input
+    jelly_tiers.gd           The tier table (colour, size, physics material, score)
+    jellypop_config.gd       Every tunable of the game loop
+    jellypop_level.gd        Bounds, platforms, launcher base
+    merge_rules.gd           Which jellies merge after a step
+    combo_tracker.gd, jelly_grip.gd, save_data.gd
   rendering/
     jelly_renderer.gd        Smooth glossy blob with a face
     physics_debug_draw.gd    Debug overlay
-    arena_renderer.gd        Background, floor, walls
+    arena_renderer.gd        Lab background, floor, walls
+    level_renderer.gd, launcher_renderer.gd, game_effects.gd, jelly_icon.gd   Game drawing
+  audio/
+    game_sfx.gd              Procedural sound effects
   ui/
     debug_panel.gd           Physics tuning panel (built in code)
+    game_hud.gd              Game interface (built in code)
 rust/                        Rust workspace: solver, GDExtension adapter, benchmarks
 bin/                         jelly_physics.gdextension (the libraries are built, not committed)
 tests/
-  run_tests.gd               Headless behavioural tests (pass/fail, exit code)
+  run_tests.gd               Headless behavioural tests of the lab (pass/fail, exit code)
+  run_game_tests.gd          Headless tests of the JellyPop game loop
   run_*_tests.gd             Collision, backend, native-extension and render-invalidation suites
   parity/                    GDScript-versus-Rust parity traces and replay
   android/                   Device scripts: APK export, on-device runner, benchmark scene
@@ -152,6 +188,7 @@ To force a backend, run `& $godot --path . -- physics=gdscript` (or `rust`), or 
 $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 & $godot --headless --path . --import                                  # first time: register classes
 & $godot --headless --path . --script res://tests/run_tests.gd         # 43 checks, exit code 0/1
+& $godot --headless --path . --script res://tests/run_game_tests.gd    # JellyPop game loop, 104 checks, exit code 0/1 (add -- physics=gdscript or rust)
 cargo test --manifest-path rust/Cargo.toml                             # Rust physics core
 & $godot --headless --path . --script res://tests/run_native_backend_tests.gd   # native extension (build it first)
 & $godot --headless --path . --script res://tests/run_backend_tests.gd          # both backends in the Jelly Lab
@@ -176,7 +213,8 @@ pwsh tests/parity/run_parity.ps1                                       # GDScrip
 
 ## Known limitations
 
-- **Feel isn't playtested yet.** Defaults are tuned from measured metrics and screenshots, not hands-on play, and not on a phone.
+- **Feel isn't playtested yet.** Neither the game nor the lab has been played by a person, on desktop or a phone. The game's tuning (launch speed, gravity, tiers, combo window, grip, danger times) comes from scripted play and screenshots.
+- **JellyPop MVP:** one fixed level; no music; sounds are simple synthesised tones; no tutorial beyond a one-line hint; the shot sequence uses only the three smallest tiers; game difficulty is untuned (scripted random play lasts about 1 to 2 minutes). Android back pauses instead of quitting.
 - **Jelly-vs-jelly** uses particle contacts, edge-skin contacts and penetration recovery (a particle that gets inside another jelly is pushed out), once per substep. Stacks are slightly soft (centres can come to ~0.87 × the radii sum). There's no friction between jellies. Mixed jelly sizes and real mouse or touch input are not covered by the collision suite.
 - **Faces rotate with the body**, so a rolled jelly looks sideways. This is physically faithful; keeping faces upright would be an art decision.
 - **Damping** also damps rigid spin, so rolling jellies stop turning fairly quickly.
@@ -190,13 +228,14 @@ pwsh tests/parity/run_parity.ps1                                       # GDScrip
 - `docs/session-log/BASELINE-STATUS.md`: the current project state. Start here.
 - `docs/session-log/reports/`: per-session history (append-only).
 - `docs/architecture/soft-body-architecture.md`: how the physics, rendering and input fit together.
+- `docs/architecture/JELLYPOP-MVP.md`: the game loop on top of the physics.
 - `docs/architecture/RUST-PHYSICS-ENGINE.md`: the Rust solver, backends, builds, platforms and rollback.
 - `docs/AI-ASSISTED-DEVELOPMENT-AND-VERIFICATION.md`: workflow and verification standards.
 
 ## Next milestones
 
-1. **Playtest pass:** tune defaults on desktop and a real phone; decide face orientation.
-2. **Jelly Merge Lab:** jelly tiers (size/colour), equal-tier contact detection, a merge sequence (compress → absorb → expand → wobble) using the existing `pressure`, `radius` and rebuild hooks, and merge VFX/SFX.
+1. **Playtest pass:** play the MVP on desktop and a real phone; tune launch, gravity, tiers, combo, grip and danger; decide face orientation.
+2. **Merge polish:** an animated merge (compress → absorb → expand → wobble) instead of the instant replacement; better sounds and effects.
 3. **Collision upgrade:** jelly friction and mixed-size collision tests for stable tall stacks (penetration push-out is done).
 4. **Drop mechanic and container:** a Suika-style aim-and-drop over a cup, plus a game-over line.
 5. **Platform checks:** a hands-on phone playtest, Web and iOS exports, release signing, then the XPBD migration if stiffness/stacking demands it. (Android test APKs and phone profiling exist: SESSION-004, 005, 015.)
