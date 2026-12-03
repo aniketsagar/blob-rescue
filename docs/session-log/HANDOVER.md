@@ -1,6 +1,6 @@
 # Handover
 
-**Written:** 2026-12-03, after SESSION-018 (MVP committed, background music, release APK installed on the M52). The SESSION-016 state below still holds for the physics and Android work.
+**Written:** 2026-12-03, at the end of SESSION-018. Everything is committed and pushed to `origin/main`.
 
 This is the short "pick up here" note. History belongs in `reports/`, current state in `BASELINE-STATUS.md`. Replace this file when work pauses.
 
@@ -8,33 +8,41 @@ This is the short "pick up here" note. History belongs in `reports/`, current st
 > Read CLAUDE.md, docs/session-log/HANDOVER.md, BASELINE-STATUS.md, docs/architecture/JELLYPOP-MVP.md, SESSION-017 and SESSION-018 (RUST-PHYSICS-ENGINE.md and SESSION-015/016 for physics and the phone). Check git status, then give me a context summary. Don't implement anything until I approve.
 
 ## Where we are
-- **JellyPop MVP:** `scenes/main/jellypop_game.tscn` is the main scene (launcher, 7 tiers, merges, combo, Jelly Grip, platforms, game over, best score), committed as `bb10b6e`; background music and the Sound setting as `5182142`; the `export_apk.ps1` fix (copies `sound/`) and SESSION-018 as `73dc9a2`. None of these commits is pushed yet. 118 game checks pass on both backends. The release APK is installed on the M52 and passed an adb smoke test; **nobody has played it or listened to it yet**. Run it with `--path .`; the lab with `--path . res://scenes/main/jelly_lab.tscn`. Since the main scene changed, `export_apk.ps1 -Kind game` and `export_windows.ps1` now build the game.
-- `main` (and `origin/main`) contains everything: the Rust solver and GDExtension, the backend switch, the Jelly Lab on Rust, the benchmarks, the Android build and test scripts, the renderer's redraw invalidation (SESSION-005), the profiling tools (SESSION-004), the audit documents, and the SESSION-015 phone evidence. The branch `feature/rust-physics-engine` points at the same commit.
-- The Jelly Lab runs physics in Rust when the library is built; the GDScript solver remains as reference and fallback.
-- **Android has been validated on one phone only** (Galaxy M52 5G, Android 13): parity, speed, two 25-minute sustained runs and adb-driven lifecycle checks pass (`reports/SESSION-015.md`). **It is not declared production ready.**
+- **The JellyPop MVP is the main scene** (`scenes/main/jellypop_game.tscn`): bottom launcher with aiming guide, 7 tiers, merges and chain merges, combo, Jelly Grip, static platforms, danger-line and launcher-jam game over, pause/restart, saved best score, HUD. Design: `docs/architecture/JELLYPOP-MVP.md`.
+- **Audio:** the only asset in `sound/` (a music track) loops as background music; event sounds are synthesised tones; collisions and buttons are silent; a Sound On/Off button on the pause screen is saved with the best score.
+- **Commits on `main`, pushed:** `bb10b6e` MVP, `5182142` audio, `73dc9a2` export-script fix (APKs now include `sound/`) and SESSION-018, `132149e` status correction, plus this handover.
+- **Checks:** 118 game checks pass on both backends with identical output; lab, render, backend and collision suites and quick parity pass. The solvers were not changed in SESSION-017/018.
+- **On the phone** (Galaxy M52 5G, SM-M526B, Android 13): the release APK built from `5182142` is installed as `com.jellypop.rustgame.release` (update in place, data kept). Clean cold start on the Rust backend, no errors in logcat; an adb smoke test passed (shot, merge, pause, sound toggle, restart).
+- **Nobody has played it by hand or listened to it yet.** Android's audio service shows the output running, which does not prove the music is audible.
+- The Jelly Lab is unchanged; run it with `--path . res://scenes/main/jelly_lab.tscn`.
 
-## Still outstanding (each needs the owner or more devices)
-0. **Play the MVP** on the phone with sound and on desktop (`docs/MANUAL-TEST-CHECKLIST.md`, G1 to G19), tune.
-1. **Screen lock then resume** on the phone: lock, wait, unlock, check that the jellies are drawn and move. Not run because the phone has a secure lock and cannot be unlocked over adb.
-2. **Hands-on playtest** on desktop and phone (feel, touch, the back key, the renderer at epsilon 0.05), then `docs/MANUAL-TEST-CHECKLIST.md`.
-3. Other devices and Android versions, a 16 KB-page device, a release-signed build (the test APKs use the debug keystore), the full parity set on ARM64, debug APKs on a device.
-4. iOS, macOS, Linux and a native Web build do not exist yet; Web runs the GDScript fallback.
-5. Rendering is the limit for a moving pile of 24 or 32 jellies (script time 11 to 20 ms per frame), not physics (1 to 2 ms). Decide the jelly count and frame rate before spending effort there.
-6. Observed, not investigated: the back key quits without confirmation; game state is not saved; a tangled jelly seen once after a scripted drag in the 2026-11-30 phone profiling; one 12 ms tick in a phone run.
+## Next steps
+1. **Owner: play on the phone with sound on** (`docs/MANUAL-TEST-CHECKLIST.md`, G1 to G19): touch feel, music and effect balance, back key, home and return, screen lock then resume.
+2. Tune from the playtest: gameplay in `scripts/gameplay/jellypop_config.gd` and `jelly_tiers.gd`, music level in `GameSfx.MUSIC_VOLUME_DB`.
+3. Candidates once played: animated merges; effect recordings if the owner provides them; a mixed-size collision suite.
+4. Owner decisions: release signing (the APKs use the debug keystore), other devices, whether Web or iOS are first-release platforms.
+
+## Known gaps
+- `reports/SESSION-018.md` §8 lists the export fix and the report as uncommitted; they were committed in `73dc9a2` right after. Correct it with a dated note if the report is revised.
+- Screen lock then resume has never been run on the phone (it has a secure lock that adb cannot unlock).
+- Other devices and Android versions, a 16 KB-page device, the full parity set on ARM64 and debug APKs on a device are not tested.
+- iOS, macOS, Linux and a native Web build do not exist; Web runs the GDScript fallback.
+- Rendering, not physics, limits a moving pile of 24 to 32 jellies on the phone (SESSION-015).
 
 ## Left out of the commits on purpose
-`session-info.md` (a personal session-resume note), `export_presets.cfg` (Godot defaults; the docs say it is not committed), `rust-migration.md` (the owner's migration brief, which SESSION-006 mentions), `images/tangled-1.png` and the generated `images/*.import` files. They are still in the working tree, untouched.
+`session-info.md` (personal note), `export_presets.cfg` (Godot defaults; the export script writes its own preset), `rust-migration.md` (the owner's migration brief), `images/tangled-1.png` and the generated `images/*.import` files. They are untracked and untouched.
 
 ## Gotchas
-- **Build first:** `pwsh rust/build.ps1` (add `-Android -NdkHome E:\Android\Sdk\ndk\29.0.14206865` for the phone). Without the library the game still runs, on GDScript; check the HUD says `(rust)`. Godot 4.7.2 crashes at the end of a first headless `--import` unless `.godot/extension_list.cfg` already lists the extension; the build script writes it.
+- **Build the native library first:** `pwsh rust/build.ps1` (add `-Android -NdkHome E:\Android\Sdk\ndk\29.0.14206865` for the phone). Without it the game runs on GDScript; the log line `SoftBodyWorld: physics backend = rust` confirms Rust. A first headless `--import` crashes unless `.godot/extension_list.cfg` lists the extension; the build script writes it.
+- **APKs:** `pwsh tests/android/export_apk.ps1 -Kind game -OutDir <empty folder>` exports the last commit (add `-WorkingTree` for uncommitted changes); keep outputs under the ignored `build/`. Install with `adb install -r` to keep app data.
 - **Changing the solver:** both implementations, then parity, backend tests and the collision suite.
-- **Phone tests** (`tests/android/run_on_device.ps1`, tools in `reports/SESSION-015-data/tools/`): the phone must be unlocked and plugged in; the scripts set "stay awake while charging" and restore it. Reading `adb shell date` shows the phone's clock about 55 s ahead of the PC. `export_apk.ps1` exports the last commit unless given `-WorkingTree`.
-- **CPU cap on the M52:** after about 8 to 11 minutes of continuous load the fast cores drop to 1.77 GHz (about 1.35x slower) although battery temperature and Android's thermal status show nothing; it lifts within about a minute of the load stopping. Compare phone numbers only within the same CPU state (`/sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq`, or `limitCPUFreq` in logcat). Older phone details: `HANDOVER-before-rust-migration.md`.
-- **adb drag tests:** the floor is at about y = 1990 on the 1080x2400 screen; start drags above it, inside a jelly.
+- **Audio in headless runs:** nothing plays (the dummy driver never frees playbacks); `GameSfx.play_counts` counts effects for tests. `stream_paused` only sticks while a playback is active, so headless tests check `GameSfx.music_running()`.
+- **adb input on the M52 (1080x2400):** screen = world x 2.25, with world y offset by about 213 px (the extra height is above the play area). Launcher about (540, 2030); pause button (990, 81); pause screen Resume / Sound / Restart about (540, 1100 / 1269 / 1437). The USB connection dropped once in SESSION-018; check the cable if adb loses the device.
+- **CPU cap on the M52:** after 8 to 11 minutes of load the fast cores drop to 1.77 GHz; compare phone timings only within the same CPU state (SESSION-015).
 - **Godot path:** `E:\Godot_v4.7.2-stable_win64.exe` is a folder; the CLI is the `..._console.exe` inside it.
-- **Docs:** line endings are LF; old reports are append-only (add dated corrections). A new input to `JellyRenderer._draw()` must be compared in `_needs_redraw()` or call `invalidate()`.
+- **Docs:** LF line endings; session reports are append-only (dated corrections).
 
 ## Machine and phone state
-- Android NDK r29 in `E:\Android\Sdk\ndk\29.0.14206865` and the Rust target `aarch64-linux-android` (`docs/architecture/ANDROID-TOOLCHAIN.md`).
-- The phone has `com.jellypop.rustgame.release` and `com.jellypop.rustbench.release` installed (test builds; `adb uninstall <package>` removes them). Its settings are as before the tests.
-- Not under git: build outputs (`rust/target`, `bin/windows`, `bin/android`). Raw phone data is in `reports/SESSION-015-data/`; the older profiling folder `E:\dev\projects\jellypop-profiling\` is outside the repository.
+- Android NDK r29 in `E:\Android\Sdk\ndk\29.0.14206865`, Rust target `aarch64-linux-android` (`docs/architecture/ANDROID-TOOLCHAIN.md`).
+- Phone: `com.jellypop.rustgame.release` (the game, from `5182142`) and `com.jellypop.rustbench.release` installed; settings unchanged.
+- Not under git: `rust/target`, `bin/windows`, `bin/android`, and `build/` (APKs in `build/jellypop-game-5182142/apk/`).

@@ -150,7 +150,7 @@ Older checks [R]: collision suite on the old behaviour (`-- recovery=0 spawnlega
 - `main` tracks `origin/main` (`git@github.com:aniketsagar/soft-body-exp.git`). The integration (SESSION-016) fast-forwarded `main` from `6aba44a` over the nine migration commits and the SESSION-015/016 commits; `feature/rust-physics-engine` points at the same commit. `git log` gives the current hash.
 - `.godot/`, `rust/target/`, `bin/windows/` and `bin/android/` are ignored. `*.uid` and `icon.svg.import` are committed with the sources.
 - Left uncommitted and untouched in the working tree: `session-info.md`, `export_presets.cfg`, `rust-migration.md`, `images/tangled-1.png` and the generated `images/*.import` files.
-- SESSION-017 committed as `bb10b6e`, the audio as `5182142`, the `export_apk.ps1` fix (copies `sound/` into the export) with the SESSION-018 report and status as `73dc9a2`, plus this status correction. None of them is pushed yet.
+- SESSION-017 committed as `bb10b6e`, the audio as `5182142`, the `export_apk.ps1` fix (copies `sound/` into the export) with the SESSION-018 report and status as `73dc9a2`, the status correction as `132149e`, and the SESSION-018 handover; all pushed to `origin/main`.
 - Build the native library before using the Rust backend: `pwsh rust/build.ps1`.
 
 ## 12. Immediate next steps
