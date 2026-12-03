@@ -55,6 +55,7 @@ func _run() -> void:
 	_test_restart_cleans_up()
 	await _test_restart_frees_nodes()
 	_test_best_score_persistence()
+	_test_audio()
 	_test_statics_never_moved()
 
 	game.queue_free()
@@ -583,6 +584,63 @@ func _test_best_score_persistence() -> void:
 	_check(SaveData.new(SAVE_PATH).best_score == old_best + 50, "game over stores a new best score (%d)" % (old_best + 50))
 	game.restart()
 	_check(game.best_score == old_best + 50 and game.score == 0, "restart keeps the best score")
+
+
+func _test_audio() -> void:
+	print("[audio]")
+	var sfx := game.get_node("Sfx") as GameSfx
+	var t := [100.0]
+	sfx.clock = func() -> float: return t[0]
+	var music_stream := sfx.music.stream as AudioStreamMP3
+	_check(music_stream != null and music_stream.loop, "the music track (sound/ mp3) loads and loops")
+	_fresh()
+	_check(game.sound_enabled and sfx.music_running(), "a new run starts the music")
+
+	var counts := sfx.play_counts
+	var shots := int(counts.get("shoot", 0))
+	game.reload_left = 0.0
+	game.shoot(0.0)
+	_check(int(counts.get("shoot", 0)) == shots + 1, "a shot plays the launch sound")
+
+	_fresh()
+	t[0] += 1.0
+	var merges := int(counts.get("merge", 0))
+	game.spawn_jelly(0, Vector2(50, 746), Vector2.ZERO)
+	game.spawn_jelly(0, Vector2(99, 746), Vector2.ZERO)
+	_steps(30)
+	_check(game.merges_done == 1 and int(counts.get("merge", 0)) == merges + 1, "a merge plays the merge sound")
+
+	t[0] += 1.0
+	var first := sfx.play("merge")
+	var again := sfx.play("merge")
+	t[0] += GameSfx.MIN_REPEAT + 0.01
+	var later := sfx.play("merge")
+	_check(first and not again and later, "the same sound is not restarted within %.2f s" % GameSfx.MIN_REPEAT)
+
+	game.pause()
+	# (Headless runs never start a playback, and Godot keeps stream_paused only while
+	# one is active, so the game's own music state is checked here.)
+	_check(not sfx.music_running(), "pausing pauses the music")
+	game.resume()
+	_check(sfx.music_running() and not sfx.music.stream_paused, "resuming continues the music")
+
+	game.set_sound_enabled(false)
+	t[0] += 1.0
+	_check(not sfx.play("shoot") and not sfx.music_running(), "sound off: no effects, music held")
+	_check(not SaveData.new(SAVE_PATH).sound_enabled, "the sound setting is saved")
+	var hud := game.get_node("UI/Hud") as GameHud
+	_check(hud.sound_button.text == "Sound: Off", "the pause screen shows Sound: Off")
+	game.set_sound_enabled(true)
+	_check(SaveData.new(SAVE_PATH).sound_enabled and sfx.music_running(), "sound on again: saved, music continues")
+	_check(SaveData.new(SAVE_PATH).best_score == game.best_score, "saving the setting keeps the best score")
+
+	var overs := int(counts.get("over", 0))
+	t[0] += 1.0
+	game.end_game()
+	_check(int(counts.get("over", 0)) == overs + 1 and not sfx.music_running() and not sfx.music.playing, "game over plays its sound and stops the music")
+	game.restart()
+	_check(sfx.music_running(), "restart starts the music again")
+	sfx.clock = func() -> float: return Time.get_ticks_usec() * 0.000001
 
 
 func _test_statics_never_moved() -> void:

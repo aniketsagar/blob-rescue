@@ -24,6 +24,7 @@ var danger_label: Label
 var grip_button: Button
 var grip_bar: ProgressBar
 var pause_button: Button
+var sound_button: Button
 var next_preview: Control
 var pause_screen: Control
 var over_screen: Control
@@ -42,7 +43,8 @@ func _ready() -> void:
 	_build_top_bar()
 	_build_bottom_bar()
 	_build_center_labels()
-	pause_screen = _build_overlay("Paused", [["Resume", _on_resume], ["Restart", _on_restart]])
+	pause_screen = _build_overlay("Paused", [["Resume", _on_resume], ["Sound", _on_sound], ["Restart", _on_restart]])
+	sound_button = pause_screen.get_node("Panel/Box").get_child(2) as Button
 	over_screen = _build_overlay("Game Over", [["Play again", _on_restart]])
 	var info := over_screen.get_node("Panel/Box") as VBoxContainer
 	over_score = _label("", 26, TEXT_COLOR)
@@ -54,6 +56,7 @@ func _ready() -> void:
 	if game != null:
 		game.game_over.connect(func(_s: int, _b: int, new_best: bool) -> void: _new_best = new_best)
 		game.state_changed.connect(func(_state: int) -> void: _refresh_screens())
+		game.sound_setting_changed.connect(func(_enabled: bool) -> void: _refresh_sound_button())
 	_refresh_screens()
 
 
@@ -103,6 +106,7 @@ func _refresh_screens() -> void:
 	over_screen.visible = game.state == JellyPopGame.State.GAME_OVER
 	pause_button.disabled = game.state == JellyPopGame.State.GAME_OVER
 	pause_button.text = ">" if game.state == JellyPopGame.State.PAUSED else "II"
+	_refresh_sound_button()
 	if over_screen.visible:
 		over_score.text = "Score %d" % game.score
 		over_best.text = "New best!" if _new_best else "Best %d" % game.best_score
@@ -122,6 +126,14 @@ func _on_resume() -> void:
 
 func _on_restart() -> void:
 	game.restart()
+
+
+func _on_sound() -> void:
+	game.set_sound_enabled(not game.sound_enabled)
+
+
+func _refresh_sound_button() -> void:
+	sound_button.text = "Sound: On" if game.sound_enabled else "Sound: Off"
 
 
 func _on_grip() -> void:

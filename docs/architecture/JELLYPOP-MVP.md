@@ -16,7 +16,7 @@ JellyPopGame (Node2D, scripts/gameplay/jellypop_game.gd)
 ├─ Jellies             one jelly.tscn (JellyController + JellyRenderer) per live jelly
 ├─ Launcher            LauncherRenderer: barrel, loaded jelly, aiming guide, jam warning
 ├─ Effects             GameEffects: merge rings, score pop-ups, danger line, grip highlight
-├─ Sfx                 GameSfx: procedural sounds
+├─ Sfx                 GameSfx: background music (sound/) and synthesised effects
 └─ UI (CanvasLayer)
    └─ Hud              GameHud: score, best, combo, next, grip meter/button, pause, overlays
 ```
@@ -34,10 +34,10 @@ The Jelly Lab (`scenes/main/jelly_lab.tscn`) is unchanged and still runs by path
 | `gameplay/merge_rules.gd` | `MergeRules`: pure merge selection (same tier, touching, old enough, not merging, one merge per jelly, spawn order) |
 | `gameplay/combo_tracker.gd` | `ComboTracker`: consecutive merges within a time window |
 | `gameplay/jelly_grip.gd` | `JellyGrip`: charge, ready, active, duration and drag count |
-| `gameplay/save_data.gd` | `SaveData`: best score in `user://jellypop_save.cfg` (ConfigFile) |
+| `gameplay/save_data.gd` | `SaveData`: best score and the sound setting in `user://jellypop_save.cfg` (ConfigFile) |
 | `gameplay/jelly_controller.gd` | Gains `tier`, `jelly_id`, `age`, `merging` (unused by the lab) |
 | `rendering/level_renderer.gd`, `launcher_renderer.gd`, `game_effects.gd`, `jelly_icon.gd` | Drawing only; read game state |
-| `audio/game_sfx.gd` | Sine-sweep sounds synthesised at start-up (no audio assets exist); silent in headless runs |
+| `audio/game_sfx.gd` | Background music from `sound/` and sine-sweep effects synthesised at start-up; throttles repeats; honours the sound setting; silent in headless runs |
 | `ui/game_hud.gd` | Interface, built in code, anchored to the screen edges |
 
 ## Physics integration
@@ -58,10 +58,29 @@ The Jelly Lab (`scenes/main/jelly_lab.tscn`) is unchanged and still runs by path
 
 **Game over** when (a) a jelly older than 1.5 s keeps its top edge above the danger line (y = 170) for 3 s, or (b) the launch spot stays covered for 4 s (the floor around the launcher is full). When a condition clears, its timer drains at twice real time instead of resetting at once, so a single brief bounce never ends the game but repeated visits or bump spam add up. Game over pauses the world, ends Jelly Grip and blocks input; restart removes every jelly body (the statics stay) and resets score, combo, grip, timers and the launcher queue.
 
+## Audio
+
+The project's only audio asset is `sound/spencer_yk-little-slimex27s-adventure-151007.mp3`, a 1 min 43 s stereo music track (44.1 kHz, 256 kb/s, about -16 LUFS; one continuous piece, checked by waveform, spectrogram and silence detection). It is imported with looping on and used as background music. There are no recorded effect sounds, so the event sounds stay the sine sweeps synthesised at start-up (SESSION-017).
+
+| Event | Sound |
+|---|---|
+| Run starts (start, restart, Play again) | Music from the beginning, looping, at -10 dB |
+| Pause, app in background, sound off | Music paused in place; resumes where it stopped |
+| Shot | Short falling tone (`shoot`) |
+| Launcher bumps a blocking jelly | Low noisy thud (`bump`) |
+| Merge | Rising tone; higher for small tiers and for longer combos, so chain merges climb in pitch (`merge`) |
+| Two top-tier jellies pop | Long rising sweep (`pop`) |
+| Jelly Grip ready / activated | Rising tone, high / normal pitch (`grip`) |
+| Game over | Music stops; falling tone (`over`) |
+| Jelly-to-jelly or jelly-to-platform collisions | Silent: no suitable asset, and the solver reports no collision events |
+| Interface buttons | Silent: no suitable asset |
+
+Effects play from a pool of 6 players; the same effect is not started again within 0.05 s (`MIN_REPEAT`), so several merges in one physics step play once. Bumps are already limited by the reload time. The **Sound** button on the pause screen turns music and effects off or on (`JellyPopGame.set_sound_enabled`); the setting is kept in the save file next to the best score. All players stop when the scene leaves the tree. Nothing plays in headless runs (the dummy driver never releases finished playbacks), but `GameSfx.play_counts` still counts started effects for the tests.
+
 ## Screen adaptation and input
 
 The game sets the root window's stretch aspect to `expand` at run time (the project setting, used by the lab, is unchanged) and positions the camera so the 480 × 854 design view is always fully visible: extra height appears above the play area, where the HUD sits; extra width shows the walls. The HUD is anchored to the screen edges; touch targets are at least 48 px in design units. Bars, buttons and overlays stop the mouse, and gameplay reads only unhandled input, so tapping the interface never aims or shoots. Touch uses Godot's mouse-from-touch emulation. On Android the back key pauses and resumes instead of quitting (`set_quit_on_go_back(false)`), and the game pauses when the application is paused.
 
 ## Tests
 
-`tests/run_game_tests.gd` (headless, both backends, exit code 0/1; 104 checks in SESSION-017) covers tiers, level statics, shooting, input aiming, bumps, shots against platforms, same and different tier merges, merge exclusivity and cooldown, chain merge with combo, score and grip charge, the combo tracker, the grip state machine, grip dragging (no jumps, no platform penetration, cannot be pulled through a shelf), pause, danger, game over, launcher jam, restart cleanup and best-score persistence. Its output is identical on the GDScript and Rust backends.
+`tests/run_game_tests.gd` (headless, both backends, exit code 0/1; 104 checks in SESSION-017, 118 since SESSION-018) covers tiers, level statics, shooting, input aiming, bumps, shots against platforms, same and different tier merges, merge exclusivity and cooldown, chain merge with combo, score and grip charge, the combo tracker, the grip state machine, grip dragging (no jumps, no platform penetration, cannot be pulled through a shelf), pause, danger, game over, launcher jam, restart cleanup, best-score persistence and audio (music start, pause, resume, stop at game over and restart; effect events; repeat throttle; the persisted sound setting and its button label). Its output is identical on the GDScript and Rust backends.

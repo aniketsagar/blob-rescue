@@ -26,6 +26,9 @@ signal merged(position: Vector2, from_tier: int, new_tier: int, points: int, com
 signal shot(position: Vector2, tier: int)
 signal bumped(position: Vector2)
 signal game_over(score: int, best: int, new_best: bool)
+## Emitted at the end of restart(), when a new run begins.
+signal restarted
+signal sound_setting_changed(enabled: bool)
 
 enum State { PLAYING, PAUSED, GAME_OVER }
 
@@ -49,6 +52,8 @@ var best_score: int = 0
 var combo := ComboTracker.new()
 var grip := JellyGrip.new()
 var save: SaveData
+## Player preference, persisted in the save file. Read by GameSfx.
+var sound_enabled: bool = true
 
 ## Live jellies in spawn order.
 var jellies: Array[JellyController] = []
@@ -84,6 +89,7 @@ func _ready() -> void:
 	grip.configure(config)
 	save = SaveData.new(save_path)
 	best_score = save.best_score
+	sound_enabled = save.sound_enabled
 
 	world.bounds = JellyPopLevel.BOUNDS
 	world.gravity = config.gravity
@@ -131,6 +137,7 @@ func restart() -> void:
 	next_tier = _roll_tier()
 	world.paused = false
 	_set_state(State.PLAYING)
+	restarted.emit()
 
 
 func pause() -> void:
@@ -148,6 +155,15 @@ func resume() -> void:
 		return
 	world.paused = false
 	_set_state(State.PLAYING)
+
+
+func set_sound_enabled(enabled: bool) -> void:
+	if enabled == sound_enabled:
+		return
+	sound_enabled = enabled
+	if save != null:
+		save.set_sound_enabled(enabled)
+	sound_setting_changed.emit(enabled)
 
 
 func toggle_pause() -> void:

@@ -25,6 +25,9 @@ Two checklists: the **JellyPop MVP** (added in SESSION-017) and the **Rust physi
 | G13 | Tap the top and bottom bars and the buttons | They never shoot or aim | | |
 | G14 | Android back key; home button and return; lock the screen and unlock | Back pauses (again resumes); leaving the app pauses it; returning shows the paused game drawn correctly | | n/a |
 | G15 | Rotate or resize (desktop: resize the window tall and wide) | The whole level stays visible; HUD at the screen edges | | |
+| G17 | Listen from the start; pause and resume; let the game end; Play again | Music starts with the run and loops; it pauses and continues with the game; at Game Over the music stops and a falling tone plays; Play again starts the music from the beginning; shots, merges, bumps and Grip have short tones; rapid merges do not stack into a loud burst | | |
+| G18 | Pause, tap "Sound: On" so it reads "Sound: Off", resume and play; quit and restart the app | Silence, including the music; the setting is kept after a restart; turning it on again brings the music back | | |
+| G19 | Home button during music; return | No music while the app is in the background; it continues after Resume | | n/a |
 | G16 | Play 10 minutes | Feels fun? Note anything unfair, unclear, too easy or too hard; no slow-down or crash | | |
 
 # Rust physics backend (Jelly Lab)

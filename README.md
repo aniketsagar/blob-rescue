@@ -33,6 +33,7 @@ $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
 | Release | Shoot the loaded jelly (the bottom bar shows the next one) |
 | **GRIP** button (or G) when the meter is full | Start Jelly Grip: for 8 s or 3 drags, press on a jelly and drag it; shooting is off meanwhile |
 | **II** button, Esc, P or Android back | Pause / resume |
+| **Sound** button on the pause screen | Music and sound effects on or off (saved) |
 | R | Restart |
 | Space | Shoot at the current aim |
 
@@ -62,6 +63,7 @@ scenes/
   main/jellypop_game.tscn    The game (main scene): world, level, jellies, launcher, effects, sound, HUD
   main/jelly_lab.tscn        Lab scene: camera, world, arena, jellies, debug draw, UI
   jelly/jelly.tscn           One jelly: JellyController + JellyRenderer
+sound/                       Background music track (MP3, looped by the game)
 scripts/
   physics/                   Pure simulation, no Nodes except SoftBodyWorld
     soft_body_params.gd      SoftBodyParams: material Resource shared by jellies
@@ -89,7 +91,7 @@ scripts/
     arena_renderer.gd        Lab background, floor, walls
     level_renderer.gd, launcher_renderer.gd, game_effects.gd, jelly_icon.gd   Game drawing
   audio/
-    game_sfx.gd              Procedural sound effects
+    game_sfx.gd              Background music (sound/) and synthesised sound effects
   ui/
     debug_panel.gd           Physics tuning panel (built in code)
     game_hud.gd              Game interface (built in code)
@@ -188,7 +190,7 @@ To force a backend, run `& $godot --path . -- physics=gdscript` (or `rust`), or 
 $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 & $godot --headless --path . --import                                  # first time: register classes
 & $godot --headless --path . --script res://tests/run_tests.gd         # 43 checks, exit code 0/1
-& $godot --headless --path . --script res://tests/run_game_tests.gd    # JellyPop game loop, 104 checks, exit code 0/1 (add -- physics=gdscript or rust)
+& $godot --headless --path . --script res://tests/run_game_tests.gd    # JellyPop game loop, 118 checks, exit code 0/1 (add -- physics=gdscript or rust)
 cargo test --manifest-path rust/Cargo.toml                             # Rust physics core
 & $godot --headless --path . --script res://tests/run_native_backend_tests.gd   # native extension (build it first)
 & $godot --headless --path . --script res://tests/run_backend_tests.gd          # both backends in the Jelly Lab
@@ -214,7 +216,7 @@ pwsh tests/parity/run_parity.ps1                                       # GDScrip
 ## Known limitations
 
 - **Feel isn't playtested yet.** Neither the game nor the lab has been played by a person, on desktop or a phone. The game's tuning (launch speed, gravity, tiers, combo window, grip, danger times) comes from scripted play and screenshots.
-- **JellyPop MVP:** one fixed level; no music; sounds are simple synthesised tones; no tutorial beyond a one-line hint; the shot sequence uses only the three smallest tiers; game difficulty is untuned (scripted random play lasts about 1 to 2 minutes). Android back pauses instead of quitting.
+- **JellyPop MVP:** one fixed level; one music track; effect sounds are simple synthesised tones (no effect recordings exist), and collisions are silent; no tutorial beyond a one-line hint; the shot sequence uses only the three smallest tiers; game difficulty is untuned (scripted random play lasts about 1 to 2 minutes). Android back pauses instead of quitting.
 - **Jelly-vs-jelly** uses particle contacts, edge-skin contacts and penetration recovery (a particle that gets inside another jelly is pushed out), once per substep. Stacks are slightly soft (centres can come to ~0.87 × the radii sum). There's no friction between jellies. Mixed jelly sizes and real mouse or touch input are not covered by the collision suite.
 - **Faces rotate with the body**, so a rolled jelly looks sideways. This is physically faithful; keeping faces upright would be an art decision.
 - **Damping** also damps rigid spin, so rolling jellies stop turning fairly quickly.
