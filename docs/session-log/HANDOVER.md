@@ -1,20 +1,20 @@
 # Handover
 
-**Written:** 2026-12-03, after the JellyPop MVP game loop was implemented (SESSION-017, **uncommitted**). The SESSION-016 state below still holds for the physics and Android work.
+**Written:** 2026-12-03, after SESSION-018 (MVP committed, background music, release APK installed on the M52). The SESSION-016 state below still holds for the physics and Android work.
 
 This is the short "pick up here" note. History belongs in `reports/`, current state in `BASELINE-STATUS.md`. Replace this file when work pauses.
 
 ## How to resume
-> Read CLAUDE.md, docs/session-log/HANDOVER.md, BASELINE-STATUS.md, docs/architecture/JELLYPOP-MVP.md and SESSION-017 (RUST-PHYSICS-ENGINE.md and SESSION-015/016 for physics and the phone). Check git status, then give me a context summary. Don't implement anything until I approve.
+> Read CLAUDE.md, docs/session-log/HANDOVER.md, BASELINE-STATUS.md, docs/architecture/JELLYPOP-MVP.md SESSION-017 and SESSION-018 (RUST-PHYSICS-ENGINE.md and SESSION-015/016 for physics and the phone). Check git status, then give me a context summary. Don't implement anything until I approve.
 
 ## Where we are
-- **JellyPop MVP (SESSION-017):** `scenes/main/jellypop_game.tscn` is now the main scene (launcher, 7 tiers, merges, combo, Jelly Grip, platforms, game over, best score). All of it is in the working tree, **not committed**. 104 game checks pass on both backends; nobody has played it, and it has not run on a phone. Run it with `--path .`; the lab with `--path . res://scenes/main/jelly_lab.tscn`. Since the main scene changed, `export_apk.ps1 -Kind game` and `export_windows.ps1` now build the game.
+- **JellyPop MVP:** `scenes/main/jellypop_game.tscn` is the main scene (launcher, 7 tiers, merges, combo, Jelly Grip, platforms, game over, best score), committed as `bb10b6e`; background music and the Sound setting as `5182142` (not pushed). 118 game checks pass on both backends. The release APK is installed on the M52 and passed an adb smoke test; **nobody has played it or listened to it yet**. Uncommitted: the `export_apk.ps1` fix (copies `sound/`), SESSION-018 and these notes. Run it with `--path .`; the lab with `--path . res://scenes/main/jelly_lab.tscn`. Since the main scene changed, `export_apk.ps1 -Kind game` and `export_windows.ps1` now build the game.
 - `main` (and `origin/main`) contains everything: the Rust solver and GDExtension, the backend switch, the Jelly Lab on Rust, the benchmarks, the Android build and test scripts, the renderer's redraw invalidation (SESSION-005), the profiling tools (SESSION-004), the audit documents, and the SESSION-015 phone evidence. The branch `feature/rust-physics-engine` points at the same commit.
 - The Jelly Lab runs physics in Rust when the library is built; the GDScript solver remains as reference and fallback.
 - **Android has been validated on one phone only** (Galaxy M52 5G, Android 13): parity, speed, two 25-minute sustained runs and adb-driven lifecycle checks pass (`reports/SESSION-015.md`). **It is not declared production ready.**
 
 ## Still outstanding (each needs the owner or more devices)
-0. **Play the MVP** on desktop and phone (`docs/MANUAL-TEST-CHECKLIST.md`, JellyPop section), tune, then commit when asked.
+0. **Play the MVP** on the phone with sound and on desktop (`docs/MANUAL-TEST-CHECKLIST.md`, G1 to G19), tune.
 1. **Screen lock then resume** on the phone: lock, wait, unlock, check that the jellies are drawn and move. Not run because the phone has a secure lock and cannot be unlocked over adb.
 2. **Hands-on playtest** on desktop and phone (feel, touch, the back key, the renderer at epsilon 0.05), then `docs/MANUAL-TEST-CHECKLIST.md`.
 3. Other devices and Android versions, a 16 KB-page device, a release-signed build (the test APKs use the debug keystore), the full parity set on ARM64, debug APKs on a device.

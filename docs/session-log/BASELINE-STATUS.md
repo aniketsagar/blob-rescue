@@ -1,15 +1,17 @@
 # Baseline Status
 
-**Last updated:** 2026-12-03 (SESSION-017: JellyPop MVP game loop, uncommitted)
+**Last updated:** 2026-12-03 (SESSION-018: MVP committed, background music, release APK on the Galaxy M52)
 **Evidence tags:** [V] verified, with the session that did it · [M] measured · [R] reported earlier and not re-run · [A] assumption. Treat [V] items as [R] in later sessions until they are re-checked. History lives in `reports/`; this file describes the current state.
 
 ## 0. Summary
 
-**The JellyPop MVP game loop exists (SESSION-017, uncommitted, not yet played by a person):** `scenes/main/jellypop_game.tscn` is the main scene; design in `docs/architecture/JELLYPOP-MVP.md`. The Jelly Lab runs its soft-body physics in Rust (GDExtension) with the GDScript solver kept as reference and fallback; the game uses the same world. The Rust engine is merged into `main`, verified on Windows, and **validated on one Android phone (Galaxy M52 5G, Android 13)**. It is **not declared Android production ready**: screen lock, a hands-on playtest, other devices, release signing and the other platform builds are outstanding.
+**The JellyPop MVP game loop exists (committed `bb10b6e`, music `5182142`; installed on the Galaxy M52; not yet played by a person):** `scenes/main/jellypop_game.tscn` is the main scene; design in `docs/architecture/JELLYPOP-MVP.md`. The Jelly Lab runs its soft-body physics in Rust (GDExtension) with the GDScript solver kept as reference and fallback; the game uses the same world. The Rust engine is merged into `main`, verified on Windows, and **validated on one Android phone (Galaxy M52 5G, Android 13)**. It is **not declared Android production ready**: screen lock, a hands-on playtest, other devices, release signing and the other platform builds are outstanding.
 
 | Area | State |
 |---|---|
-| JellyPop MVP (launcher, 7 tiers, merges, chains, combo, Jelly Grip, platforms, danger and jam game over, pause/restart, best score, HUD, sounds) | Implemented [V, SESSION-017]: 104 game checks pass on both backends with identical output; scripted windowed session and 30-minute simulated soak clean. **Hands-on play and phone run NOT RUN** |
+| JellyPop MVP (launcher, 7 tiers, merges, chains, combo, Jelly Grip, platforms, danger and jam game over, pause/restart, best score, HUD, sounds) | Implemented [V, SESSION-017]: scripted windowed session and 30-minute simulated soak clean. 118 game checks pass on both backends [V, SESSION-018] |
+| Audio | Background music from `sound/` (the only asset, a music track) plus synthesised effects; Sound On/Off saved [V, SESSION-018]. Audible output on the phone NOT VERIFIED |
+| JellyPop on the Galaxy M52 | Release APK installed over the previous build, cold start clean on Rust, adb smoke test (shot, merge, pause, sound toggle, restart) passes [V, SESSION-018]. **Hands-on play NOT RUN** |
 | Rust core, GDExtension, backend switch, Jelly Lab on Rust | Done [V, SESSION-014; checks re-run on the final tree in SESSION-016, section 10] |
 | Parity with the GDScript solver | Windows: particle state bit-identical, `rotation` differs by under 5e-16 rad [V, SESSION-014]. ARM64 (quick set against desktop traces): particle state identical, `rotation` up to 4.4e-16 [V, SESSION-015] |
 | Desktop physics tick, 16 jellies, release export | GDScript 7.9 ms, Rust 0.29 ms [M, SESSION-011] |
@@ -26,7 +28,7 @@ Details: `docs/architecture/RUST-PHYSICS-ENGINE.md` (section 9.3 for the phone);
 JellyPop is a casual physics-based jelly merging game (Godot 4.7.2, GDScript plus a Rust physics library, GL Compatibility renderer; targets Android, iOS, Web and Windows). The code so far is a reusable 2D soft-body playground, the "Jelly Lab".
 
 ## 2. Current milestone
-**JellyPop MVP** (owner brief, SESSION-017): implemented and automatically verified; hands-on playtest on desktop and phone **pending**; not committed.
+**JellyPop MVP** (owner brief, SESSION-017): implemented, committed, with music (SESSION-018), installed on the M52 and smoke-tested over adb; hands-on playtest on desktop and phone **pending**.
 Milestone 1 (Jelly Lab) is complete apart from its own hands-on playtest.
 
 ## 3. Implementation status
@@ -106,6 +108,8 @@ See `docs/architecture/soft-body-architecture.md` and `docs/architecture/RUST-PH
 - Web and iOS performance is unknown.
 
 ## 10. Verification status
+SESSION-018 [V]: before committing, the SESSION-017 suite re-run (game 104/104 both backends, lab, render, backends, collision full on Rust); after the audio change `run_game_tests.gd` 118/118 on both backends (identical), lab and backend suites PASS, quick parity PASS; windowed WASAPI probe of music start, pause, resume, stop, restart; release APK from `5182142` exported (alignment, signature, arm64 only, music included), installed with `adb install -r` (data kept), launched cleanly on Rust, adb smoke test passed. Details: `reports/SESSION-018.md` §6.
+
 SESSION-017 (working tree, Windows 11, RTX 3070) [V]: `run_game_tests.gd` PASS 104/104 on Rust and GDScript (identical output); `run_tests.gd` 43/43, render invalidation 108, native backend 57, backend 31, collision quick (GDScript) 40 and full (Rust) 95 all PASS; import, editor load and main scene headless clean. Quick parity PASS (52 scenarios, largest difference 4.4e-16); Android debug and release APKs of the game export cleanly (not installed: no device attached). Details: `reports/SESSION-017.md` §6.
 
 Integration (SESSION-016):
@@ -146,11 +150,11 @@ Older checks [R]: collision suite on the old behaviour (`-- recovery=0 spawnlega
 - `main` tracks `origin/main` (`git@github.com:aniketsagar/soft-body-exp.git`). The integration (SESSION-016) fast-forwarded `main` from `6aba44a` over the nine migration commits and the SESSION-015/016 commits; `feature/rust-physics-engine` points at the same commit. `git log` gives the current hash.
 - `.godot/`, `rust/target/`, `bin/windows/` and `bin/android/` are ignored. `*.uid` and `icon.svg.import` are committed with the sources.
 - Left uncommitted and untouched in the working tree: `session-info.md`, `export_presets.cfg`, `rust-migration.md`, `images/tangled-1.png` and the generated `images/*.import` files.
-- **SESSION-017 work is uncommitted** (the MVP scripts, scene, test, docs; list in `reports/SESSION-017.md` §8).
+- SESSION-017 committed as `bb10b6e`, the audio as `5182142` (not pushed). Uncommitted: the `export_apk.ps1` fix that copies `sound/` into the export, the SESSION-018 report and these status updates.
 - Build the native library before using the Rust backend: `pwsh rust/build.ps1`.
 
 ## 12. Immediate next steps
-1. Owner: play the JellyPop MVP on desktop and a phone (`docs/MANUAL-TEST-CHECKLIST.md`, JellyPop section; APK with `export_apk.ps1 -Kind game -WorkingTree`), including the screen-lock test.
-2. Tune from the playtest (`jellypop_config.gd`, `jelly_tiers.gd`); commit when asked.
+1. Owner: play the installed build on the M52 with sound on (`docs/MANUAL-TEST-CHECKLIST.md`, G1 to G19), including the screen-lock test and the back key.
+2. Tune gameplay and volumes from the playtest (`jellypop_config.gd`, `jelly_tiers.gd`, `GameSfx.MUSIC_VOLUME_DB`); commit the export-script fix and docs when asked.
 3. Owner: decide on other devices, a release-signed build, and whether Web or iOS are first-release platforms.
 4. Candidates: animated merges; a mixed-size collision suite (the game uses mixed sizes; only the game tests and soaks cover them).

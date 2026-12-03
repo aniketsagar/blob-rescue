@@ -32,7 +32,7 @@ foreach ($config in 'debug', 'release') {
 }
 $project = Join-Path $OutDir 'project'
 New-Item -ItemType Directory -Force $project, (Join-Path $OutDir 'apk') | Out-Null
-$items = 'project.godot', 'icon.svg', 'icon.svg.import', 'scenes', 'scripts', 'tests', 'bin'
+$items = 'project.godot', 'icon.svg', 'icon.svg.import', 'scenes', 'scripts', 'sound', 'tests', 'bin'
 if ($WorkingTree) {
     foreach ($item in $items) { Copy-Item (Join-Path $repo $item) $project -Recurse }
 }
