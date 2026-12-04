@@ -1,6 +1,6 @@
 # Handover
 
-**Written:** 2026-12-04, at the end of SESSION-021; updated the same day with the construction-puzzle plan. **SESSION-019, 020 and 021 are uncommitted** in the working tree, waiting for the owner's review and playtest. `main` = `origin/main` = `3293ee8`.
+**Written:** 2026-12-04, at the end of SESSION-021; updated the same day with the construction-puzzle plan. **SESSION-019, 020 and 021 are committed as `4dd2152` on the branch `feature/wall-adhesion-depth-rule`** (pushed to `origin`, not merged), waiting for the owner's review and playtest. `main` = `origin/main` = `3293ee8`.
 
 This is the short "pick up here" note. History belongs in `reports/`, current state in `BASELINE-STATUS.md`. Replace this file when work pauses.
 
@@ -44,7 +44,7 @@ Main risk: unlimited permanent pinning would freeze a jelly's impact squash agai
    - tune `max_depth` and `floor_contact_tolerance` (see the known issues);
    - keep wall adhesion and the base-less open container?
    - do flattened small jellies need a remedy (`SESSION-019.md` §7)?
-   - when to commit: SESSION-019 to 021 are mixed in the same files.
+   - whether to merge `feature/wall-adhesion-depth-rule` into `main`.
 
 ## Known issues (to decide, not fixed)
 - **Near-floor wall jellies end most games.** Jellies that stick low on a wall, 2–52 px above the floor, count as hanging below the line. With random aim, games last 21 s on average; 7 of 8 ended by depth (`SESSION-021.md` §6.1, §7). A single shot never ends the game: the deepest single shot hangs at 695.
