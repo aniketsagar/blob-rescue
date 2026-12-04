@@ -8,10 +8,13 @@ extends Node2D
 ## otherwise). This script never writes particle positions directly, except through
 ## the supported paths: SoftBody2D.set_step_velocity() for a shot or a bump (a
 ## velocity, not a teleport), new bodies for spawns and merges, and the world's
-## GrabConstraint for Jelly Grip.
+## GrabConstraint for Jelly Grip. The one exception is the wall-adhesion experiment
+## (WallAdhesion): between steps it pins jelly particles touching a side wall, which
+## sets their inverse mass to 0 and moves their centre by at most its tolerance onto
+## the wall-contact position.
 ##
 ## Timing: everything that depends on simulated time (reload, ages, merges, combo,
-## grip, danger) runs in _on_world_stepped(), right after each physics step. That is
+## grip, depth and jam timers) runs in _on_world_stepped(), right after each physics step. That is
 ## also the only place bodies are added or removed during play, so the solver never
 ## sees the body list change mid-step, and tests can drive the game deterministically
 ## by calling world.step() themselves.
@@ -51,13 +54,14 @@ var score: int = 0
 var best_score: int = 0
 var combo := ComboTracker.new()
 var grip := JellyGrip.new()
+## Sticky side walls (SESSION-019 experiment).
+var adhesion := WallAdhesion.new()
 var save: SaveData
 ## Player preference, persisted in the save file. Read by GameSfx.
 var sound_enabled: bool = true
 
 ## Live jellies in spawn order.
 var jellies: Array[JellyController] = []
-var static_bodies: Array[SoftBody2D] = []
 
 ## Tier loaded in the launcher, and the one after it.
 var current_tier: int = 0
@@ -68,8 +72,8 @@ var aiming: bool = false
 var reload_left: float = 0.0
 var shots_fired: int = 0
 var merges_done: int = 0
-## Seconds the danger condition (a jelly above the danger line) has built up.
-var danger_timer: float = 0.0
+## Seconds the depth condition (hanging pile deeper than config.max_depth) has built up.
+var depth_timer: float = 0.0
 ## Seconds the launcher has been blocked (built up the same way).
 var jam_timer: float = 0.0
 
@@ -79,7 +83,6 @@ var _pointer := Vector2.ZERO
 var _grip_jelly: JellyController = null
 ## Best score when the current run started ("New best!" on the game-over screen).
 var _best_before_run: int = 0
-var _static_params := SoftBodyParams.new()
 
 
 func _ready() -> void:
@@ -87,17 +90,14 @@ func _ready() -> void:
 		config = JellyPopConfig.new()
 	combo.window = config.combo_window
 	grip.configure(config)
+	adhesion.enabled = config.wall_adhesion_enabled
+	adhesion.tolerance = config.wall_adhesion_tolerance
 	save = SaveData.new(save_path)
 	best_score = save.best_score
 	sound_enabled = save.sound_enabled
 
 	world.bounds = JellyPopLevel.BOUNDS
 	world.gravity = config.gravity
-	for outline in JellyPopLevel.static_outlines():
-		var body := SoftBody2D.new(_static_params, Vector2.ZERO)
-		body.build_static_outline(outline, JellyPopLevel.STATIC_PARTICLE_RADIUS)
-		world.add_body(body)
-		static_bodies.append(body)
 	world.stepped.connect(_on_world_stepped)
 
 	if adapt_to_screen:
@@ -118,12 +118,13 @@ func restart() -> void:
 		jelly.despawn()
 	jellies.clear()
 	_grip_jelly = null
+	adhesion.clear()
 	score = 0
 	shots_fired = 0
 	merges_done = 0
 	combo.reset()
 	grip.reset()
-	danger_timer = 0.0
+	depth_timer = 0.0
 	jam_timer = 0.0
 	reload_left = 0.0
 	aiming = false
@@ -240,7 +241,7 @@ func aim_toward(point: Vector2) -> float:
 
 
 ## Predicted flight path of the loaded jelly (no collisions with other jellies),
-## for the aiming guide. Stops at a wall, the floor or a platform.
+## for the aiming guide. Stops at a wall or the floor.
 func trajectory(max_time: float = 1.1, interval: float = 1.0 / 30.0) -> PackedVector2Array:
 	var points := PackedVector2Array()
 	var radius := JellyTiers.get_tier(current_tier).radius
@@ -255,14 +256,6 @@ func trajectory(max_time: float = 1.1, interval: float = 1.0 / 30.0) -> PackedVe
 		p += v * interval
 		t += interval
 		if p.x < b.position.x + radius or p.x > b.end.x - radius or p.y > b.end.y - radius:
-			break
-		var blocked := false
-		for rect in JellyPopLevel.PLATFORMS:
-			if rect.grow(radius * 0.8).has_point(p):
-				blocked = true
-				break
-		if blocked:
-			points.append(p)
 			break
 	return points
 
@@ -281,8 +274,11 @@ func _on_world_stepped(dt: float) -> void:
 	if was_active and not grip.is_active():
 		_end_grip_drag()
 	_update_grip_target()
+	# Before merges: every body examined here has just been stepped, so a merge
+	# result (not yet stepped, possibly overlapping a wall) is never pinned in place.
+	adhesion.apply(world, _jelly_bodies())
 	_resolve_merges()
-	_update_danger(dt)
+	_update_loss_timers(dt)
 
 
 func _resolve_merges() -> void:
@@ -323,22 +319,48 @@ func _merge(a: JellyController, b: JellyController) -> void:
 	merged.emit(center, from_tier, new_tier, points, chain)
 
 
-func _update_danger(dt: float) -> void:
-	var in_danger := false
-	for jelly in jellies:
-		if jelly.age >= config.danger_grace and jelly.body.aabb.position.y < config.danger_line_y:
-			in_danger = true
-			break
-	danger_timer = _build_up(danger_timer, in_danger, dt)
+## Game over rules: the hanging pile too deep for config.depth_time, or the launch
+## spot blocked for config.jam_time (see pile_depth() and launcher_blocked()).
+func _update_loss_timers(dt: float) -> void:
+	depth_timer = _build_up(depth_timer, pile_too_deep(), dt)
 	jam_timer = _build_up(jam_timer, launcher_blocked(), dt)
-	if danger_timer >= config.danger_time or jam_timer >= config.jam_time:
+	if depth_timer >= config.depth_time or jam_timer >= config.jam_time:
 		end_game()
 
 
 func _build_up(timer: float, active: bool, dt: float) -> float:
 	if active:
 		return timer + dt
-	return maxf(timer - dt * config.danger_recovery_rate, 0.0)
+	return maxf(timer - dt * config.timer_recovery_rate, 0.0)
+
+
+## True if `jelly` belongs to the hanging pile: attached to a side wall (at least one
+## particle pinned by WallAdhesion; a jelly held by Jelly Grip has none) and not
+## resting on the floor (its bottom edge more than config.floor_contact_tolerance
+## above it). Jellies in flight, on the floor or in a floor corner do not count; a
+## covered launch spot is the jam rule's job.
+func is_hanging(jelly: JellyController) -> bool:
+	var body := jelly.body
+	if body == null or adhesion.pinned_count(body) == 0:
+		return false
+	return body.aabb.end.y < JellyPopLevel.BOUNDS.end.y - config.floor_contact_tolerance
+
+
+## Depth of the hanging pile: the largest depth below the open top of the container
+## (JellyPopLevel.depth_of) reached by the bottom edge of any hanging jelly. The
+## bottom edge is body.aabb.end.y (lowest particle centre plus the particle radius:
+## the collision edge, not the centre). -1 when nothing hangs.
+func pile_depth() -> float:
+	var deepest := -1.0
+	for jelly in jellies:
+		if is_hanging(jelly):
+			deepest = maxf(deepest, JellyPopLevel.depth_of(jelly.body.aabb.end.y))
+	return deepest
+
+
+## True while the hanging pile reaches deeper than config.max_depth.
+func pile_too_deep() -> bool:
+	return pile_depth() > config.max_depth
 
 
 ## True if a jelly covers the spot the loaded jelly would launch from.
@@ -347,9 +369,9 @@ func launcher_blocked() -> bool:
 	return _jelly_overlapping(JellyPopLevel.launch_point(radius), radius) != null
 
 
-## Danger (top line) as a fraction of the time that ends the game (for the UI).
-func danger_level() -> float:
-	return clampf(danger_timer / maxf(config.danger_time, 0.001), 0.0, 1.0)
+## Depth condition as a fraction of the time that ends the game (for the UI).
+func depth_level() -> float:
+	return clampf(depth_timer / maxf(config.depth_time, 0.001), 0.0, 1.0)
 
 
 ## Launcher jam as a fraction of the time that ends the game (for the UI).
@@ -367,6 +389,9 @@ func _begin_grip_drag(point: Vector2) -> bool:
 		grip.end_drag()
 		return false
 	_grip_jelly = jelly
+	# The grab moves particles whatever their inverse mass, so a held jelly is
+	# unpinned (original masses back) and re-sticks after release.
+	adhesion.suspend(jelly.body)
 	_update_grip_target()
 	return true
 
@@ -374,13 +399,15 @@ func _begin_grip_drag(point: Vector2) -> bool:
 func _end_grip_drag() -> void:
 	if _grip_jelly != null or world.grab.is_active():
 		world.grab.release()
+	if _grip_jelly != null and _grip_jelly.body != null:
+		adhesion.resume(_grip_jelly.body)
 	_grip_jelly = null
 	grip.end_drag()
 
 
 ## Keeps the grab target within a leash of the jelly's centre, so the jelly is
 ## pulled toward the pointer (and collides on the way) instead of being stretched
-## across platforms toward a far pointer.
+## across the level toward a far pointer.
 func _update_grip_target() -> void:
 	if _grip_jelly == null or not world.grab.is_active():
 		return
@@ -432,7 +459,16 @@ func spawn_jelly(tier_index: int, at: Vector2, speed: Vector2) -> JellyControlle
 
 func _remove(jelly: JellyController) -> void:
 	jellies.erase(jelly)
+	adhesion.forget(jelly.body)
 	jelly.despawn()
+
+
+func _jelly_bodies() -> Array[SoftBody2D]:
+	var result: Array[SoftBody2D] = []
+	for jelly in jellies:
+		if jelly.body != null:
+			result.append(jelly.body)
+	return result
 
 
 func _roll_tier() -> int:
@@ -474,7 +510,7 @@ func _jelly_overlapping(at: Vector2, radius: float) -> JellyController:
 ## Where the jelly made by merging sources at `a` and `b` appears. It is larger than
 ## either source, so it is placed where it overlaps the remaining jellies least:
 ## candidates are the midpoint, points toward each source and points above the
-## midpoint (each cleared of platforms and walls); the first with the smallest total
+## midpoint (each kept inside the walls and above the floor); the first with the smallest total
 ## overlap wins. Overlap left over is resolved by the solver's penetration recovery,
 ## which is gradual, so less of it means less visible interpenetration.
 ## Call after the sources have been removed from `jellies`.
@@ -486,7 +522,7 @@ func merge_position(a: Vector2, b: Vector2, radius: float) -> Vector2:
 	var best := mid
 	var best_overlap := INF
 	for c in candidates:
-		var p := clear_of_statics(c, radius)
+		var p := clear_of_bounds(c, radius)
 		var overlap := 0.0
 		for jelly in jellies:
 			var other := JellyTiers.get_tier(jelly.tier).radius
@@ -497,38 +533,11 @@ func merge_position(a: Vector2, b: Vector2, radius: float) -> Vector2:
 	return best
 
 
-## Moves a circle centre so a jelly of `radius` there does not overlap a platform,
-## the launcher base, the walls or the floor. Used for merge results, which are
-## larger than their sources: a new jelly built across a platform would be torn
-## to both sides by penetration recovery.
-func clear_of_statics(center: Vector2, radius: float) -> Vector2:
-	var p := center
+## Moves a circle centre so a jelly of `radius` there does not overlap the walls or
+## the floor. Used for merge results, which are larger than their sources.
+func clear_of_bounds(center: Vector2, radius: float) -> Vector2:
 	var b := JellyPopLevel.BOUNDS
-	for _pass in 4:
-		for body in static_bodies:
-			var clearance := radius + body.particle_radius
-			if not body.aabb.grow(radius).has_point(p):
-				continue
-			var outline := body.positions
-			var n := body.particle_count
-			var best_q := p
-			var best_d := INF
-			for i in n:
-				var q := Geometry2D.get_closest_point_to_segment(p, outline[i], outline[(i + 1) % n])
-				var d := p.distance_to(q)
-				if d < best_d:
-					best_d = d
-					best_q = q
-			var inside := Geometry2D.is_point_in_polygon(p, outline)
-			if inside:
-				var out := (best_q - p).normalized() if best_d > 1e-4 else Vector2.UP
-				p = best_q + out * clearance
-			elif best_d < clearance:
-				var away := (p - best_q) / best_d if best_d > 1e-4 else Vector2.UP
-				p = best_q + away * clearance
-		p.x = clampf(p.x, b.position.x + radius, b.end.x - radius)
-		p.y = minf(p.y, b.end.y - radius)
-	return p
+	return Vector2(clampf(center.x, b.position.x + radius, b.end.x - radius), minf(center.y, b.end.y - radius))
 
 
 func _submit_best() -> void:

@@ -1,0 +1,184 @@
+extends SceneTree
+## Scratch soak for SESSION-019: random play with grips, adhesion on and off.
+## Args after --: physics=... minutes=N
+
+const DT := 1.0 / 60.0
+var game: JellyPopGame
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _arg(name: String, fallback: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with(name + "="):
+			return a.trim_prefix(name + "=")
+	return fallback
+
+
+func _run() -> void:
+	var minutes := float(_arg("minutes", "5"))
+	game = (load("res://scenes/main/jellypop_game.tscn") as PackedScene).instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://soak_adhesion.cfg"
+	game.rng_seed = 777
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	print("backend ", game.world.backend_name(), ", ", minutes, " simulated minutes per mode")
+	for enabled in [true, false]:
+		_soak(enabled, minutes)
+	quit(0)
+
+
+func _soak(enabled: bool, minutes: float) -> void:
+	game.adhesion.enabled = enabled
+	game.restart()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var steps := int(minutes * 60.0 * 60.0)
+	var games := 0
+	var game_lengths: Array[float] = []
+	var game_start := 0
+	var over_danger := 0
+	var over_jam := 0
+	var bad_pins := 0
+	var pinned_while_held := 0
+	var leaks := 0
+	var nonfinite := 0
+	var max_pins := 0
+	var max_pin_share := 0.0
+	var pin_samples := 0
+	var pin_sum := 0
+	var attached_samples := 0
+	var jelly_samples := 0
+	var grips := 0
+	var drag_steps := 0
+	var max_step_usec := 0
+	var min_area := INF
+	var max_edge := 0.0
+	var area_low := 0
+	var high_share := {}
+	var squashed_since := {}
+	var long_squashed := {}
+	var long_detail := {}
+	var hist := {}
+	var sum_step_usec := 0
+	var merges_before := 0
+	var merges_total := 0
+	var k := 0
+	while k < steps:
+		if game.state == JellyPopGame.State.GAME_OVER:
+			games += 1
+			game_lengths.append(float(k - game_start) * DT)
+			if game.jam_timer >= game.config.jam_time:
+				over_jam += 1
+			else:
+				over_danger += 1
+			merges_total += game.merges_done
+			game.restart()
+			game_start = k
+		# play: grip when ready, otherwise shoot at a random angle
+		if game.grip.is_ready():
+			game.activate_grip()
+		if game.grip.is_active():
+			if drag_steps == 0 and not game.jellies.is_empty():
+				var j: JellyController = game.jellies[rng.randi_range(0, game.jellies.size() - 1)]
+				if game._begin_grip_drag(j.body.centroid):
+					grips += 1
+					game.set_pointer(Vector2(rng.randf_range(20, 460), rng.randf_range(250, 700)))
+					drag_steps = 40
+			elif drag_steps > 0:
+				drag_steps -= 1
+				if drag_steps == 0:
+					game._end_grip_drag()
+		elif game.can_shoot():
+			game.shoot(deg_to_rad(rng.randf_range(-78.0, 78.0)))
+		game.world.step(DT)
+		k += 1
+		var usec := game.world.last_step_usec
+		max_step_usec = maxi(max_step_usec, usec)
+		sum_step_usec += usec
+		# invariants
+		var attached := 0
+		for j in game.jellies:
+			var body := j.body
+			if not body.is_state_finite():
+				nonfinite += 1
+			var pins := game.adhesion.pinned_count(body)
+			if game.grip_jelly() == j and pins > 0:
+				pinned_while_held += 1
+			var area := absf(body.compute_signed_area() / body.rest_area)
+			if game.grip_jelly() == j:
+				squashed_since.erase(j.jelly_id)
+				continue
+			min_area = minf(min_area, area)
+			if area < 0.9:
+				area_low += 1
+				if not squashed_since.has(j.jelly_id):
+					squashed_since[j.jelly_id] = k
+				elif k - int(squashed_since[j.jelly_id]) >= 300 and not long_squashed.has(j.jelly_id):
+					long_squashed[j.jelly_id] = true
+					long_detail[j.jelly_id] = "tier %d pins %d/%d area %.2f centroid (%.0f,%.0f)" % [j.tier, pins, body.particle_count, area, body.centroid.x, body.centroid.y]
+			else:
+				squashed_since.erase(j.jelly_id)
+			for e in body.particle_count:
+				max_edge = maxf(max_edge, body.positions[e].distance_to(body.positions[(e + 1) % body.particle_count]) / body.edge_constraints.rest_lengths[e])
+			if pins > 0:
+				hist[pins] = int(hist.get(pins, 0)) + 1
+				if float(pins) / body.particle_count > 0.5 and not high_share.has(j.jelly_id):
+					var floor_gap := game.world.bounds.end.y - body.aabb.end.y
+					high_share[j.jelly_id] = "tier %d pins %d/%d centroid (%.0f,%.0f) floor gap %.1f area %.3f" % [j.tier, pins, body.particle_count, body.centroid.x, body.centroid.y, floor_gap, area]
+				attached += 1
+				max_pins = maxi(max_pins, pins)
+				max_pin_share = maxf(max_pin_share, float(pins) / float(body.particle_count))
+				pin_sum += pins
+				pin_samples += 1
+			for i in body.particle_count:
+				var pinned := game.adhesion.is_pinned(body, i)
+				if pinned:
+					var x := body.positions[i].x
+					var left := Vector2(game.world.bounds.position.x + body.particle_radius, 0).x
+					var right := Vector2(game.world.bounds.end.x - body.particle_radius, 0).x
+					if body.inv_masses[i] != 0.0 or (x != left and x != right):
+						bad_pins += 1
+				elif body.inv_masses[i] <= 0.0:
+					bad_pins += 1
+		attached_samples += attached
+		jelly_samples += game.jellies.size()
+		if game.adhesion.tracked_count() > game.jellies.size():
+			leaks += 1
+	print("adhesion %s: %d games ended (danger %d, jam %d), mean length %.1f s, merges in ended games %d, grips %d" % ["ON " if enabled else "OFF", games, over_danger, over_jam, _mean(game_lengths), merges_total, grips])
+	print("   invariants: bad pins %d, pinned while held %d, record leaks %d, non-finite %d" % [bad_pins, pinned_while_held, leaks, nonfinite])
+	if pin_samples > 0:
+		print("   pins per attached jelly: mean %.2f, max %d (max share of ring %.0f%%); jellies attached %.0f%% of jelly-ticks" % [float(pin_sum) / pin_samples, max_pins, max_pin_share * 100.0, 100.0 * attached_samples / maxf(jelly_samples, 1)])
+	print("   deformation, jellies not held by Grip: min area %.3f of rest, ticks with a jelly under 0.90: %d, longest edge %.2f x rest" % [min_area, area_low, max_edge])
+	var keys := hist.keys()
+	keys.sort()
+	var h := ""
+	for key in keys:
+		h += " %d:%d" % [key, hist[key]]
+	print("   pins histogram (pins:jelly-ticks):", h)
+	var shown := 0
+	for id in high_share:
+		if shown < 8:
+			print("   >50%% pinned: ", high_share[id])
+		shown += 1
+	print("   jellies under 0.90 area for 5 s or more without being held: %d" % long_squashed.size())
+	var c := 0
+	for id in long_detail:
+		if c < 6:
+			print("     ", long_detail[id])
+		c += 1
+	print("   jellies ever >50%% pinned: %d" % high_share.size())
+	print("   step mean %.3f ms, max %.2f ms" % [sum_step_usec / 1000.0 / steps, max_step_usec / 1000.0])
+
+
+func _mean(values: Array[float]) -> float:
+	if values.is_empty():
+		return 0.0
+	var s := 0.0
+	for v in values:
+		s += v
+	return s / values.size()

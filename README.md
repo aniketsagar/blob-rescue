@@ -40,7 +40,7 @@ $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
 - Two jellies of the same tier that touch merge into the next tier (7 tiers: Berry, Tangerine, Lemon, Lime, Sky, Grape, Royal). Two Royals pop for a bonus.
 - Merges within 2 s of each other build a **combo**, which multiplies the score and charges Jelly Grip faster.
 - If the launch spot is covered, shooting **bumps** the covering jelly away instead.
-- **Game over** if a jelly stays above the red dashed line for 3 s, or the launcher stays blocked for 4 s. The best score is saved.
+- Jellies stick to the side walls (wall adhesion experiment). **Game over** if a jelly stuck to a wall (and not resting on the floor) hangs with its bottom edge below the red dashed max-depth line for 3 s, or the launcher stays blocked for 4 s. The line is `max_depth` (716 px) below the open top of the container; see `docs/architecture/JELLYPOP-MVP.md`. The best score is saved.
 
 ## Jelly Lab controls
 
@@ -79,10 +79,10 @@ scripts/
   gameplay/
     jelly_controller.gd      Owns one body, registers it, binds the renderer; tier and merge state
     jelly_lab.gd             Lab: spawning, reset, input, HUD
-    jellypop_game.gd         Game: launcher, merges, score, combo, Jelly Grip, danger, input
+    jellypop_game.gd         Game: launcher, merges, score, combo, Jelly Grip, max-depth and jam game over, input
     jelly_tiers.gd           The tier table (colour, size, physics material, score)
     jellypop_config.gd       Every tunable of the game loop
-    jellypop_level.gd        Bounds, platforms, launcher base
+    jellypop_level.gd        Bounds (open container, depth reference), launch point
     merge_rules.gd           Which jellies merge after a step
     combo_tracker.gd, jelly_grip.gd, save_data.gd
   rendering/
@@ -215,7 +215,7 @@ pwsh tests/parity/run_parity.ps1                                       # GDScrip
 
 ## Known limitations
 
-- **Feel isn't playtested yet.** Neither the game nor the lab has been played by a person, on desktop or a phone. The game's tuning (launch speed, gravity, tiers, combo window, grip, danger times) comes from scripted play and screenshots.
+- **Feel isn't playtested yet.** Neither the game nor the lab has been played by a person, on desktop or a phone. The game's tuning (launch speed, gravity, tiers, combo window, grip, max depth and game-over times) comes from scripted play and screenshots.
 - **JellyPop MVP:** one fixed level; one music track; effect sounds are simple synthesised tones (no effect recordings exist), and collisions are silent; no tutorial beyond a one-line hint; the shot sequence uses only the three smallest tiers; game difficulty is untuned (scripted random play lasts about 1 to 2 minutes). Android back pauses instead of quitting.
 - **Jelly-vs-jelly** uses particle contacts, edge-skin contacts and penetration recovery (a particle that gets inside another jelly is pushed out), once per substep. Stacks are slightly soft (centres can come to ~0.87 × the radii sum). There's no friction between jellies. Mixed jelly sizes and real mouse or touch input are not covered by the collision suite.
 - **Faces rotate with the body**, so a rolled jelly looks sideways. This is physically faithful; keeping faces upright would be an art decision.
@@ -236,7 +236,7 @@ pwsh tests/parity/run_parity.ps1                                       # GDScrip
 
 ## Next milestones
 
-1. **Playtest pass:** play the MVP on desktop and a real phone; tune launch, gravity, tiers, combo, grip and danger; decide face orientation.
+1. **Playtest pass:** play the MVP on desktop and a real phone; tune launch, gravity, tiers, combo, grip and the max depth; decide face orientation.
 2. **Merge polish:** an animated merge (compress → absorb → expand → wobble) instead of the instant replacement; better sounds and effects.
 3. **Collision upgrade:** jelly friction and mixed-size collision tests for stable tall stacks (penetration push-out is done).
 4. **Drop mechanic and container:** a Suika-style aim-and-drop over a cup, plus a game-over line.

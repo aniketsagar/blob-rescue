@@ -1,7 +1,7 @@
 class_name GameEffects
 extends Node2D
-## Short-lived visual feedback: merge bursts, score pop-ups, shot flashes, the danger
-## line and the Jelly Grip highlight. Reads game state and listens to its signals;
+## Short-lived visual feedback: merge bursts, score pop-ups, shot flashes, the
+## maximum-depth line and the Jelly Grip highlight. Reads game state and listens to its signals;
 ## never touches physics.
 
 const MAX_EFFECTS := 48
@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if game == null:
 		return
-	_draw_danger_line()
+	_draw_depth_line()
 	_draw_grip_highlight()
 	var font := ThemeDB.fallback_font
 	for e in _effects:
@@ -79,14 +79,17 @@ func _draw() -> void:
 				draw_string(font, pos - Vector2(width * 0.5, 0), e.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(color, 1.0 - t * t))
 
 
-func _draw_danger_line() -> void:
-	var y := game.config.danger_line_y
+## The maximum-depth line: world y of the open top plus config.max_depth. A hanging
+## jelly whose bottom edge goes below it counts toward game over; the band below the
+## line lights up while that timer runs.
+func _draw_depth_line() -> void:
+	var y := JellyPopLevel.CONTAINER_TOP_Y + game.config.max_depth
 	var b := JellyPopLevel.BOUNDS
-	var level := game.danger_level()
+	var level := game.depth_level()
 	var color := Color(1.0, 0.3, 0.35, 0.35)
 	if level > 0.0:
 		color = Color(1.0, 0.25, 0.3, 0.55 + 0.45 * absf(sin(_time * 10.0)))
-		draw_rect(Rect2(b.position.x, y - 60.0, b.size.x, 60.0), Color(1.0, 0.2, 0.25, 0.12 + 0.18 * level))
+		draw_rect(Rect2(b.position.x, y, b.size.x, 60.0), Color(1.0, 0.2, 0.25, 0.12 + 0.18 * level))
 	var x := b.position.x
 	while x < b.end.x:
 		draw_line(Vector2(x, y), Vector2(minf(x + 14.0, b.end.x), y), color, 2.0)

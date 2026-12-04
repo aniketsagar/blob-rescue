@@ -1,0 +1,49 @@
+extends SceneTree
+## Windowed screenshots of the game: start state, aiming, and a jelly hanging too deep.
+var game: JellyPopGame
+var out := ""
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _shot(name: String) -> void:
+	for i in 3:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out.path_join(name + ".png"))
+
+func _run() -> void:
+	out = OS.get_cmdline_user_args()[0]
+	var scene: PackedScene = load("res://scenes/main/jellypop_game.tscn")
+	game = scene.instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://probe_save.cfg"
+	game.rng_seed = 5
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	await _shot("1_start")
+	game.aiming = true
+	game.aim_angle = deg_to_rad(-35)
+	await _shot("2_aiming")
+	game.aiming = false
+	for deg in [-78.0, 78.0, 40.0, -20.0]:
+		game.reload_left = 0.0
+		game.shoot(deg_to_rad(deg))
+		for k in 60:
+			game.world.step(1.0 / 60.0)
+	for k in 120:
+		game.world.step(1.0 / 60.0)
+	await _shot("3_hanging_within_limit")
+	game.restart()
+	game.world.gravity = 0.0
+	var r := JellyTiers.get_tier(3).radius
+	game.spawn_jelly(3, Vector2(466 - r - 6, game.config.max_depth + 10 - r), Vector2(220, 0))
+	for k in 100:
+		game.world.step(1.0 / 60.0)
+	print("depth timer ", game.depth_timer, " pile ", game.pile_depth())
+	await _shot("4_too_deep_warning")
+	for k in 200:
+		game.world.step(1.0 / 60.0)
+	await _shot("5_game_over")
+	quit(0)

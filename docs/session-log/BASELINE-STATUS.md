@@ -1,6 +1,6 @@
 # Baseline Status
 
-**Last updated:** 2026-12-03 (SESSION-018: MVP committed, background music, release APK on the Galaxy M52)
+**Last updated:** 2026-12-04 (SESSION-021: launcher platform removed, maximum-depth game over replaces the danger line; SESSION-019, 020 and 021 uncommitted, awaiting owner review)
 **Evidence tags:** [V] verified, with the session that did it · [M] measured · [R] reported earlier and not re-run · [A] assumption. Treat [V] items as [R] in later sessions until they are re-checked. History lives in `reports/`; this file describes the current state.
 
 ## 0. Summary
@@ -9,7 +9,10 @@
 
 | Area | State |
 |---|---|
-| JellyPop MVP (launcher, 7 tiers, merges, chains, combo, Jelly Grip, platforms, danger and jam game over, pause/restart, best score, HUD, sounds) | Implemented [V, SESSION-017]: scripted windowed session and 30-minute simulated soak clean. 118 game checks pass on both backends [V, SESSION-018] |
+| JellyPop MVP (launcher, 7 tiers, merges, chains, combo, Jelly Grip, platforms (removed in SESSION-020, uncommitted), danger line (replaced by max depth in SESSION-021, uncommitted) and jam game over, pause/restart, best score, HUD, sounds) | Implemented [V, SESSION-017]: scripted windowed session and 30-minute simulated soak clean. 118 game checks pass on both backends [V, SESSION-018] |
+| Wall adhesion experiment (SESSION-019, **uncommitted**) | Every jelly sticks to the left and right container walls: gameplay pins wall-touching particles (inverse mass 0), no solver change; Jelly Grip unpins the jelly it holds. 169 game checks pass on both backends with identical output; 20-minute soak clean [V, SESSION-019]. Small jellies squashed against a wall can stay flattened (pins are permanent). Not played by a person |
+| Open-container level (SESSION-020, **uncommitted**) | Platforms and lips removed; walls, floor and the launcher base remained (the base was removed in SESSION-021). 171 game checks pass on both backends with identical output [V, SESSION-020]. Every shot 6° or more off vertical sticks to a wall; 9° to 15° sticks above the danger line and ends the game (random-aim soak: games 7.7 s with adhesion against 67 s without) [M, SESSION-020]. The danger line and the base are superseded by SESSION-021 |
+| Launcher platform removed, maximum-depth game over (SESSION-021, **uncommitted**) | No static body left. Game over when the hanging pile (wall-attached jellies off the floor) has its lowest bottom edge (`aabb.end.y`) deeper than `max_depth` = 716 px below the open top (world y 0) for 3 s; the jam rule is unchanged. 199 game checks pass on both backends with identical output [V, SESSION-021]. Random aim: games last 21 s on average, mostly ended by jellies stuck to a wall just above the floor [M, SESSION-021]. APKs exported; **not installed** (no phone connected) |
 | Audio | Background music from `sound/` (the only asset, a music track) plus synthesised effects; Sound On/Off saved [V, SESSION-018]. Audible output on the phone NOT VERIFIED |
 | JellyPop on the Galaxy M52 | Release APK installed over the previous build, cold start clean on Rust, adb smoke test (shot, merge, pause, sound toggle, restart) passes [V, SESSION-018]. **Hands-on play NOT RUN** |
 | Rust core, GDExtension, backend switch, Jelly Lab on Rust | Done [V, SESSION-014; checks re-run on the final tree in SESSION-016, section 10] |
@@ -47,7 +50,8 @@ Milestone 1 (Jelly Lab) is complete apart from its own hands-on playtest.
 | Backend switch (`physics=gdscript\|rust\|auto`) | Done [V] |
 | Android test builds and device scripts | Done [V]: `tests/android/export_apk.ps1`, `run_on_device.ps1`, benchmark scene. Debug-signed test APKs only; no release signing, no committed export preset |
 | Performance on phone | Rust tick 0.5 to 1.7 ms. Rendering is the limit for a moving pile of 24 or 32 jellies (script 11 to 20 ms per frame, 33 to 60 FPS); settled piles are cheap. See section 9 |
-| Game loop (JellyPop MVP) | Done [V, SESSION-017] (`scripts/gameplay/jellypop_game.gd` and friends); platforms are static soft bodies (inverse mass 0) in the existing collision pipeline; no solver change |
+| Game loop (JellyPop MVP) | Done [V, SESSION-017] (`scripts/gameplay/jellypop_game.gd` and friends); no static body in the level since SESSION-021 (the walls and floor are the world bounds); game over by max depth or launcher jam [V, SESSION-021]; no solver change |
+| Wall adhesion (experiment) | `scripts/gameplay/wall_adhesion.gd`, switch `JellyPopConfig.wall_adhesion_enabled` (on) [V, SESSION-019]; uncommitted |
 | Best-score persistence | Done [V]: `user://jellypop_save.cfg` (`SaveData`) |
 | Hands-on playtest (desktop and phone); screen lock then resume | **NOT RUN** |
 | Web, iOS | Not done (Web falls back to GDScript) |
@@ -108,6 +112,12 @@ See `docs/architecture/soft-body-architecture.md` and `docs/architecture/RUST-PH
 - Web and iOS performance is unknown.
 
 ## 10. Verification status
+SESSION-021 [V] (working tree, uncommitted): `run_game_tests.gd` 199/199 on Rust and GDScript, output identical; lab, render invalidation 108, native backend 57, backend 31, collision suite (full) on both backends, quick parity PASS (largest difference 4.4e-16, `rotation`); editor load and main scene headless clean; windowed run without script errors (the ObjectDB-leak warning at exit was already there before); windowed screenshots inspected; 3-minute random-aim soak identical on both backends; debug and release game APKs exported (alignment, signature PASS). Not run: install on the M52 (no device attached), `cargo test`, full parity, hands-on play. Details: `reports/SESSION-021.md` §6.
+
+SESSION-020 [V] (working tree, uncommitted): `run_game_tests.gd` 171/171 on Rust and GDScript, output identical; lab 43, render invalidation 108, native backend 57, backend 31, collision quick 40 on each backend, quick parity PASS; editor load, main scene headless and windowed (Rust) without script errors (an intermittent ObjectDB-leak warning at exit also occurs on `3293ee8`); 3-minute soak per mode identical on both backends; debug and release game APKs exported (alignment, signature PASS). Not run: install and launch on the M52 (no device attached), `cargo test`, full parity, full collision suite, hands-on play. Details: `reports/SESSION-020.md` §6.
+
+SESSION-019 [V] (working tree, uncommitted): `run_game_tests.gd` 169/169 on Rust and GDScript, output identical; lab 43, render invalidation 108, native backend 57, backend 31, collision quick on both backends 40 each, quick parity PASS; editor load and main scene headless clean; adhesion probes and a 20-minute simulated soak per mode (adhesion on and off) with 0 invariant violations, and a 3-minute soak with identical results on both backends. Not run: `cargo test`, full parity, full collision suite (no solver change), any windowed or phone run. Details: `reports/SESSION-019.md` §6.
+
 SESSION-018 [V]: before committing, the SESSION-017 suite re-run (game 104/104 both backends, lab, render, backends, collision full on Rust); after the audio change `run_game_tests.gd` 118/118 on both backends (identical), lab and backend suites PASS, quick parity PASS; windowed WASAPI probe of music start, pause, resume, stop, restart; release APK from `5182142` exported (alignment, signature, arm64 only, music included), installed with `adb install -r` (data kept), launched cleanly on Rust, adb smoke test passed. Details: `reports/SESSION-018.md` §6.
 
 SESSION-017 (working tree, Windows 11, RTX 3070) [V]: `run_game_tests.gd` PASS 104/104 on Rust and GDScript (identical output); `run_tests.gd` 43/43, render invalidation 108, native backend 57, backend 31, collision quick (GDScript) 40 and full (Rust) 95 all PASS; import, editor load and main scene headless clean. Quick parity PASS (52 scenarios, largest difference 4.4e-16); Android debug and release APKs of the game export cleanly (not installed: no device attached). Details: `reports/SESSION-017.md` §6.
@@ -151,10 +161,13 @@ Older checks [R]: collision suite on the old behaviour (`-- recovery=0 spawnlega
 - `.godot/`, `rust/target/`, `bin/windows/` and `bin/android/` are ignored. `*.uid` and `icon.svg.import` are committed with the sources.
 - Left uncommitted and untouched in the working tree: `session-info.md`, `export_presets.cfg`, `rust-migration.md`, `images/tangled-1.png` and the generated `images/*.import` files.
 - SESSION-017 committed as `bb10b6e`, the audio as `5182142`, the `export_apk.ps1` fix (copies `sound/` into the export) with the SESSION-018 report and status as `73dc9a2`, the status correction as `132149e`, and the SESSION-018 handover; all pushed to `origin/main`.
+- SESSION-019 (wall adhesion), SESSION-020 (open container) and SESSION-021 (no launcher platform, max-depth game over) are in the working tree, **not committed**: `wall_adhesion.gd` (new), `jellypop_game.gd`, `jellypop_config.gd`, `jellypop_level.gd`, `level_renderer.gd`, `game_effects.gd`, `game_hud.gd`, `run_game_tests.gd`, `JELLYPOP-MVP.md`, `MANUAL-TEST-CHECKLIST.md`, `README.md`, `HANDOVER.md`, this file, and `reports/SESSION-019.md` to `SESSION-021.md` with their `-data/` folders.
 - Build the native library before using the Rust backend: `pwsh rust/build.ps1`.
 
 ## 12. Immediate next steps
+0. Connect the M52 and install the SESSION-021 APK (`build/jellypop-game-3293ee8-wt-depth-rule/apk/`, `adb install -r`), launch, check logcat. Owner: play it (checklist G1 to G20); tune `max_depth` and `floor_contact_tolerance` (near-floor wall jellies end most games, `reports/SESSION-021.md` §7); decide whether to keep wall adhesion and the base-less open container, and whether flattened small jellies need a remedy (`reports/SESSION-019.md` §7); commit when asked.
 1. Owner: play the installed build on the M52 with sound on (`docs/MANUAL-TEST-CHECKLIST.md`, G1 to G19), including the screen-lock test and the back key.
 2. Tune gameplay and volumes from the playtest (`jellypop_config.gd`, `jelly_tiers.gd`, `GameSfx.MUSIC_VOLUME_DB`).
 3. Owner: decide on other devices, a release-signed build, and whether Web or iOS are first-release platforms.
-4. Candidates: animated merges; a mixed-size collision suite (the game uses mixed sizes; only the game tests and soaks cover them).
+4. Construction puzzle (owner direction, 2026-12-04): Phase 1 ceiling adhesion and Phase 2 hex target grid are **planned, not implemented**, in `docs/architecture/CONSTRUCTION-PUZZLE-PLAN.md`; Phase 1 waits for the owner's answers to its §5.
+5. Candidates: animated merges; a mixed-size collision suite (the game uses mixed sizes; only the game tests and soaks cover them).

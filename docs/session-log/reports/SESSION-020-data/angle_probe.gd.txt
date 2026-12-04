@@ -1,0 +1,31 @@
+extends SceneTree
+## SESSION-020 scratch: where does a single shot end up, per angle, in the open container?
+const DT := 1.0 / 60.0
+func _initialize() -> void:
+	_run.call_deferred()
+func _run() -> void:
+	var game: JellyPopGame = (load("res://scenes/main/jellypop_game.tscn") as PackedScene).instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://angle_probe.cfg"
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	print("backend ", game.world.backend_name(), "; danger line y ", game.config.danger_line_y)
+	print("angle  tier: stuck? top-y after 3 s (A = above the danger line)")
+	for enabled in [true, false]:
+		game.adhesion.enabled = enabled
+		print("adhesion ", "ON" if enabled else "OFF")
+		var deg := 0
+		while deg <= 78:
+			var line := "  %2d deg" % deg
+			for tier in [0, 1, 2]:
+				game.restart()
+				game.current_tier = tier
+				var j := game.shoot(deg_to_rad(float(deg)))
+				for k in 180:
+					game.world.step(DT)
+				var top := j.body.aabb.position.y
+				line += "   t%d: %s %4.0f%s" % [tier, "stuck" if game.adhesion.pinned_count(j.body) > 0 else "  -  ", top, " A" if top < game.config.danger_line_y else "  "]
+			print(line, "   state ", game.state)
+			deg += 3
+	quit(0)

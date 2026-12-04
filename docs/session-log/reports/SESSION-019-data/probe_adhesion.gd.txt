@@ -1,0 +1,136 @@
+extends SceneTree
+## Scratch probe for SESSION-019 wall adhesion: pins, sag, deformation per tier.
+
+const DT := 1.0 / 60.0
+var game: JellyPopGame
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var scene: PackedScene = load("res://scenes/main/jellypop_game.tscn")
+	game = scene.instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://probe_adhesion.cfg"
+	game.rng_seed = 99
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	print("backend ", game.world.backend_name())
+
+	print("tier side pins@1s pins@8s  cy@1s  cy@8s  cy4-8  minArea maxEdge  maxPinDrift  (y=470, inward start 6 px from wall, 220 px/s)")
+	for tier in JellyTiers.count():
+		for side in [-1, 1]:
+			_wall_case(tier, side)
+	print("baseline, adhesion off (falls to the floor):")
+	game.adhesion.enabled = false
+	for tier in [0, 3, 6]:
+		_wall_case(tier, -1)
+	game.adhesion.enabled = true
+
+	print("
+stacking: one tier-2 attached left, then 6 tier-1 dropped on it one per second")
+	game.restart()
+	var base := game.spawn_jelly(2, Vector2(14 + 37 + 4, 470), Vector2(-200, 0))
+	for k in 60:
+		game.world.step(DT)
+	var anchor := base.body.centroid
+	var base_max := game.adhesion.pinned_count(base.body)
+	var min_area := 1.0
+	var finite := true
+	for n in 6:
+		game.spawn_jelly(1, Vector2(14 + 30 + 2 + n * 3, 360), Vector2(0, 200))
+		for k in 60:
+			game.world.step(DT)
+			if base.body == null:
+				break
+			base_max = maxi(base_max, game.adhesion.pinned_count(base.body))
+			min_area = minf(min_area, absf(base.body.compute_signed_area() / base.body.rest_area))
+			for j in game.jellies:
+				finite = finite and j.body.is_state_finite()
+	var pins := []
+	for j in game.jellies:
+		pins.append("t%d:%d" % [j.tier, game.adhesion.pinned_count(j.body)])
+	print("  base alive %s, centroid moved %.2f px, max pins on base %d, base min area %.3f, finite %s, merges %d" % [str(base.body != null), (base.body.centroid - anchor).length() if base.body != null else -1.0, base_max, min_area, str(finite), game.merges_done])
+	print("  pins per jelly: ", " ".join(pins))
+
+	print("\nfast hits: launch speed into the wall, mid-height")
+	for speed in [300.0, 700.0, 1150.0]:
+		for tier in [0, 3]:
+			game.restart()
+			var r := JellyTiers.get_tier(tier).radius
+			var j := game.spawn_jelly(tier, Vector2(240, 480), Vector2(-speed, -80))
+			var first := -1
+			var min_gap := INF
+			var touch_ticks := 0
+			for k in 120:
+				game.world.step(DT)
+				var gap := INF
+				for p in j.body.positions:
+					gap = minf(gap, p.x - (JellyPopLevel.BOUNDS.position.x + j.body.particle_radius))
+				min_gap = minf(min_gap, gap)
+				if first < 0 and game.adhesion.pinned_count(j.body) > 0:
+					first = k
+			print("  tier %d speed %4.0f: closest wall gap %.2f, pinned at tick %d, pins %d, centroid (%.1f, %.1f)" % [tier, speed, min_gap, first, game.adhesion.pinned_count(j.body), j.body.centroid.x, j.body.centroid.y])
+
+	print("\nshots from the launcher at max angle, 20 shots each side")
+	game.restart()
+	var stuck := 0
+	for n in 20:
+		game.current_tier = 0
+		var jelly := game.shoot(deg_to_rad(-78.0 if n % 2 == 0 else 78.0))
+		for k in 60:
+			game.world.step(DT)
+		if game.state != JellyPopGame.State.PLAYING:
+			break
+	var max_pins := 0
+	var total := 0
+	var pinned_jellies := 0
+	for j in game.jellies:
+		var c := game.adhesion.pinned_count(j.body)
+		max_pins = maxi(max_pins, c)
+		total += j.body.particle_count
+		if c > 0:
+			pinned_jellies += 1
+	print("  state %d, jellies %d, with pins %d, max pins on one %d, merges %d" % [game.state, game.jellies.size(), pinned_jellies, max_pins, game.merges_done])
+
+	game.queue_free()
+	await process_frame
+	quit(0)
+
+
+func _wall_case(tier: int, side: int) -> void:
+	game.restart()
+	var b := JellyPopLevel.BOUNDS
+	var r := JellyTiers.get_tier(tier).radius
+	var x := b.position.x + r + 6.0 if side < 0 else b.end.x - r - 6.0
+	var j := game.spawn_jelly(tier, Vector2(x, 470), Vector2(220.0 * side, 0))
+	var body := j.body
+	var rest_area := absf(body.rest_area)
+	var min_area := INF
+	var max_edge := 0.0
+	var pins1 := 0
+	var cy1 := 0.0
+	var cy4 := 0.0
+	var pinned_pos := {}
+	var max_drift := 0.0
+	for k in 480:
+		game.world.step(DT)
+		if body == null or j.body == null:
+			break
+		min_area = minf(min_area, absf(body.compute_signed_area()) / rest_area)
+		for e in body.particle_count:
+			var f := (e + 1) % body.particle_count
+			max_edge = maxf(max_edge, body.positions[e].distance_to(body.positions[f]) / body.edge_constraints.rest_lengths[e])
+			if game.adhesion.is_pinned(body, e):
+				if not pinned_pos.has(e):
+					pinned_pos[e] = body.positions[e]
+				max_drift = maxf(max_drift, (pinned_pos[e] as Vector2).distance_to(body.positions[e]))
+		if k == 59:
+			pins1 = game.adhesion.pinned_count(body)
+			cy1 = body.centroid.y
+		if k == 239:
+			cy4 = body.centroid.y
+	print("  %d   %s   %4d   %4d   %6.1f %6.1f   %6.2f    %.3f   %.3f   %.4f" % [tier, "L" if side < 0 else "R", pins1, game.adhesion.pinned_count(body), cy1, body.centroid.y, body.centroid.y - cy4, min_area, max_edge, max_drift])

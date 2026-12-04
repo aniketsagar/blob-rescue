@@ -5,7 +5,8 @@ extends Resource
 
 @export_group("World")
 ## Gravity of the game world in px/s^2 (the Jelly Lab uses 1400). Lower, so a shot
-## reaches the upper shelves within the launch-speed limit (see JellyTiers).
+## climbs high within the launch-speed limit (see JellyTiers). Chosen for the old
+## platform level and kept unchanged for the open container.
 @export var gravity: float = 1050.0
 
 @export_group("Launcher")
@@ -55,21 +56,38 @@ extends Resource
 ## jelly is pulled toward the pointer instead of being stretched across the level.
 @export var grip_leash_radii: float = 1.6
 
-@export_group("Danger")
-## A jelly whose top edge stays above this line (world y)...
-@export var danger_line_y: float = 170.0
-## ...for this many seconds ends the game. Jellies younger than danger_grace
-## (still flying after a shot) are ignored.
-@export var danger_time: float = 3.0
-@export var danger_grace: float = 1.5
+@export_group("Game over")
+## Maximum depth of the hanging pile, in px below the open top of the container
+## (JellyPopLevel.CONTAINER_TOP_Y = world y 0; depth grows downward). The hanging
+## pile is every jelly attached to a side wall (at least one pinned particle) whose
+## bounds do not reach the floor (see JellyPopGame.pile_depth()). Its depth is the
+## lowest bottom edge of those jellies: the largest body.aabb.end.y, which includes
+## the particle radius, i.e. the real collision edge, not the centre. The pile is too
+## deep when that depth is strictly greater than max_depth.
+## Default 716 = the launcher's height (JellyPopLevel.LAUNCHER_TOP.y): the pile may
+## not hang below the launcher. The deepest a single shot into an empty container
+## hangs is 695 (78 deg, SESSION-021 probe), so no single shot ends the game.
+@export var max_depth: float = 716.0
+## The pile staying too deep for this many seconds ends the game.
+@export var depth_time: float = 3.0
+## A jelly counts as resting on the floor (not hanging) when its bottom edge is
+## within this many px of the floor.
+@export var floor_contact_tolerance: float = 1.0
 ## The launch spot staying blocked by jellies for this many seconds also ends the
 ## game (the floor around the launcher is full). Shooting bumps a blocking jelly away.
 @export var jam_time: float = 4.0
-## When the danger or jam condition clears, its timer runs back down at this many
+## When the depth or jam condition clears, its timer runs back down at this many
 ## times real time (instead of resetting at once), so repeated short visits or
 ## bumps add up but a single brief bounce never ends the game.
-@export var danger_recovery_rate: float = 2.0
+@export var timer_recovery_rate: float = 2.0
+
+@export_group("Wall adhesion (experiment)")
+## Jellies stick to the left and right container walls (see WallAdhesion).
+@export var wall_adhesion_enabled: bool = true
+## A particle whose centre is within this distance (px) of its wall-contact position
+## counts as touching the wall.
+@export var wall_adhesion_tolerance: float = 0.5
 
 @export_group("Limits")
-## Hard cap on live jellies (a safety net; the danger line normally ends the game first).
+## Hard cap on live jellies (a safety net; the depth and jam rules normally end the game first).
 @export var max_jellies: int = 48

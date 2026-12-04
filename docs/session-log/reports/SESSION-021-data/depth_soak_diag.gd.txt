@@ -1,0 +1,60 @@
+extends SceneTree
+## Random-aim soak (uniform -78..78 deg, shoot whenever possible, no Grip) for several
+## max_depth values. Per game: length (s), cause (depth/jam/stall), jellies at end.
+const DT := 1.0 / 60.0
+var game: JellyPopGame
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var scene: PackedScene = load("res://scenes/main/jellypop_game.tscn")
+	game = scene.instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://probe_save.cfg"
+	game.rng_seed = 4321
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	print("backend ", game.world.backend_name())
+	for md in [716.0]:
+		game.config.max_depth = md
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 777
+		game.restart()
+		var t := 0.0
+		var game_t := 0.0
+		var lengths := []
+		var causes := {"depth": 0, "jam": 0, "stall": 0}
+		var full_t := 0.0
+		var max_pile := -1.0
+		while t < 180.0:
+			if game.can_shoot():
+				game.shoot(deg_to_rad(rng.randf_range(-78.0, 78.0)))
+			game.world.step(DT)
+			t += DT
+			game_t += DT
+			max_pile = maxf(max_pile, game.pile_depth())
+			full_t = full_t + DT if game.jellies.size() >= game.config.max_jellies else 0.0
+			var over := game.state == JellyPopGame.State.GAME_OVER
+			if over and game.depth_timer >= game.config.depth_time:
+				for j in game.jellies:
+					if game.is_hanging(j) and JellyPopLevel.depth_of(j.body.aabb.end.y) > md:
+						var b := game.world.bounds
+						var side := "L" if j.body.centroid.x < 240 else "R"
+						print("  culprit tier %d side %s bottom %.2f top %.1f centre %s pins %d age %.1f  floor gap %.2f" % [j.tier, side, j.body.aabb.end.y, j.body.aabb.position.y, str(j.body.centroid.round()), game.adhesion.pinned_count(j.body), j.age, b.end.y - j.body.aabb.end.y])
+			if over or full_t > 15.0:
+				var cause := "stall"
+				if over:
+					cause = "depth" if game.depth_timer >= game.config.depth_time else "jam"
+				causes[cause] += 1
+				lengths.append(snappedf(game_t, 0.1))
+				game.restart()
+				game_t = 0.0
+				full_t = 0.0
+		var mean := 0.0
+		for l in lengths:
+			mean += l
+		mean = mean / maxf(lengths.size(), 1)
+		print("max_depth %.0f: games ended %d  causes %s  mean length %.1f s  lengths %s  deepest pile seen %.1f  (unfinished game at end %.1f s, %d jellies)" % [md, lengths.size(), str(causes), mean, str(lengths), max_pile, game_t, game.jellies.size()])
+	quit(0)

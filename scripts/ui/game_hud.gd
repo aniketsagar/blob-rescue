@@ -20,7 +20,7 @@ var score_label: Label
 var best_label: Label
 var combo_label: Label
 var hint_label: Label
-var danger_label: Label
+var warning_label: Label
 var grip_button: Button
 var grip_bar: ProgressBar
 var pause_button: Button
@@ -73,10 +73,10 @@ func _process(delta: float) -> void:
 		combo_label.modulate.a = clampf(game.combo.time_left / maxf(game.combo.window, 0.01) * 2.0, 0.3, 1.0)
 	hint_label.visible = game.shots_fired == 0 and game.state == JellyPopGame.State.PLAYING
 	var playing := game.state == JellyPopGame.State.PLAYING
-	danger_label.visible = playing and (game.danger_timer > 0.0 or game.jam_timer > 0.0)
-	if danger_label.visible:
-		danger_label.text = "DANGER!" if game.danger_level() >= game.jam_level() else "LAUNCHER BLOCKED!"
-	danger_label.modulate.a = 0.5 + 0.5 * absf(sin(_time * 8.0))
+	warning_label.visible = playing and (game.depth_timer > 0.0 or game.jam_timer > 0.0)
+	if warning_label.visible:
+		warning_label.text = "TOO DEEP!" if game.depth_level() >= game.jam_level() else "LAUNCHER BLOCKED!"
+	warning_label.modulate.a = 0.5 + 0.5 * absf(sin(_time * 8.0))
 	_update_grip()
 	next_preview.queue_redraw()
 
@@ -266,11 +266,11 @@ func _build_center_labels() -> void:
 	combo_label.offset_bottom = TOP_HEIGHT + 46
 	add_child(combo_label)
 
-	danger_label = _label("DANGER!", 24, Color(1.0, 0.35, 0.4))
-	danger_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	danger_label.offset_top = TOP_HEIGHT + 44
-	danger_label.offset_bottom = TOP_HEIGHT + 76
-	add_child(danger_label)
+	warning_label = _label("TOO DEEP!", 24, Color(1.0, 0.35, 0.4))
+	warning_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	warning_label.offset_top = TOP_HEIGHT + 44
+	warning_label.offset_bottom = TOP_HEIGHT + 76
+	add_child(warning_label)
 
 	hint_label = _label("Drag to aim, release to shoot", 18, DIM_TEXT)
 	hint_label.set_anchors_preset(Control.PRESET_CENTER)

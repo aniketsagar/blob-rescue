@@ -1,0 +1,58 @@
+backend rust; danger line y 170.0
+angle  tier: stuck? top-y after 3 s (A = above the danger line)
+adhesion ON
+   0 deg   t0:   -    663     t1:   -    579     t2:   -    578     state 0
+   3 deg   t0:   -    718     t1:   -    714     t2:   -    712     state 0
+   6 deg   t0: stuck  330     t1: stuck  279     t2: stuck  229     state 0
+   9 deg   t0: stuck   85 A   t1: stuck   74 A   t2: stuck   60 A   state 0
+  12 deg   t0: stuck   95 A   t1: stuck   89 A   t2: stuck   87 A   state 0
+  15 deg   t0: stuck  153 A   t1: stuck  137 A   t2: stuck  136 A   state 0
+  18 deg   t0: stuck  201     t1: stuck  196     t2: stuck  193     state 0
+  21 deg   t0: stuck  251     t1: stuck  248     t2: stuck  234     state 0
+  24 deg   t0: stuck  290     t1: stuck  290     t2: stuck  277     state 0
+  27 deg   t0: stuck  329     t1: stuck  329     t2: stuck  313     state 0
+  30 deg   t0: stuck  360     t1: stuck  360     t2: stuck  343     state 0
+  33 deg   t0: stuck  390     t1: stuck  388     t2: stuck  368     state 0
+  36 deg   t0: stuck  414     t1: stuck  412     t2: stuck  397     state 0
+  39 deg   t0: stuck  438     t1: stuck  432     t2: stuck  419     state 0
+  42 deg   t0: stuck  460     t1: stuck  452     t2: stuck  439     state 0
+  45 deg   t0: stuck  489     t1: stuck  472     t2: stuck  456     state 0
+  48 deg   t0: stuck  503     t1: stuck  491     t2: stuck  479     state 0
+  51 deg   t0: stuck  522     t1: stuck  503     t2: stuck  497     state 0
+  54 deg   t0: stuck  533     t1: stuck  520     t2: stuck  508     state 0
+  57 deg   t0: stuck  551     t1: stuck  532     t2: stuck  524     state 0
+  60 deg   t0: stuck  562     t1: stuck  548     t2: stuck  538     state 0
+  63 deg   t0: stuck  577     t1: stuck  555     t2: stuck  546     state 0
+  66 deg   t0: stuck  585     t1: stuck  579     t2: stuck  560     state 0
+  69 deg   t0: stuck  601     t1: stuck  592     t2: stuck  570     state 0
+  72 deg   t0: stuck  612     t1: stuck  594     t2: stuck  584     state 0
+  75 deg   t0: stuck  624     t1: stuck  605     t2: stuck  594     state 0
+  78 deg   t0: stuck  635     t1: stuck  625     t2: stuck  604     state 0
+adhesion OFF
+   0 deg   t0:   -    663     t1:   -    579     t2:   -    578     state 0
+   3 deg   t0:   -    718     t1:   -    714     t2:   -    712     state 0
+   6 deg   t0:   -    718     t1:   -    720     t2:   -    706     state 0
+   9 deg   t0:   -    724     t1:   -    707     t2:   -    699     state 0
+  12 deg   t0:   -    722     t1:   -    712     t2:   -    696     state 0
+  15 deg   t0:   -    722     t1:   -    708     t2:   -    692     state 0
+  18 deg   t0:   -    729     t1:   -    679     t2:   -    697     state 0
+  21 deg   t0:   -    711     t1:   -    718     t2:   -    703     state 0
+  24 deg   t0:   -    729     t1:   -    717     t2:   -    699     state 0
+  27 deg   t0:   -    725     t1:   -    712     t2:   -    698     state 0
+  30 deg   t0:   -    724     t1:   -    713     t2:   -    706     state 0
+  33 deg   t0:   -    727     t1:   -    716     t2:   -    699     state 0
+  36 deg   t0:   -    728     t1:   -    715     t2:   -    698     state 0
+  39 deg   t0:   -    725     t1:   -    716     t2:   -    697     state 0
+  42 deg   t0:   -    724     t1:   -    715     t2:   -    700     state 0
+  45 deg   t0:   -    726     t1:   -    713     t2:   -    704     state 0
+  48 deg   t0:   -    727     t1:   -    714     t2:   -    700     state 0
+  51 deg   t0:   -    726     t1:   -    715     t2:   -    700     state 0
+  54 deg   t0:   -    725     t1:   -    715     t2:   -    703     state 0
+  57 deg   t0:   -    726     t1:   -    714     t2:   -    701     state 0
+  60 deg   t0:   -    725     t1:   -    715     t2:   -    702     state 0
+  63 deg   t0:   -    725     t1:   -    714     t2:   -    701     state 0
+  66 deg   t0:   -    725     t1:   -    715     t2:   -    702     state 0
+  69 deg   t0:   -    725     t1:   -    714     t2:   -    702     state 0
+  72 deg   t0:   -    725     t1:   -    714     t2:   -    702     state 0
+  75 deg   t0:   -    726     t1:   -    715     t2:   -    701     state 0
+  78 deg   t0:   -    726     t1:   -    715     t2:   -    701     state 0

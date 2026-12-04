@@ -10,17 +10,17 @@ Two checklists: the **JellyPop MVP** (added in SESSION-017) and the **Rust physi
 
 | # | Action | Expected | Phone | Desktop |
 |---|---|---|---|---|
-| G1 | Start the app | Level with shelves, launcher at the bottom, hint "Drag to aim, release to shoot", score 0, a loaded jelly and a NEXT jelly | | |
+| G1 | Start the app | Open container (walls and floor only, no shelves, no platform under the launcher), launcher at the bottom, a red dashed max-depth line just below the launcher's height, hint "Drag to aim, release to shoot", score 0, a loaded jelly and a NEXT jelly | | |
 | G2 | Press, drag and release in the play area, 10 times at different angles | A dotted guide follows the finger or mouse; each release shoots; the next jelly moves into the launcher | | |
 | G3 | Land two equal jellies together | They merge into one bigger jelly of the next colour with a ring, "+points" and a sound; score rises | | |
 | G4 | Two different jellies touching | No merge | | |
 | G5 | Make two merges within 2 s (or a chain) | "COMBO x2" appears and fades; higher score | | |
 | G6 | Fill the GRIP meter and tap GRIP | Button shows time and drags left; jellies get a yellow ring; shooting does nothing | | |
-| G7 | During Grip, drag a jelly onto an equal one | It follows the finger, collides with others, cannot pass through a shelf; equal jellies merge | | |
+| G7 | During Grip, drag a jelly onto an equal one | It follows the finger, collides with others, cannot pass through the floor or a wall; equal jellies merge | | |
 | G8 | Use 3 drags, or wait 8 s | Grip ends; shooting works again | | |
 | G9 | Tap II, then Resume; tap II, then Restart | Everything freezes while paused; Restart clears all jellies and resets score, combo and grip | | |
-| G10 | Let a jelly sit above the red dashed line, or bury the launcher | "DANGER!" or "LAUNCHER BLOCKED!" flashes; after 3 s (4 s) Game Over with the score and best | | |
-| G11 | A single high bounce through the line | No game over | | |
+| G10 | Get a jelly stuck to a side wall with its bottom edge below the red dashed line (but off the floor), or bury the launcher | "TOO DEEP!" or "LAUNCHER BLOCKED!" flashes and the band under the line glows; after 3 s (4 s) Game Over with the score and best | | |
+| G11 | Jellies resting on the floor below the line; a jelly passing the line in flight; a stuck jelly below the line lifted off with Jelly Grip | No game over (Grip lifting it drains the warning) | | |
 | G12 | Play again; quit and restart the app | Best score kept | | |
 | G13 | Tap the top and bottom bars and the buttons | They never shoot or aim | | |
 | G14 | Android back key; home button and return; lock the screen and unlock | Back pauses (again resumes); leaving the app pauses it; returning shows the paused game drawn correctly | | n/a |
@@ -28,6 +28,7 @@ Two checklists: the **JellyPop MVP** (added in SESSION-017) and the **Rust physi
 | G17 | Listen from the start; pause and resume; let the game end; Play again | Music starts with the run and loops; it pauses and continues with the game; at Game Over the music stops and a falling tone plays; Play again starts the music from the beginning; shots, merges, bumps and Grip have short tones; rapid merges do not stack into a loud burst | | |
 | G18 | Pause, tap "Sound: On" so it reads "Sound: Off", resume and play; quit and restart the app | Silence, including the music; the setting is kept after a restart; turning it on again brings the music back | | |
 | G19 | Home button during music; return | No music while the app is in the background; it continues after Resume | | n/a |
+| G20 | Wall adhesion (SESSION-019 experiment): shoot jellies at both side walls; drop more onto a hanging one; use Jelly Grip on a hanging jelly, release it in the open and then against a wall | Jellies stick where they touch a side wall and do not slide; they stay soft; jellies landing on them bounce or rest normally; a gripped jelly comes off the wall, falls when released in the open and sticks again at a wall; the floor is not sticky. Known (SESSION-020): every shot 6° or more off vertical sticks to a wall. Since SESSION-021 sticking high no longer ends the game (the danger line is gone); jellies stuck low on a wall, just above the floor, count toward the max-depth rule. Note whether it is fun, and whether small jellies squashed flat against a wall look wrong | | |
 | G16 | Play 10 minutes | Feels fun? Note anything unfair, unclear, too easy or too hard; no slow-down or crash | | |
 
 # Rust physics backend (Jelly Lab)
