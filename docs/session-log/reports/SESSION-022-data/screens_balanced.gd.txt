@@ -1,0 +1,74 @@
+extends SceneTree
+## SESSION-022 §6.5: composite screenshots of rotated jellies on the ceiling.
+## Columns = configurations (parity caps 3/4/3/4/3/4/3, balanced anchors); rows = tier
+## groups [0,1,2,3], [4,5], [6]; each cell is the band y 76..356 of a frame. Every
+## jelly is rebuilt rotated by half (or a quarter) of its particle angle, then driven
+## up at 400 px/s. Images: rot_half_3s, rot_half_20s, rot_quarter_20s.
+## Run a copy under res:// with: Godot_console.exe --path . --script <copy> -- physics=rust <out_dir>
+var game: JellyPuzzleGame
+var out := ""
+const CONFIGS := ["parity", "balanced"]
+const PARITY := [3, 4, 3, 4, 3, 4, 3]
+const GROUPS := [[[0, 74.0], [1, 164.0], [2, 267.0], [3, 385.0]], [[4, 140.0], [5, 330.0]], [[6, 240.0]]]
+const BAND := Rect2i(0, 76, 480, 280)
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _grab() -> Image:
+	for i in 3:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	return root.get_texture().get_image()
+
+func _steps(n: int) -> void:
+	for k in n:
+		game.world.step(1.0 / 60.0)
+
+func _run() -> void:
+	out = OS.get_cmdline_user_args()[-1]
+	DirAccess.make_dir_recursive_absolute(out)
+	var scene: PackedScene = load("res://scenes/main/jellypop_puzzle.tscn")
+	game = scene.instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://probe_save.cfg"
+	game.rng_seed = 5
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	var images := {}
+	for name in ["rot_half_3s", "rot_half_20s", "rot_quarter_20s"]:
+		images[name] = Image.create(BAND.size.x * CONFIGS.size(), BAND.size.y * GROUPS.size(), false, Image.FORMAT_RGBA8)
+	for col in CONFIGS.size():
+		for row in GROUPS.size():
+			for fraction in [0.5, 0.25]:
+				game.restart()
+				game.ceiling.window_ticks = 3
+				if CONFIGS[col] == "parity":
+					game.level.ceiling_pin_caps_by_tier = PackedInt32Array(PARITY)
+					game.ceiling.balanced = false
+				else:
+					game.level.ceiling_pin_caps_by_tier = PackedInt32Array()
+					game.ceiling.balanced = true
+				for entry in GROUPS[row]:
+					var tier: int = entry[0]
+					var r := JellyTiers.get_tier(tier).radius
+					var n := JellyTiers.get_tier(tier).particle_count
+					var jelly := game.spawn_jelly(tier, Vector2(entry[1], game.level.ceiling_y + 60 + r), Vector2(0, -400))
+					var sv := jelly.body.mean_step_velocity()
+					jelly.body.build(jelly.body.centroid, TAU / float(n) * fraction)
+					jelly.body.set_step_velocity(sv)
+				var at := Vector2i(col * BAND.size.x, row * BAND.size.y)
+				if fraction == 0.5:
+					_steps(180)
+					(images["rot_half_3s"] as Image).blit_rect(await _grab(), BAND, at)
+					_steps(1020)
+					(images["rot_half_20s"] as Image).blit_rect(await _grab(), BAND, at)
+				else:
+					_steps(1200)
+					(images["rot_quarter_20s"] as Image).blit_rect(await _grab(), BAND, at)
+	game.level.ceiling_pin_caps_by_tier = PackedInt32Array()
+	game.ceiling.balanced = false
+	for name in images:
+		(images[name] as Image).save_png(out.path_join("balanced_%s.png" % name))
+	quit(0)

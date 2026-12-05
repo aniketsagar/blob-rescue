@@ -20,7 +20,7 @@ func _ready() -> void:
 		return
 	game.merged.connect(_on_merged)
 	game.shot.connect(func(at: Vector2, tier: int) -> void:
-		_add({kind = "ring", pos = at, color = JellyTiers.get_tier(tier).color, life = 0.25,
+		_add({kind = "ring", pos = at, color = game.jelly_color(tier), life = 0.25,
 				radius = JellyTiers.get_tier(tier).radius * 1.3}))
 	game.bumped.connect(func(at: Vector2) -> void:
 		_add({kind = "text", pos = at + Vector2(0, -30), color = Color(1, 1, 1), life = 0.7, text = "Bump!"}))
@@ -61,7 +61,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if game == null:
 		return
-	_draw_depth_line()
+	if game.depth_rule_enabled():
+		_draw_depth_line()
 	_draw_grip_highlight()
 	var font := ThemeDB.fallback_font
 	for e in _effects:

@@ -6,6 +6,7 @@ The project has two scenes:
 
 - **JellyPop MVP** (`scenes/main/jellypop_game.tscn`, the main scene): the first playable game loop. Shoot jellies up from a launcher, merge equal tiers, build combos, and use **Jelly Grip** to drag jellies together. Design and code: `docs/architecture/JELLYPOP-MVP.md`.
 - **Jelly Lab** (`scenes/main/jelly_lab.tscn`): the physics sandbox the game is built on.
+- **Puzzle sandbox, in development** (`scenes/main/jellypop_puzzle.tscn`, not reachable from the game): shoot two kinds of jellies into a closed box: **Normal** (blue, never sticks) and **Clinger** (orange, sticks to the walls and the ceiling). Tap the button at the top, or press **T**, to choose the type of the next shot. No merging, no game over, no score; restart from the pause menu (or R).
 
 Portrait 480×854 design view (the game fills any screen shape), GL Compatibility renderer (targets Android, iOS, Web and Windows).
 
@@ -21,6 +22,7 @@ Command line:
 $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 & $godot --path .                                   # run the game
 & $godot --path . res://scenes/main/jelly_lab.tscn  # run the Jelly Lab
+& $godot --path . res://scenes/main/jellypop_puzzle.tscn  # run the puzzle mode (in development)
 & $godot --path . --editor                          # open the editor
 & $godot --path . -- physics=gdscript               # force the GDScript solver (also physics=rust)
 ```
@@ -62,6 +64,7 @@ project.godot
 scenes/
   main/jellypop_game.tscn    The game (main scene): world, level, jellies, launcher, effects, sound, HUD
   main/jelly_lab.tscn        Lab scene: camera, world, arena, jellies, debug draw, UI
+  main/jellypop_puzzle.tscn  Puzzle mode (in development): the game's nodes plus a sticky ceiling
   jelly/jelly.tscn           One jelly: JellyController + JellyRenderer
 sound/                       Background music track (MP3, looped by the game)
 scripts/
@@ -190,7 +193,9 @@ To force a backend, run `& $godot --path . -- physics=gdscript` (or `rust`), or 
 $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 & $godot --headless --path . --import                                  # first time: register classes
 & $godot --headless --path . --script res://tests/run_tests.gd         # 43 checks, exit code 0/1
-& $godot --headless --path . --script res://tests/run_game_tests.gd    # JellyPop game loop, 118 checks, exit code 0/1 (add -- physics=gdscript or rust)
+& $godot --headless --path . --script res://tests/run_game_tests.gd    # JellyPop game loop, 199 checks, exit code 0/1 (add -- physics=gdscript or rust)
+& $godot --headless --path . --script res://tests/run_puzzle_tests.gd  # puzzle mode (ceiling), exit code 0/1 (add -- physics=gdscript or rust)
+& $godot --headless --path . --script res://tests/ceiling_probe.gd     # ceiling deformation measurements (add -- out=<dir> for time series)
 cargo test --manifest-path rust/Cargo.toml                             # Rust physics core
 & $godot --headless --path . --script res://tests/run_native_backend_tests.gd   # native extension (build it first)
 & $godot --headless --path . --script res://tests/run_backend_tests.gd          # both backends in the Jelly Lab

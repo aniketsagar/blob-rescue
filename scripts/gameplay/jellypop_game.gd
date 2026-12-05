@@ -12,6 +12,8 @@ extends Node2D
 ## (WallAdhesion): between steps it pins jelly particles touching a side wall, which
 ## sets their inverse mass to 0 and moves their centre by at most its tolerance onto
 ## the wall-contact position.
+## Modes built on this class (JellyPuzzleGame) add their own sticky surfaces through
+## the attachment hooks below; those pin particles in the same way (inverse mass 0).
 ##
 ## Timing: everything that depends on simulated time (reload, ages, merges, combo,
 ## grip, depth and jam timers) runs in _on_world_stepped(), right after each physics step. That is
@@ -98,6 +100,7 @@ func _ready() -> void:
 
 	world.bounds = JellyPopLevel.BOUNDS
 	world.gravity = config.gravity
+	_build_level()
 	world.stepped.connect(_on_world_stepped)
 
 	if adapt_to_screen:
@@ -118,7 +121,7 @@ func restart() -> void:
 		jelly.despawn()
 	jellies.clear()
 	_grip_jelly = null
-	adhesion.clear()
+	_clear_attachments()
 	score = 0
 	shots_fired = 0
 	merges_done = 0
@@ -248,16 +251,22 @@ func trajectory(max_time: float = 1.1, interval: float = 1.0 / 30.0) -> PackedVe
 	var p := JellyPopLevel.launch_point(radius)
 	var v := Vector2.UP.rotated(aim_angle) * config.launch_speed
 	var g := Vector2(0.0, config.gravity)
-	var b := JellyPopLevel.BOUNDS
 	var t := 0.0
 	while t < max_time:
 		points.append(p)
 		v += g * interval
 		p += v * interval
 		t += interval
-		if p.x < b.position.x + radius or p.x > b.end.x - radius or p.y > b.end.y - radius:
+		if _trajectory_blocked(p, radius):
 			break
 	return points
+
+
+## True if a guide point at `p` for a jelly of `radius` has reached a wall or the
+## floor (where the aiming guide stops). Subclasses add their own level geometry.
+func _trajectory_blocked(p: Vector2, radius: float) -> bool:
+	var b := JellyPopLevel.BOUNDS
+	return p.x < b.position.x + radius or p.x > b.end.x - radius or p.y > b.end.y - radius
 
 
 # --- Physics-step logic ---
@@ -276,7 +285,7 @@ func _on_world_stepped(dt: float) -> void:
 	_update_grip_target()
 	# Before merges: every body examined here has just been stepped, so a merge
 	# result (not yet stepped, possibly overlapping a wall) is never pinned in place.
-	adhesion.apply(world, _jelly_bodies())
+	_apply_attachments()
 	_resolve_merges()
 	_update_loss_timers(dt)
 
@@ -341,7 +350,7 @@ func _build_up(timer: float, active: bool, dt: float) -> float:
 ## covered launch spot is the jam rule's job.
 func is_hanging(jelly: JellyController) -> bool:
 	var body := jelly.body
-	if body == null or adhesion.pinned_count(body) == 0:
+	if body == null or attachment_pin_count(body) == 0:
 		return false
 	return body.aabb.end.y < JellyPopLevel.BOUNDS.end.y - config.floor_contact_tolerance
 
@@ -379,6 +388,59 @@ func jam_level() -> float:
 	return clampf(jam_timer / maxf(config.jam_time, 0.001), 0.0, 1.0)
 
 
+## Colour of a jelly of `tier_index` (spawned, loaded in the launcher, or shown as
+## next): the tier's colour in this mode. Modes may colour jellies by their own rules.
+func jelly_color(tier_index: int) -> Color:
+	return JellyTiers.get_tier(tier_index).color
+
+
+## True while the maximum-depth rule can end the game (always, in this mode). The
+## depth line is drawn only then.
+func depth_rule_enabled() -> bool:
+	return true
+
+
+# --- Level and attachment hooks ---
+# The base game: no level geometry besides the world bounds, and wall adhesion only.
+# A mode built on this class (JellyPuzzleGame) overrides these to add its own level
+# bodies and surfaces; each base version does exactly what the game did before the
+# hooks existed.
+
+## Adds level bodies to the world. Called once in _ready(), before the first restart().
+func _build_level() -> void:
+	pass
+
+
+## Pins particles to the sticky surfaces after each physics step (before merges).
+func _apply_attachments() -> void:
+	adhesion.apply(world, _jelly_bodies())
+
+
+## Number of particles of `body` pinned to any sticky surface.
+func attachment_pin_count(body: SoftBody2D) -> int:
+	return adhesion.pinned_count(body)
+
+
+## Unpins `body` (original masses back) while Jelly Grip holds it.
+func _suspend_attachments(body: SoftBody2D) -> void:
+	adhesion.suspend(body)
+
+
+## Lets `body` stick again after Jelly Grip releases it.
+func _resume_attachments(body: SoftBody2D) -> void:
+	adhesion.resume(body)
+
+
+## Drops the attachment records of a body that is being removed.
+func _forget_attachments(body: SoftBody2D) -> void:
+	adhesion.forget(body)
+
+
+## Drops every attachment record (restart).
+func _clear_attachments() -> void:
+	adhesion.clear()
+
+
 # --- Jelly Grip dragging ---
 
 func _begin_grip_drag(point: Vector2) -> bool:
@@ -391,7 +453,7 @@ func _begin_grip_drag(point: Vector2) -> bool:
 	_grip_jelly = jelly
 	# The grab moves particles whatever their inverse mass, so a held jelly is
 	# unpinned (original masses back) and re-sticks after release.
-	adhesion.suspend(jelly.body)
+	_suspend_attachments(jelly.body)
 	_update_grip_target()
 	return true
 
@@ -400,7 +462,7 @@ func _end_grip_drag() -> void:
 	if _grip_jelly != null or world.grab.is_active():
 		world.grab.release()
 	if _grip_jelly != null and _grip_jelly.body != null:
-		adhesion.resume(_grip_jelly.body)
+		_resume_attachments(_grip_jelly.body)
 	_grip_jelly = null
 	grip.end_drag()
 
@@ -447,7 +509,7 @@ func spawn_jelly(tier_index: int, at: Vector2, speed: Vector2) -> JellyControlle
 	var tier := JellyTiers.get_tier(tier_index)
 	var jelly := JELLY_SCENE.instantiate() as JellyController
 	jellies_root.add_child(jelly)
-	jelly.setup(world, tier.params, at, tier.color)
+	jelly.setup(world, tier.params, at, jelly_color(tier_index))
 	jelly.renderer.eye_size = tier.eye_size
 	jelly.tier = tier_index
 	jelly.jelly_id = _next_id
@@ -459,7 +521,7 @@ func spawn_jelly(tier_index: int, at: Vector2, speed: Vector2) -> JellyControlle
 
 func _remove(jelly: JellyController) -> void:
 	jellies.erase(jelly)
-	adhesion.forget(jelly.body)
+	_forget_attachments(jelly.body)
 	jelly.despawn()
 
 

@@ -1,0 +1,68 @@
+extends SceneTree
+## SESSION-022: composite screenshots of the ceiling for every tier and three cap
+## configurations. One image per moment; columns = configurations (cap3, tiered,
+## parity), rows = tier groups [0,1,2,3], [4,5], [6]; each cell is the band y 76..356
+## of a 480 x 854 frame. Moments: "up1150_20s" (driven up at 1150 px/s, 20 s later),
+## "angled_3s" and "angled_20s" (driven up-right at (120, -900) px/s, 3 s and 20 s).
+## Run a copy under res:// with: Godot_console.exe --path . --script <copy> -- physics=rust <out_dir>
+var game: JellyPuzzleGame
+var out := ""
+const CONFIGS := {"cap3": [3, 3, 3, 3, 3, 3, 3], "tiered": [3, 3, 3, 4, 4, 4, 4], "parity": [3, 4, 3, 4, 3, 4, 3]}
+const GROUPS := [[[0, 74.0], [1, 164.0], [2, 267.0], [3, 385.0]], [[4, 140.0], [5, 330.0]], [[6, 240.0]]]
+const BAND := Rect2i(0, 76, 480, 280)
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _grab() -> Image:
+	for i in 3:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	return root.get_texture().get_image()
+
+func _steps(n: int) -> void:
+	for k in n:
+		game.world.step(1.0 / 60.0)
+
+func _run() -> void:
+	out = OS.get_cmdline_user_args()[-1]
+	DirAccess.make_dir_recursive_absolute(out)
+	var scene: PackedScene = load("res://scenes/main/jellypop_puzzle.tscn")
+	game = scene.instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://probe_save.cfg"
+	game.rng_seed = 5
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	var moments := {"up1150_20s": null, "angled_3s": null, "angled_20s": null}
+	for m in moments:
+		var img := Image.create(BAND.size.x * CONFIGS.size(), BAND.size.y * GROUPS.size(), false, Image.FORMAT_RGBA8)
+		moments[m] = img
+	var col := 0
+	for config in CONFIGS:
+		for row in GROUPS.size():
+			for kind in ["up1150", "angled"]:
+				game.restart()
+				game.level.ceiling_pin_caps_by_tier = PackedInt32Array(CONFIGS[config])
+				game.ceiling.window_ticks = 3
+				for entry in GROUPS[row]:
+					var r := JellyTiers.get_tier(entry[0]).radius
+					var v := Vector2(0, -1150) if kind == "up1150" else Vector2(120, -900)
+					game.spawn_jelly(entry[0], Vector2(entry[1], game.level.ceiling_y + 60 + r), v)
+				if kind == "up1150":
+					_steps(1200)
+					var frame: Image = await _grab()
+					(moments["up1150_20s"] as Image).blit_rect(frame, BAND, Vector2i(col * BAND.size.x, row * BAND.size.y))
+				else:
+					_steps(180)
+					var f3: Image = await _grab()
+					(moments["angled_3s"] as Image).blit_rect(f3, BAND, Vector2i(col * BAND.size.x, row * BAND.size.y))
+					_steps(1020)
+					var f20: Image = await _grab()
+					(moments["angled_20s"] as Image).blit_rect(f20, BAND, Vector2i(col * BAND.size.x, row * BAND.size.y))
+		col += 1
+	game.level.ceiling_pin_caps_by_tier = PackedInt32Array()
+	for m in moments:
+		(moments[m] as Image).save_png(out.path_join("tiered_%s.png" % m))
+	quit(0)

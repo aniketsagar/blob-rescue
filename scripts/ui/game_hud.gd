@@ -256,7 +256,7 @@ func _draw_next_preview() -> void:
 	var tier := JellyTiers.get_tier(game.next_tier)
 	# Same relative sizes as in play, scaled to fit the box.
 	var radius := 30.0 * tier.radius / JellyTiers.get_tier(2).radius
-	JellyIcon.draw(next_preview, next_preview.size * 0.5, minf(radius, 30.0), tier.color)
+	JellyIcon.draw(next_preview, next_preview.size * 0.5, minf(radius, 30.0), game.jelly_color(game.next_tier))
 
 
 func _build_center_labels() -> void:

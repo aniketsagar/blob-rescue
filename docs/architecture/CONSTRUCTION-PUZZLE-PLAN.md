@@ -2,6 +2,8 @@
 
 **Status: proposal, not implemented.** Written 2026-12-04, after SESSION-021. Nothing here exists in the code yet. Phase 1 waits for the owner's approval of the open decisions (section 5). The code facts in section 1 were checked on the working tree of that date (SESSION-019 to 021 uncommitted).
 
+**Status update, 2026-12-05 (SESSION-022).** The owner answered section 5: a static-body ceiling at about y 100, configurable per level; measure first, then a ceiling-only attachment window with a pin cap; a separate puzzle mode. Also decided: no menu, no best score in puzzle mode, max-depth and jam rules configurable and off in the first puzzle scene. **Implemented:** the puzzle scene and `JellyPuzzleGame`, `PuzzleLevel`, the static ceiling, its renderer, and ceiling adhesion with **unlimited** pinning; the deformation probe was run (`reports/SESSION-022.md`). **Not implemented:** the attachment window and cap (waiting for the owner's approval of the measurements), and all of Phase 2. Sections 1 to 5 below are the original proposal; section 1 describes the code before SESSION-022.
+
 **Direction (owner brief):**
 - The player shoots soft-body jellies upward.
 - Jellies attach to the left wall, the right wall and the ceiling.

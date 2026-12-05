@@ -12,3 +12,7 @@
 # Native physics libraries (bin/jelly_physics.gdextension is committed)
 /bin/windows/
 /bin/android/
+
+# SESSION-022 ceiling-probe time series (about 17 MB, regenerable with tests/ceiling_probe.gd out=<dir>)
+docs/session-log/reports/SESSION-022-data/**/series/
+docs/session-log/reports/SESSION-022-data/**/probe_series/

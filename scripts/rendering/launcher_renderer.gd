@@ -56,4 +56,4 @@ func _draw() -> void:
 	if game.state != JellyPopGame.State.GAME_OVER and not game.grip.is_active():
 		var at := JellyPopLevel.launch_point(tier.radius)
 		var alpha := 0.9 if ready else 0.45
-		JellyIcon.draw(self, at, tier.radius * (1.0 - 0.15 * _recoil), tier.color, alpha)
+		JellyIcon.draw(self, at, tier.radius * (1.0 - 0.15 * _recoil), game.jelly_color(game.current_tier), alpha)

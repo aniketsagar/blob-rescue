@@ -1,0 +1,51 @@
+extends SceneTree
+## SESSION-022 §6.5: hanging tilt. For tiers 0-6, configurations parity (caps
+## 3/4/3/4/3/4/3) and balanced (anchors 3..4), rotations 0 / quarter / half of the
+## particle angle, driven up at 400 px/s (top edge 60 px below the ceiling): the body
+## rotation (SoftBody2D.rotation, shape-matching angle) at 20 s minus the rotation at
+## spawn, in degrees, and the largest |change| after contact + 1 s.
+## Run a copy under res:// with: Godot_console.exe --headless --path . --script <copy> -- physics=rust|gdscript
+var game: JellyPuzzleGame
+const PARITY := [3, 4, 3, 4, 3, 4, 3]
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _wrap(a: float) -> float:
+	return wrapf(a, -PI, PI)
+
+func _run() -> void:
+	var scene: PackedScene = load("res://scenes/main/jellypop_puzzle.tscn")
+	game = scene.instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://probe_save.cfg"
+	game.rng_seed = 5
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	print("physics backend: ", game.world.backend_name())
+	print("config,tier,rotation,anchors,tilt_20s_deg,max_abs_tilt_after_1s_deg")
+	for config in ["parity", "balanced"]:
+		for tier in 7:
+			var n := JellyTiers.get_tier(tier).particle_count
+			for frac in [0.0, 0.25, 0.5]:
+				game.restart()
+				game.ceiling.window_ticks = 3
+				game.ceiling.balanced = config == "balanced"
+				game.level.ceiling_pin_caps_by_tier = PackedInt32Array(PARITY) if config == "parity" else PackedInt32Array()
+				var r := JellyTiers.get_tier(tier).radius
+				var jelly := game.spawn_jelly(tier, Vector2(240, game.level.ceiling_y + 60 + r), Vector2(0, -400))
+				var sv := jelly.body.mean_step_velocity()
+				jelly.body.build(jelly.body.centroid, TAU / float(n) * frac)
+				jelly.body.set_step_velocity(sv)
+				var r0 := jelly.body.rotation
+				var max_tilt := 0.0
+				for k in 1200:
+					game.world.step(1.0 / 60.0)
+					if k >= 75:
+						max_tilt = maxf(max_tilt, absf(_wrap(jelly.body.rotation - r0)))
+				print("%s,%d,%s,%d,%.3f,%.3f" % [config, tier, "0" if frac == 0.0 else ("quarter" if frac == 0.25 else "half"), game.ceiling.pinned_count(jelly.body),
+						rad_to_deg(_wrap(jelly.body.rotation - r0)), rad_to_deg(max_tilt)])
+	game.level.ceiling_pin_caps_by_tier = PackedInt32Array()
+	game.ceiling.balanced = false
+	quit(0)

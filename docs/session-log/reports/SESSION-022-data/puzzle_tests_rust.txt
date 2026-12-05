@@ -1,0 +1,185 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SoftBodyWorld: physics backend = rust
+physics backend: rust
+[puzzle scene]
+  PASS  the puzzle scene runs JellyPuzzleGame with a PuzzleLevel
+  PASS  initial level: ceiling on at y 100 with adhesion
+  PASS  initial level: merging off, safety cap 300 (the game's config keeps its own value)
+  PASS  the depth line is hidden (no depth rule)
+  PASS  one static body, the ceiling, is in the world
+  PASS  the main scene is still the game (res://scenes/main/jellypop_game.tscn)
+[ceiling body]
+  PASS  static: every particle has inverse mass 0
+  PASS  spans wall to wall (x 14.0 to 466.0)
+  PASS  underside at y 100.0, thickness 24.0
+  PASS  lies below the HUD's top bar (top edge y 76.0)
+  PASS  particles at most 1.6 radii apart (9.57 px)
+  PASS  never moves: bit-identical after shots against it
+[ceiling adhesion: straight shot]
+  PASS  tier 0 sticks to the ceiling (3 ceiling pins, no wall pins)
+  PASS  tier 0: pinned particles have inverse mass 0 and touch the ceiling; the rest keep their mass
+  PASS  tier 0: no particle inside the ceiling (largest overlap -0.0000 px)
+  PASS  tier 0 counts as hanging (attachment_pin_count 3)
+  PASS  tier 3 sticks to the ceiling (6 ceiling pins, no wall pins)
+  PASS  tier 3: pinned particles have inverse mass 0 and touch the ceiling; the rest keep their mass
+  PASS  tier 3: no particle inside the ceiling (largest overlap 0.0000 px)
+  PASS  tier 3 counts as hanging (attachment_pin_count 6)
+  PASS  tier 6 sticks to the ceiling (7 ceiling pins, no wall pins)
+  PASS  tier 6: pinned particles have inverse mass 0 and touch the ceiling; the rest keep their mass
+  PASS  tier 6: no particle inside the ceiling (largest overlap 0.0000 px)
+  PASS  tier 6 counts as hanging (attachment_pin_count 7)
+[ceiling adhesion: hangs for 20 s]
+  PASS  tier 0: 3 pinned particles bit-identical over 20 s
+  PASS  tier 0: no new pins while hanging undisturbed
+  PASS  tier 0: finite and settled (mean particle step 0.0000 px)
+  PASS  tier 0: area 1.000 of rest
+  PASS  tier 3: 4 pinned particles bit-identical over 20 s
+  PASS  tier 3: no new pins while hanging undisturbed
+  PASS  tier 3: finite and settled (mean particle step 0.0002 px)
+  PASS  tier 3: area 1.000 of rest
+  PASS  tier 6: 5 pinned particles bit-identical over 20 s
+  PASS  tier 6: no new pins while hanging undisturbed
+  PASS  tier 6: finite and settled (mean particle step 0.0000 px)
+  PASS  tier 6: area 1.000 of rest
+[ceiling adhesion: corners]
+  PASS  top-left: pinned to both (ceiling 3, wall 4)
+  PASS  top-left: masses consistent, no particle pinned twice
+  PASS  top-left: nothing inside the ceiling, state finite
+  PASS  top-right: pinned to both (ceiling 3, wall 4)
+  PASS  top-right: masses consistent, no particle pinned twice
+  PASS  top-right: nothing inside the ceiling, state finite
+[ceiling adhesion: Jelly Grip]
+  PASS  grip activates
+  PASS  a ceiling-hung jelly can be gripped
+  PASS  while held: original masses restored exactly, no ceiling pins
+  PASS  a held jelly is not hanging
+  PASS  released: adhesion resumes
+  PASS  released in the open: it falls (centre 445 -> 692), no ceiling pins
+  PASS  gripped again (drag 2)
+  PASS  pressed against the ceiling by the grab: collision stops it (overlap 0.0000 px)
+  PASS  released against the ceiling: it re-sticks (3 pins)
+  PASS  original masses unchanged after two grabs
+[sandbox: merging disabled]
+  PASS  a tier-0 clinger hangs from the ceiling
+  PASS  a same-tier shot touches the hung jelly (within merge contact distance)
+  PASS  no merge: both jellies remain, merges 0, score 0
+  PASS  two normal same-tier jellies pushed together on the floor do not merge
+  PASS  they collide instead (no interpenetration)
+[ceiling adhesion: collision with a hung jelly]
+  PASS  the hit deforms or moves the hung jelly
+  PASS  its 4 ceiling pins stay bit-identical
+  PASS  the two jellies do not interpenetrate
+  PASS  both finite
+[puzzle mode: walls and floor]
+  PASS  a jelly thrown at a wall below the ceiling sticks to the wall only (5 pins)
+  PASS  the floor is not sticky
+[ceiling adhesion: switch off]
+  PASS  the jelly reaches the ceiling (it still collides)
+  PASS  with ceiling adhesion off nothing is pinned and it falls away (centre y 753)
+[sandbox: no game over]
+  PASS  the launcher stays blocked for longer than jam_time
+  PASS  no jam game over: the timer stays 0
+  PASS  no depth game over: a pile deeper than max_depth (249 > 120) never ends the game
+[puzzle mode: merge placement and aiming guide]
+  PASS  a merge position above the ceiling is moved below it (y 130.0)
+  PASS  walls and floor still clamp
+  PASS  the aiming guide stops at the ceiling (highest point y 128.3)
+[puzzle mode: restart]
+  PASS  a hung jelly is tracked
+  PASS  restart removes the jellies and the ceiling records
+  PASS  the ceiling body stays, unchanged, and is the only body
+[puzzle mode: no best score]
+  PASS  pause and restart do not write a best score (saved 0)
+[ceiling attachment lifecycle (opt-in)]
+  PASS  default: no cap, no window (unlimited pinning)
+  PASS  cap 3: a 1150 px/s impact gets exactly 3 pins, never more
+  PASS  cap 3: window closed, masses consistent
+  PASS  cap 3: contact point at the impact (x 239.99)
+  PASS  cap 3: pins hold for 20 s, state finite
+  INFO  cap 3: farthest pin 8.6 px from contact, nearest touching free particle at 20 s - px; h/w at 20 s 0.997
+  PASS  cap 4: a 1150 px/s impact gets exactly 4 pins, never more
+  PASS  cap 4: window closed, masses consistent
+  PASS  cap 4: contact point at the impact (x 239.99)
+  PASS  cap 4: pins hold for 20 s, state finite
+  INFO  cap 4: farthest pin 18.2 px from contact, nearest touching free particle at 20 s - px; h/w at 20 s 0.893
+  PASS  cap 5: a 1150 px/s impact gets exactly 5 pins, never more
+  PASS  cap 5: window closed, masses consistent
+  PASS  cap 5: contact point at the impact (x 239.99)
+  PASS  cap 5: pins hold for 20 s, state finite
+  INFO  cap 5: farthest pin 18.3 px from contact, nearest touching free particle at 20 s - px; h/w at 20 s 0.766
+  PASS  window 3: a later hit from below adds no pins (3 before and after)
+  PASS  Grip: the lifecycle record is dropped while held
+  PASS  released against the ceiling: a fresh window pins it again (3 pins, cap 5)
+[ceiling pin caps by tier (opt-in)]
+  PASS  default: no per-tier caps
+  PASS  tier mapping; the last entry covers higher tiers
+  PASS  tier 0 spawns with cap 3
+  PASS  tier 0: a 1150 px/s impact gets exactly 3 pins
+  PASS  restart drops the per-body caps
+  PASS  tier 3 spawns with cap 4
+  PASS  tier 3: a 1150 px/s impact gets exactly 4 pins
+  PASS  restart drops the per-body caps
+  PASS  without per-tier caps a new jelly has no cap (unlimited default)
+[balanced ceiling anchors (opt-in)]
+  PASS  default: off
+  PASS  tier 0 at 0.0 deg: 3 ring-adjacent anchors (got 3)
+  PASS  tier 0 at 0.0 deg: balanced about the centroid (0.000 px), window closed
+  PASS  tier 0 at 15.0 deg: 4 ring-adjacent anchors (got 4)
+  PASS  tier 0 at 15.0 deg: balanced about the centroid (0.002 px), window closed
+  PASS  tier 1 at 0.0 deg: 4 ring-adjacent anchors (got 4)
+  PASS  tier 1 at 0.0 deg: balanced about the centroid (0.003 px), window closed
+  PASS  tier 1 at 12.9 deg: 3 ring-adjacent anchors (got 3)
+  PASS  tier 1 at 12.9 deg: balanced about the centroid (0.000 px), window closed
+  PASS  tier 6 at 0.0 deg: 3 ring-adjacent anchors (got 3)
+  PASS  tier 6 at 0.0 deg: balanced about the centroid (0.000 px), window closed
+  PASS  tier 6 at 7.5 deg: 4 ring-adjacent anchors (got 4)
+  PASS  tier 6 at 7.5 deg: balanced about the centroid (0.000 px), window closed
+  PASS  tier 0 at a quarter particle angle: imbalance 2.63 px <= spacing/4 2.46
+  PASS  tier 3 at a quarter particle angle: imbalance 3.24 px <= spacing/4 3.33
+  PASS  tier 6 at a quarter particle angle: imbalance 4.34 px <= spacing/4 4.39
+  PASS  per-tier caps are ignored while balanced (3 anchors, cap 1 set)
+  PASS  a later hit from below adds no anchors
+  PASS  Grip: anchors released while held
+  PASS  released against the ceiling: a fresh balanced set (3 anchors, imbalance 2.04 px)
+[sandbox: normal and clinger jellies]
+  PASS  restart selects normal jellies
+  PASS  Normal: spawned with its type and colour
+  PASS  Normal: reaches the wall and stays inside the bounds
+  PASS  normal: does not stick to the wall, slides down to the floor (0 pins)
+  PASS  Normal: hits the ceiling and does not pass through it
+  PASS  normal: does not stick to the ceiling, falls to the floor (0 pins)
+  PASS  Normal: finite, inside the box
+  PASS  Clinger: spawned with its type and colour
+  PASS  Clinger: reaches the wall and stays inside the bounds
+  PASS  clinger: sticks to the wall (5 pins, centre y 414)
+  PASS  Clinger: hits the ceiling and does not pass through it
+  PASS  clinger: sticks to the ceiling (7 pins)
+  PASS  Clinger: finite, inside the box
+  PASS  adhesion tracks only the clinger bodies
+  PASS  a normal shot hits a hung clinger without interpenetrating
+  PASS  the normal jelly does not stick; the clinger's anchors hold
+  PASS  a clinger dropped onto a normal jelly on the floor rests on it
+[sandbox: choosing the jelly type]
+  PASS  the launcher and next preview show the normal colour
+  PASS  a shot with normal selected is normal
+  PASS  the T key selects clinger; the launcher colour follows
+  PASS  the next shot is a clinger
+  PASS  the on-screen button shows the selected type (Clinger  (T))
+  PASS  pressing the button switches back to normal
+  PASS  the next shot is normal again
+  PASS  earlier jellies keep their own type
+[sandbox: many jellies]
+  PASS  no 48-jelly cap: with 60 jellies in the box a shot still spawns (61 live; safety cap 300)
+  PASS  61 jellies piled in the box: all finite, still playing
+  INFO  61-jelly pile: 0 pairs with a particle inside another jelly, 0 particles more than 0.5 px outside the bounds
+  INFO  alternating normal / clinger, 90 attempts: 27 spawned (13 clingers), 63 bumped (launch spot covered); 0 pairs inside another jelly, 0 particles > 0.5 px outside the bounds
+  PASS  alternating normal / clinger: 27 jellies shot, all finite, still playing, no merges
+  INFO  clinger only, 90 attempts: 33 spawned (33 clingers), 57 bumped (launch spot covered); 0 pairs inside another jelly, 0 particles > 0.5 px outside the bounds
+  PASS  clinger only: 33 jellies shot, all finite, still playing, no merges
+  INFO  normal only, 90 attempts: 23 spawned (0 clingers), 67 bumped (launch spot covered); 0 pairs inside another jelly, 0 particles > 0.5 px outside the bounds
+  PASS  normal only: 23 jellies shot, all finite, still playing, no merges
+  PASS  restart empties the box (only the ceiling remains), clears the records and selects normal
+
+ALL TESTS PASSED

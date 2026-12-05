@@ -1,0 +1,58 @@
+extends SceneTree
+## SESSION-022: windowed screenshots of the puzzle scene (ceiling, aiming guide,
+## ceiling-hung jellies of tiers 0, 3 and 6, the worst probe case, a corner).
+## Run a copy under res:// with: Godot_console.exe --path . --script <copy> -- <out_dir>
+var game: JellyPuzzleGame
+var out := ""
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _shot(name: String) -> void:
+	for i in 3:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out.path_join(name + ".png"))
+
+func _steps(n: int) -> void:
+	for k in n:
+		game.world.step(1.0 / 60.0)
+
+func _run() -> void:
+	out = OS.get_cmdline_user_args()[-1] # last argument (after any physics=...)
+	DirAccess.make_dir_recursive_absolute(out)
+	var scene: PackedScene = load("res://scenes/main/jellypop_puzzle.tscn")
+	game = scene.instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://probe_save.cfg"
+	game.rng_seed = 5
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	await _shot("1_start")
+	game.aiming = true
+	game.aim_angle = deg_to_rad(-6)
+	await _shot("2_aiming_guide_stops_at_ceiling")
+	game.aiming = false
+	# Tiers 0, 3, 6 shot straight up at different x: spawn as the launcher would, offset.
+	var xs := {0: 110.0, 3: 240.0, 6: 380.0}
+	for tier in [0, 3, 6]:
+		var r := JellyTiers.get_tier(tier).radius
+		var at := Vector2(xs[tier], JellyPopLevel.launch_point(r).y)
+		game.spawn_jelly(tier, at, Vector2(0, -game.config.launch_speed))
+		_steps(20)
+	_steps(600)
+	await _shot("3_tiers_0_3_6_hung_after_shots_10s")
+	game.restart()
+	var r0 := JellyTiers.get_tier(0).radius
+	game.spawn_jelly(0, Vector2(150, game.level.ceiling_y + 60 + r0), Vector2(0, -1150))
+	var r3 := JellyTiers.get_tier(3).radius
+	game.spawn_jelly(3, Vector2(330, game.level.ceiling_y + 60 + r3), Vector2(0, -1150))
+	_steps(1200)
+	await _shot("4_worst_case_up1150_tiers_0_and_3_after_20s")
+	game.restart()
+	var r2 := JellyTiers.get_tier(2).radius
+	game.spawn_jelly(2, Vector2(14 + r2 + 20, game.level.ceiling_y + r2 + 40), Vector2(-300, -500))
+	_steps(300)
+	await _shot("5_top_left_corner")
+	quit(0)
