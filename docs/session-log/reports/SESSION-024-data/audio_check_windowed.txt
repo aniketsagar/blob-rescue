@@ -1,0 +1,65 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 595.79 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3070
+
+audio driver: WASAPI, mix rate 48000 Hz, output latency 10 ms
+SoftBodyWorld: physics backend = rust
+  PASS  Blob Rescue audio goes through the limited BlobRescue bus
+[music]
+  PASS  music plays on scene entry (0.16 -> 3.16 s), one player
+[launch and explosion]
+  PASS  a shot starts one launch voice
+  PASS  its detonation starts one explosion voice (blasts 1, explosion sounds 1, voices 1)
+  PASS  the explosion does not restart the music
+[overlap]
+  PASS  two explosions 60 ms apart sound together (2 voices)
+  PASS  a stack of four explosions in 0.1 s: 4 voices
+[restart]
+  PASS  Restart: one music player, continues (6.66 -> 7.16 s)
+[toggles]
+  PASS  Music off: the track is paused in place (7.17 -> 7.18 s over 0.5 s)
+  PASS    ...effects still play
+  PASS  SFX off: the shot is silent, music plays again from where it was
+[rescue, death, win]
+  PASS  rescue starts a voice
+  PASS  death starts a voice
+  PASS  win starts a voice
+  PASS  last rescue and win sound together (2 voices)
+[loop point]
+  PASS  loop end 101.9 s inside the 103.2 s file
+  PASS  the track (101.9 s) wraps at its loop end and keeps playing (now 0.99 s)
+[leaving and re-entering]
+  PASS  leaving the scene leaves no audio players (0) and removes the BlobRescue bus
+SoftBodyWorld: physics backend = rust
+  PASS  re-entering: exactly one music player
+[levels]  recording 22.4 s at 48000 Hz
+  INFO  music alone                          peak  -22.1 dBFS   RMS  -37.5 dBFS   clipped samples 0
+  PASS  music alone: no clipped samples
+  INFO  launch + explosion                   peak   -3.8 dBFS   RMS  -14.9 dBFS   clipped samples 0
+  PASS  launch + explosion: no clipped samples
+  INFO  two overlapping explosions           peak   -1.0 dBFS   RMS  -13.3 dBFS   clipped samples 0
+  PASS  two overlapping explosions: no clipped samples
+  INFO  four explosions in 0.1 s (stress)    peak   -1.0 dBFS   RMS  -13.8 dBFS   clipped samples 0
+  PASS  four explosions in 0.1 s (stress): no clipped samples
+  INFO  shot with music off                  peak   -4.5 dBFS   RMS  -14.4 dBFS   clipped samples 0
+  PASS  shot with music off: no clipped samples
+  INFO  rescue over music                    peak   -8.4 dBFS   RMS  -24.3 dBFS   clipped samples 0
+  PASS  rescue over music: no clipped samples
+  INFO  death over music                     peak   -9.1 dBFS   RMS  -20.2 dBFS   clipped samples 0
+  PASS  death over music: no clipped samples
+  INFO  win over music                       peak   -5.6 dBFS   RMS  -21.3 dBFS   clipped samples 0
+  PASS  win over music: no clipped samples
+  INFO  explosion + death together           peak   -2.4 dBFS   RMS  -13.9 dBFS   clipped samples 0
+  PASS  explosion + death together: no clipped samples
+  INFO  last rescue + win together           peak   -5.5 dBFS   RMS  -20.0 dBFS   clipped samples 0
+  PASS  last rescue + win together: no clipped samples
+  INFO  music across its loop point          peak  -22.6 dBFS   RMS  -40.8 dBFS   clipped samples 0
+  PASS  music across its loop point: no clipped samples
+  INFO  after leaving the scene              peak   -inf dBFS   RMS   -inf dBFS   clipped samples 0
+  PASS  after leaving the scene: no clipped samples
+  INFO  overall peak -1.0 dBFS
+  PASS  the Master bus was recorded
+  PASS  Master bus peak meter stays below 0 dBFS (max -1.0 dBFS)
+
+ALL CHECKS PASSED
+wrote E:/dev/projects/soft-body-exp/docs/session-log/reports/SESSION-024-data

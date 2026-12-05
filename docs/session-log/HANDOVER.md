@@ -1,99 +1,69 @@
 # Handover
 
-**Written:** 2026-12-04, after SESSION-021, the construction-puzzle plan and the commit.
+**Written:** 2026-12-05, after SESSION-023 (Blob Rescue prototype).
 
 This is the short "pick up here" note. History belongs in `reports/`, current state in `BASELINE-STATUS.md`. Replace this file when work pauses.
 
 ## How to resume
-> Read CLAUDE.md, docs/session-log/HANDOVER.md, BASELINE-STATUS.md, docs/architecture/JELLYPOP-MVP.md, docs/architecture/CONSTRUCTION-PUZZLE-PLAN.md and SESSION-019 to SESSION-021. Check git status, then give me a context summary. Don't implement anything until I approve.
+> Read CLAUDE.md, docs/session-log/HANDOVER.md, BASELINE-STATUS.md, docs/architecture/BLOB-RESCUE-PROTOTYPE.md, and SESSION-022 and SESSION-023. Check git status, then give me a context summary. Don't implement anything until I approve.
 
 ## Git state
-- **Checked out:** `feature/wall-adhesion-depth-rule`, which tracks `origin` and is in sync with it.
-  - `4dd2152` holds SESSION-019 to 021: code, tests, docs, reports, data, and the construction-puzzle plan.
-  - `28b2f10` is a docs commit recording that commit in this file and `BASELINE-STATUS.md`.
-- **`main` = `origin/main` = `3293ee8`.** The branch is **not merged** and no pull request is open. Earlier work was committed directly to `main`; the owner decides whether to merge, fast-forward or open a PR: https://github.com/aniketsagar/soft-body-exp/pull/new/feature/wall-adhesion-depth-rule
-- **Not committed, on purpose** (owner files, untouched):
-  - `session-info.md`, `export_presets.cfg`, `rust-migration.md`;
-  - `images/tangled-1.png`, `images/Screenshot 2026-12-04 172803.png`, `images/Screenshot 2026-12-04 223718.png`;
-  - the generated `images/*.import` files.
+- **Checked out:** `main` at `d26121f`, the same as `origin/main`.
+  - `d26121f` holds SESSION-022: the puzzle sandbox (normal and clinger jellies, sticky ceiling), its tests, report and data. The SESSION-022 series CSVs are ignored in `.gitignore`, not committed.
+  - `feature/wall-adhesion-depth-rule` was fast-forwarded into `main`, and both are pushed.
+- **SESSION-023 is not committed** (owner request). Uncommitted:
+  - new: `scenes/main/blob_rescue.tscn`; `scripts/gameplay/blob_field.gd`, `blob_rescue_game.gd`; `scripts/rendering/blob_renderer.gd`, `blob_rescue_renderer.gd`, `blob.gdshader`; `scripts/ui/blob_hud.gd`; `tests/run_blob_tests.gd`; their `.uid` files; `docs/architecture/BLOB-RESCUE-PROTOTYPE.md`; `docs/session-log/reports/SESSION-023.md` and `SESSION-023-data/`;
+  - modified: `README.md`, `docs/session-log/BASELINE-STATUS.md`, and this file.
+- **Owner files, untouched and not committed:**
+  - `project.godot`: `run/main_scene` changed to `res://scenes/main/jellypop_puzzle.tscn` by the owner. It makes one puzzle test fail ("the main scene is still the game").
+  - `session-info.md`, `export_presets.cfg`, `rust-migration.md`, `images/*` (screenshots and generated `.import` files).
 
 ## Where we are
-- **SESSION-019, wall adhesion:** every jelly sticks permanently to the side walls. Particles are pinned between steps (inverse mass 0), with no solver change. Switch: `JellyPopConfig.wall_adhesion_enabled`.
-- **SESSION-020, open container:** the platforms and lips are removed.
-- **SESSION-021, launcher platform and game over:**
-  - The launcher base is removed, so the level has no static body; walls and floor are the world bounds.
-  - The danger line is replaced by a **maximum-depth rule**: game over when the hanging pile has its lowest bottom edge (`aabb.end.y`) more than `max_depth` = 716 px below the open top (world y 0) for 3 s.
-  - The hanging pile is the wall-attached jellies whose bottom edge is more than 1 px above the floor.
-  - The jam rule is unchanged. See `JELLYPOP-MVP.md`, "Maximum-depth rule".
-- **Checks (before the commit, same code):**
-  - 199/199 game checks pass on Rust and GDScript with identical output.
-  - The lab, render, native, backend and collision suites pass, as do quick parity and a windowed run (screenshots in `SESSION-021-data/screens/`).
-  - `scripts/physics/` and `rust/` are unchanged.
-- **APKs built, not installed** (no phone was connected):
-  - `build/jellypop-game-3293ee8-wt-depth-rule/apk/jellypop-game-release.apk` (sha256 `294737CC…F369C5`), plus the debug APK.
-  - They were exported from the working tree at 22:11. The last code edit was at 21:54, so they contain the code committed in `4dd2152`.
-  - The phone still has the `5182142` build.
-
-## Next direction: construction puzzle (planned, nothing implemented)
-The owner's goal:
-- jellies stick to the walls **and a ceiling**;
-- the player builds structures from them;
-- filling the hex cells of a target polygon wins.
-
-The plan is in `docs/architecture/CONSTRUCTION-PUZZLE-PLAN.md`:
-- **Phase 1:** ceiling adhesion.
-- **Phase 2:** target grid and win state, designed only.
-
-**Phase 1 waits for the owner's answers** to the plan's §5:
-1. A static-body ceiling at about y 100, or a solver change adding a top bound? The solvers have no ceiling today: `collision_solver.gd` and `boundary.rs` ignore the top of the bounds.
-2. Measure ceiling flattening first, then add the pin window and cap (ceiling only)?
-3. Ceiling in the current mode, or behind a puzzle-mode switch?
-
-Main risk: unlimited permanent pinning would freeze a jelly's impact squash against the ceiling (plan §2.3).
+- **Merge game** (`scenes/main/jellypop_game.tscn`): unchanged since SESSION-021 (wall adhesion, open container, max-depth game over). 199/199 game checks on both backends, identical output [V, SESSION-023].
+- **Puzzle sandbox** (`scenes/main/jellypop_puzzle.tscn`, SESSION-022): two jelly types, normal (blue, never sticks) and clinger (orange, sticks to walls and ceiling), switched with a button or T; enclosed box with a ceiling at y 100; no merging, no game over. The ceiling-attachment options (pin caps, per-tier caps, balanced anchors) exist but are opt-in and off. Not played by a person.
+- **Blob Rescue** (`scenes/main/blob_rescue.tscn`, SESSION-023), playable prototype:
+  - the blob is a **static material grid** (16 px cells), collided with through one static body per row of solid cells and drawn by a threshold shader as a translucent shape;
+  - bombs from the launcher explode on contact, lower blob health and carve permanent openings; babies fall out into the safe zone (y ≥ 610);
+  - a bomb touching a baby, or a blast centred within 14 px of a baby's edge, kills it and fails the level; rescuing all babies wins; Restart in the top bar, the result panel and R;
+  - `run_blob_tests.gd` 43/43 on Rust and GDScript, identical; a launcher-only bot rescued 3/3 in 19 shots [V, SESSION-023];
+  - physics tick 0.3 ms on Rust, 14 ms on GDScript [M].
+  - Run it: open the scene in the editor and press F6, or `"$G" --path . res://scenes/main/blob_rescue.tscn`. Tunables are exports on the scene root.
+- `scripts/physics/` and `rust/` are unchanged since the Rust migration.
 
 ## Next steps
-1. **Owner:** answer the plan's §5; then implement Phase 1. The workflow is at the APPROVE step.
-2. **Owner:** decide what to do with the branch (merge or fast-forward into `main`, or open a PR).
-3. **Connect the M52** (unlocked, USB debugging on). Then install, launch and check logcat:
-   `E:\Android\Sdk\platform-tools\adb.exe install -r build\jellypop-game-3293ee8-wt-depth-rule\apk\jellypop-game-release.apk`
-4. **Owner playtest** with checklist G1–G20 (`docs/MANUAL-TEST-CHECKLIST.md`), especially G10 and G11 (the depth rule).
-5. **Owner decisions from the playtest:**
-   - tune `max_depth` and `floor_contact_tolerance` (see the known issues);
-   - keep wall adhesion and the base-less open container?
-   - do flattened small jellies need a remedy (`SESSION-019.md` §7)?
+1. **Owner:** play Blob Rescue. Is the dig-and-rescue loop fun? Tune `explosion_radius`, `explosion_damage`, `baby_kill_distance`, `baby_count` and the blob size.
+2. **Owner decisions** (SESSION-023 §9):
+   - should babies be pushed by blasts, and leave through side openings;
+   - smaller bombs than babies;
+   - is the static blob's look good enough, or should it move;
+   - commit SESSION-023, and what `project.godot`'s main scene should be.
+3. **Owner:** play the puzzle sandbox and choose its ceiling-attachment default (SESSION-022).
+4. If Blob Rescue matters on the Web (GDScript fallback): reduce the blob's body count, measuring first.
+5. **Older, still open:** install and playtest on the M52 (checklist G1–G20 in `docs/MANUAL-TEST-CHECKLIST.md`), tune `max_depth`, screen-lock test, other devices, release signing, iOS and native Web builds.
 
 ## Known issues (to decide, not fixed)
-- **Near-floor wall jellies end most games.** Jellies that stick low on a wall, 2–52 px above the floor, count as hanging below the line. With random aim, games last 21 s on average and 7 of 8 ended by depth (`SESSION-021.md` §6.1, §7). A single shot never ends the game: the deepest single shot hangs at 695.
-- **Straight shots block the launcher.** Shots within ±3° of vertical fall back onto the launch spot now that the wedge is gone; the bump and the jam rule handle it.
-- **Line placement:** the depth line runs through the launcher pivot (y 716), and the floor is hidden behind the HUD's bottom bar.
-- **Squashed small jellies** can stay flattened against a wall (`SESSION-019`).
-- **Stale comment:** `wall_adhesion.gd` still mentions the launcher base as an example static body.
-- **Exit warning:** an intermittent "ObjectDB instances leaked at exit" warning on windowed exits. It was already there before (`SESSION-020`).
-- **Older gaps:**
-  - no hands-on play;
-  - no screen-lock test;
-  - no other devices;
-  - no release signing;
-  - no iOS or native Web build.
+- **Blob Rescue:**
+  - the blob never moves; the fluid look is only the shader, and the outline is wavy at 16 px;
+  - a baby stays put until the material under it is gone; side openings don't free it;
+  - firing while a baby falls can kill it;
+  - babies aren't pushed by blasts; bombs are the same size as babies.
+- **Puzzle sandbox:** the launcher is buried after 20–33 jellies, and further shots bump.
+- **Merge game:** near-floor wall jellies end most games by depth (SESSION-021 §7); flattened small jellies on walls (SESSION-019); the depth line runs through the launcher pivot.
+- **Exit warning:** intermittent "ObjectDB instances leaked at exit" on windowed exits (since SESSION-020).
 
 ## Gotchas
-- **Build the native library first:** `pwsh rust/build.ps1`. Add `-Android -NdkHome E:\Android\Sdk\ndk\29.0.14206865` for the phone. The log line `SoftBodyWorld: physics backend = rust` confirms that Rust is in use.
-- **APKs:** `pwsh tests/android/export_apk.ps1 -Kind game -OutDir <absolute empty folder> [-WorkingTree]`.
-  - A relative `-OutDir` fails ("Target folder does not exist").
-  - Without `-WorkingTree` it builds the last commit.
-  - Keep the outputs under the ignored `build/`, and install with `adb install -r`.
-- **Scratch scripts:** keep them out of `res://` or rename them to `.gd.txt`. Probe copies live in the `SESSION-0xx-data/` folders.
-- **Test input:** pointer events at world y of about 770 or more (under the HUD's bottom bar) never reach the game, because the HUD takes them.
-- **Physics tests:** `Vector2` is 32-bit. Hanging jellies bob for 6 s (small) to 20 s (tier 6) before they settle.
-- **Solver changes:** change both implementations, then run parity, the backend tests and the collision suite.
-- **adb on the M52 (1080x2400):** screen = world x 2.25, with a world y offset of about 213 px. The launcher is at about (540, 2030) and the pause button at (990, 81).
+- **Rust library load:** with several Godot processes running, an import can log "Failed to open `~jelly_physics.debug.dll`" (Windows file-copy collision). Rerun; later runs load Rust. Check for `SoftBodyWorld: physics backend = rust`.
+- **Build the native library first:** `pwsh rust/build.ps1` (add `-Android -NdkHome E:\Android\Sdk\ndk\29.0.14206865` for the phone).
+- **Tests:** `run_blob_tests.gd`, `run_puzzle_tests.gd` and `run_game_tests.gd` all take `-- physics=rust|gdscript`. Windowed screenshot scripts can hang; run them under `timeout`.
+- **Scratch scripts:** keep them out of `res://` or rename them to `.gd.txt` (copies live in `SESSION-0xx-data/`).
+- **Test input:** pointer events at world y ≥ 770 (under the HUD's bottom bar) never reach the game.
+- **Physics:** `Vector2` is 32-bit. Solver changes go into both implementations, then parity, backend and collision suites.
+- **APKs:** `pwsh tests/android/export_apk.ps1 -Kind game -OutDir <absolute empty folder> [-WorkingTree]`; outputs under the ignored `build/`.
 - **Godot path:** `E:\Godot_v4.7.2-stable_win64.exe` is a folder; use the `..._console.exe` inside it.
-- **Tools:** `gh` is not installed. Open pull requests in the browser.
+- **Tools:** `gh` is not installed; open pull requests in the browser.
 - **Docs:** LF line endings. Session reports are append-only.
 
 ## Machine and phone state
-- **Toolchain:** Android NDK r29 in `E:\Android\Sdk\ndk\29.0.14206865`, plus the Rust target `aarch64-linux-android`.
-- **Phone:**
-  - `com.jellypop.rustgame.release` (from `5182142`);
-  - `com.jellypop.rustbench.release`.
+- **Toolchain:** Android NDK r29 in `E:\Android\Sdk\ndk\29.0.14206865`, Rust target `aarch64-linux-android`.
+- **Phone (M52):** `com.jellypop.rustgame.release` (from `5182142`) and `com.jellypop.rustbench.release`. The SESSION-021 APKs in `build/jellypop-game-3293ee8-wt-depth-rule/apk/` were never installed.
 - **Not under git:** `rust/target`, `bin/windows`, `bin/android` and `build/`.

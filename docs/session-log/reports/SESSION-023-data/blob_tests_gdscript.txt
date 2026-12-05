@@ -1,0 +1,67 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SoftBodyWorld: physics backend = gdscript
+physics backend: gdscript
+[scene]
+  PASS  the blob scene runs BlobRescueGame
+  INFO  project main scene: res://scenes/main/jellypop_puzzle.tscn
+  PASS  the blob has 176 solid cells in 29 static bodies (one per row run)
+  PASS  blob health starts full (1000)
+  PASS  the outline is irregular (radius 103 to 159 px)
+  PASS  the blob is drawn with its shader, after (over) the jellies
+  PASS  the blob mask texture holds the material
+  PASS  the blob HUD is present
+  PASS  shape radius defined
+[babies inside the blob]
+  PASS  3 babies spawned
+  PASS  each baby has its own colour
+  PASS  every baby sits in a closed pocket inside the blob outline
+  PASS  they stay contained for 5 s (settle into the cavity: moved at most 12.1 px)
+[shooting a bomb]
+  PASS  the launcher fires a bomb
+  PASS  it explodes on reaching the blob
+  PASS  at the blob's underside (240, 436)
+  PASS  the bomb is removed
+  PASS  blob health drops (1000 -> 984)
+  PASS  solid cells are removed (176 -> 174): a visible dent
+  PASS  the drawn mask shows the dent at the blast point
+  PASS  no baby harmed
+[repeated shots open the blob]
+  INFO  12 shots at angle -16.4 deg: health [1000, 991, 973, 953, 932, 913, 895, 880, 866, 858, 858, 858, 858]; pocket opened after 7 shots; outcome 0; rescued 0
+  PASS  health only goes down (damage is persistent, nothing regrows)
+  PASS  the blob's collision bodies are rebuilt as it breaks
+[a baby escapes through an opening]
+  PASS  blasting a shaft under the baby keeps it alive
+  PASS  its pocket now opens to the outside
+  PASS  it falls out and is rescued in the safe zone (rescued 1)
+  PASS  the others remain inside; still playing
+  PASS  it started above the safe zone
+[launcher only: digging a baby out]
+  INFO  5 launcher shots, blob health 878, rescued 1, dead 0
+  PASS  shooting at the material under a baby frees it and it is rescued (5 shots)
+[a direct blast kills a baby]
+  PASS  a blast just under its edge kills it
+  PASS  it turns grey and stays in place
+  PASS  the level fails immediately
+  PASS  no more shots after failure
+  PASS  the failure panel shows
+[a bomb touching a baby kills it]
+  PASS  the bomb explodes on the baby, which dies
+[a blast away from the babies is harmless to them]
+  PASS  a blast 75 px from the nearest baby edge kills nobody (kill distance 14, blast radius 56)
+[all babies rescued: win]
+  PASS  shafts under every baby, none killed
+  INFO  rescued 3 of 3, blob health 585
+  PASS  every baby reaches the safe zone: win
+  PASS  the win panel shows
+[restart]
+  PASS  playing again
+  PASS  blob health full
+  PASS  babies back inside, no bombs, counters reset
+  PASS  restarting twice leaves the same body count (33)
+[step cost]
+  INFO  gdscript backend: 13.58 ms per physics tick with 33 bodies (29 blob bodies, 3 jellies); headless, includes the game step
+  PASS  measured
+
+ALL TESTS PASSED

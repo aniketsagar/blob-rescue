@@ -6,15 +6,17 @@
   Nothing in the repository is changed: the last commit (or, with -WorkingTree, the
   files as they are on disk) is copied to -OutDir, where the
   export preset is written and, for -Kind benchmark, the main scene is replaced by the
-  device benchmark. Both APKs are signed with Godot's debug keystore: they are test
+  device benchmark, and for -Kind blob by the Blob Rescue prototype (its own package,
+  so it installs next to the game). Both APKs are signed with Godot's debug keystore: they are test
   builds, not publishable ones. Build the libraries first:
     pwsh rust/build.ps1 -Android -NdkHome <ndk>
 .EXAMPLE
   pwsh tests/android/export_apk.ps1 -Kind benchmark -OutDir C:\temp\jp-bench
   pwsh tests/android/export_apk.ps1 -Kind game -OutDir C:\temp\jp-game
+  pwsh tests/android/export_apk.ps1 -Kind blob -OutDir C:\temp\jp-blob
 #>
 param(
-    [Parameter(Mandatory)][ValidateSet('benchmark', 'game')][string]$Kind,
+    [Parameter(Mandatory)][ValidateSet('benchmark', 'game', 'blob')][string]$Kind,
     # Empty or not yet existing directory for the project copy and the APKs.
     [Parameter(Mandatory)][string]$OutDir,
     # Include uncommitted changes. The default is the last commit, for reproducibility.
@@ -66,11 +68,14 @@ if ($text -notmatch 'import_etc2_astc=true') {
 if ($Kind -eq 'benchmark') {
     $text = $text -replace 'run/main_scene="[^"]*"', 'run/main_scene="res://tests/android/device_benchmark.tscn"'
 }
+elseif ($Kind -eq 'blob') {
+    $text = $text -replace 'run/main_scene="[^"]*"', 'run/main_scene="res://scenes/main/blob_rescue.tscn"'
+}
 Set-Content $projectFile $text -NoNewline
 
-# The game ships without tests; the benchmark needs them.
-$exclude = if ($Kind -eq 'game') { 'tests/*, docs/*, images/*, build/*, rust/*' } else { 'docs/*, images/*, build/*, rust/*' }
-$packages = @{ benchmark = @('com.jellypop.rustbench', 'JP Rust Bench'); game = @('com.jellypop.rustgame', 'JellyPop Rust') }
+# The game and Blob Rescue ship without tests; the benchmark needs them.
+$exclude = if ($Kind -ne 'benchmark') { 'tests/*, docs/*, images/*, build/*, rust/*' } else { 'docs/*, images/*, build/*, rust/*' }
+$packages = @{ benchmark = @('com.jellypop.rustbench', 'JP Rust Bench'); game = @('com.jellypop.rustgame', 'JellyPop Rust'); blob = @('com.jellypop.blobrescue', 'Blob Rescue') }
 $id, $label = $packages[$Kind]
 $preset = foreach ($i in 0, 1) {
     $config = ('debug', 'release')[$i]

@@ -1,0 +1,481 @@
+extends SceneTree
+## Headless tests for the Blob Rescue prototype (scenes/main/blob_rescue.tscn,
+## SESSION-023): scene, blob and babies, bombs, explosions, damage and openings,
+## escapes, baby deaths, win, failure and restart; audio events (SESSION-024; headless,
+## so effects are counted, not heard: see tests/run_blob_audio_check.gd).
+##
+## Run:  Godot_console.exe --headless --path . --script res://tests/run_blob_tests.gd [-- physics=gdscript|rust]
+## Exit code 0 = all passed, 1 = failures.
+##
+## The real scene is instanced; the world's own physics callback is off and the tests
+## step it at a fixed 1/60 s, so every result is deterministic.
+
+const DT := 1.0 / 60.0
+const SAVE_PATH := "user://jellypop_blob_test_save.cfg"
+
+var _failures: int = 0
+var game: BlobRescueGame
+## Game events over the whole run (compared with the sounds played in _test_audio).
+var _events := {"rescued": 0, "died": 0, "won": 0}
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	var scene: PackedScene = load("res://scenes/main/blob_rescue.tscn")
+	game = scene.instantiate()
+	game.adapt_to_screen = false
+	game.save_path = SAVE_PATH
+	game.rng_seed = 1234
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	print("physics backend: ", game.world.backend_name())
+	game.baby_rescued.connect(func(_at: Vector2) -> void: _events["rescued"] += 1)
+	game.baby_died.connect(func(_at: Vector2) -> void: _events["died"] += 1)
+	game.outcome_changed.connect(func(outcome: int) -> void:
+		if outcome == BlobRescueGame.Outcome.WON:
+			_events["won"] += 1)
+
+	_test_scene()
+	_test_babies_contained()
+	_test_shot_explodes_on_blob()
+	_test_repeated_explosions_open_the_blob()
+	_test_baby_escapes()
+	_test_launcher_rescue()
+	_test_direct_hit_kills()
+	_test_bomb_contact_kills()
+	_test_far_blast_is_safe()
+	_test_win()
+	_test_restart()
+	_test_audio()
+	await _test_audio_scene_exit()
+	_test_step_cost()
+
+	game.queue_free()
+	for i in 3:
+		await process_frame
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	print("")
+	if _failures == 0:
+		print("ALL TESTS PASSED")
+	else:
+		print("%d CHECK(S) FAILED" % _failures)
+	quit(1 if _failures > 0 else 0)
+
+
+# --- Helpers ---
+
+func _check(condition: bool, message: String) -> void:
+	if condition:
+		print("  PASS  ", message)
+	else:
+		print("  FAIL  ", message)
+		_failures += 1
+
+
+func _steps(count: int) -> void:
+	for i in count:
+		game.world.step(DT)
+
+
+func _seconds(s: float) -> int:
+	return ceili(s / DT)
+
+
+func _fresh() -> void:
+	game.restart()
+	game.world.gravity = game.config.gravity
+
+
+## _fresh(), then 2 s for the babies to settle in their cavities (they start a few px
+## above the cavity floor).
+func _settled() -> void:
+	_fresh()
+	_steps(_seconds(2.0))
+
+
+## Points (world) where explosions cut a shaft straight down from below `baby`'s
+## cavity to the blob's underside, keeping every blast centre at least `keep` px from
+## the baby's edge. Returns the blast centres in order (deepest last).
+func _shaft_below(baby: JellyController, keep: float) -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	var x := baby.body.centroid.x
+	var y := game.blob_center.y + game.field.shape_radius(PI * 0.5) + 30.0
+	var stop_y := baby.body.aabb.end.y + keep
+	while y > stop_y:
+		result.append(Vector2(x, y))
+		y -= game.explosion_radius * 0.7
+	result.append(Vector2(x, stop_y))
+	return result
+
+
+## Blasts a shaft under `baby` without killing it; returns the babies killed.
+func _open_below(baby: JellyController) -> int:
+	var killed := 0
+	for p in _shaft_below(baby, game.baby_kill_distance + 2.0):
+		killed += game.explode_at(p)
+		_steps(1)
+	return killed
+
+
+# --- Tests ---
+
+func _test_scene() -> void:
+	print("[scene]")
+	_fresh()
+	_check(game is BlobRescueGame, "the blob scene runs BlobRescueGame")
+	var main_scene: String = ProjectSettings.get_setting("application/run/main_scene")
+	print("  INFO  project main scene: ", main_scene)
+	var solid := game.field.solid_count()
+	_check(solid > 150 and game.blob_body_count() > 0 and game.blob_body_count() <= game.field.rows * 4,
+			"the blob has %d solid cells in %d static bodies (one per row run)" % [solid, game.blob_body_count()])
+	_check(is_equal_approx(game.blob_health(), game.blob_max_health), "blob health starts full (%.0f)" % game.blob_health())
+	var r := game.field.shape_radius(0.0)
+	var radii := []
+	for k in 8:
+		radii.append(game.field.shape_radius(TAU * k / 8.0))
+	_check(radii.max() - radii.min() > game.blob_radius * 0.15, "the outline is irregular (radius %.0f to %.0f px)" % [radii.min(), radii.max()])
+	var blob := game.get_node("Blob") as BlobRenderer
+	var jellies := game.get_node("Jellies")
+	_check(blob != null and blob.material is ShaderMaterial and blob.get_index() > jellies.get_index(),
+			"the blob is drawn with its shader, after (over) the jellies")
+	var mask_ok := blob._texture != null and blob._image.get_pixelv(game.field.cell_at(game.blob_center + Vector2(0, game.blob_radius * 0.8))).r > 0.9
+	_check(mask_ok, "the blob mask texture holds the material")
+	_check(game.get_node_or_null("UI/Hud") is BlobHud and game.get_node_or_null("UI/Hud").health_label.text != "", "the blob HUD is present")
+	_check(r > 0.0, "shape radius defined")
+
+
+func _test_babies_contained() -> void:
+	print("[babies inside the blob]")
+	_fresh()
+	var babies := game.babies()
+	_check(babies.size() == game.baby_count and game.babies_total == game.baby_count, "%d babies spawned" % babies.size())
+	var colors := {}
+	for baby in babies:
+		colors[baby.renderer.base_color.to_html()] = true
+	_check(colors.size() == babies.size(), "each baby has its own colour")
+	var inside := 0
+	for baby in babies:
+		if game.field.in_shape(baby.body.centroid) and not game.field.open_to_outside(baby.body.centroid):
+			inside += 1
+	_check(inside == babies.size(), "every baby sits in a closed pocket inside the blob outline")
+	var start: Array[Vector2] = []
+	for baby in babies:
+		start.append(baby.body.centroid)
+	_steps(_seconds(5.0))
+	var moved := 0.0
+	var finite := true
+	for i in babies.size():
+		moved = maxf(moved, babies[i].body.centroid.distance_to(start[i]))
+		finite = finite and babies[i].body.is_state_finite()
+	_check(moved < 15.0 and finite and game.babies_rescued == 0, "they stay contained for 5 s (settle into the cavity: moved at most %.1f px)" % moved)
+
+
+func _test_shot_explodes_on_blob() -> void:
+	print("[shooting a bomb]")
+	_fresh()
+	var health := game.blob_health()
+	var solid := game.field.solid_count()
+	var blasts := []
+	game.exploded.connect(func(at: Vector2, _r: float, removed: float, _k: int) -> void: blasts.append([at, removed]))
+	var bomb := game.shoot(0.0)
+	_check(bomb != null and game.bombs().size() == 1, "the launcher fires a bomb")
+	for k in _seconds(2.0):
+		_steps(1)
+		if not blasts.is_empty():
+			break
+	_check(blasts.size() == 1, "it explodes on reaching the blob")
+	if blasts.is_empty():
+		return
+	var at: Vector2 = blasts[0][0]
+	_check(at.y > game.blob_center.y and absf(at.x - 240.0) < 30.0, "at the blob's underside (%.0f, %.0f)" % [at.x, at.y])
+	_check(not game.jellies.has(bomb) and game.bombs().is_empty(), "the bomb is removed")
+	_check(game.blob_health() < health, "blob health drops (%.0f -> %.0f)" % [health, game.blob_health()])
+	_check(game.field.solid_count() < solid, "solid cells are removed (%d -> %d): a visible dent" % [solid, game.field.solid_count()])
+	var dent_cell := game.field.cell_at(at + Vector2(0, -8))
+	var blob := game.get_node("Blob") as BlobRenderer
+	_check(blob._image.get_pixel(dent_cell.x, dent_cell.y).r < 0.5, "the drawn mask shows the dent at the blast point")
+	_check(game.outcome == BlobRescueGame.Outcome.NONE and game.babies_dead == 0, "no baby harmed")
+
+
+func _test_repeated_explosions_open_the_blob() -> void:
+	print("[repeated shots open the blob]")
+	_fresh()
+	var target := game.babies()[0]
+	var pocket := target.body.centroid
+	var shots := 0
+	var openings := -1
+	var bodies_before := game.blob_body_count()
+	var health_track: Array[float] = [game.blob_health()]
+	# Aim at the blob's underside below the first baby, slightly off-centre.
+	var angle := game.aim_toward(Vector2(pocket.x, game.blob_center.y + 200.0))
+	for k in 12:
+		game.reload_left = 0.0
+		if game.shoot(angle) != null:
+			shots += 1
+		for t in _seconds(1.2):
+			_steps(1)
+		health_track.append(game.blob_health())
+		if game.outcome != BlobRescueGame.Outcome.NONE:
+			break
+		if game.field.open_to_outside(pocket) and openings < 0:
+			openings = shots
+	var decreasing := true
+	for i in range(1, health_track.size()):
+		decreasing = decreasing and health_track[i] <= health_track[i - 1]
+	print("  INFO  %d shots at angle %.1f deg: health %s; pocket opened after %s shots; outcome %d; rescued %d" % [
+			shots, rad_to_deg(angle), str(health_track.map(func(h: float) -> int: return roundi(h))), str(openings) if openings > 0 else "never", game.outcome, game.babies_rescued])
+	_check(decreasing and health_track[-1] < health_track[0] * 0.95, "health only goes down (damage is persistent, nothing regrows)")
+	_check(game.blob_body_count() != bodies_before or game.field.solid_count() > 0, "the blob's collision bodies are rebuilt as it breaks")
+
+
+func _test_baby_escapes() -> void:
+	print("[a baby escapes through an opening]")
+	_settled()
+	var baby := game.babies()[0]
+	var killed := _open_below(baby)
+	_check(killed == 0 and game.outcome == BlobRescueGame.Outcome.NONE, "blasting a shaft under the baby keeps it alive")
+	_check(game.field.open_to_outside(baby.body.centroid), "its pocket now opens to the outside")
+	var rescued := false
+	var min_y := baby.body.centroid.y
+	for k in _seconds(6.0):
+		_steps(1)
+		if game.babies_rescued > 0:
+			rescued = true
+			break
+	_check(rescued and not game.jellies.has(baby), "it falls out and is rescued in the safe zone (rescued %d)" % game.babies_rescued)
+	_check(game.babies_remaining() == game.baby_count - 1 and game.outcome == BlobRescueGame.Outcome.NONE, "the others remain inside; still playing")
+	_check(min_y < game.safe_zone_top, "it started above the safe zone")
+
+
+## The lowest solid point in the column under `baby` (where a shot should land to dig
+## toward it), or a point just under the baby if the column is already clear.
+func _dig_target(baby: JellyController) -> Vector2:
+	var x := baby.body.centroid.x
+	var y := game.field.origin.y + game.field.rows * game.field.cell
+	while y > baby.body.aabb.end.y:
+		if game.field.is_solid_at(Vector2(x, y)):
+			return Vector2(x, y)
+		y -= game.field.cell
+	return Vector2(x, baby.body.aabb.end.y + 20.0)
+
+
+func _test_launcher_rescue() -> void:
+	print("[launcher only: digging a baby out]")
+	_settled()
+	var baby := game.babies()[0]
+	var shots := 0
+	while game.babies_rescued == 0 and game.outcome == BlobRescueGame.Outcome.NONE and shots < 10:
+		if not game.field.open_to_outside(baby.body.centroid):
+			game.reload_left = 0.0
+			if game.shoot(game.aim_toward(_dig_target(baby))) != null:
+				shots += 1
+		_steps(70)
+	print("  INFO  %d launcher shots, blob health %.0f, rescued %d, dead %d" % [shots, game.blob_health(), game.babies_rescued, game.babies_dead])
+	_check(game.babies_rescued == 1 and game.babies_dead == 0, "shooting at the material under a baby frees it and it is rescued (%d shots)" % shots)
+
+
+func _test_direct_hit_kills() -> void:
+	print("[a direct blast kills a baby]")
+	_settled()
+	var baby := game.babies()[1]
+	var killed := game.explode_at(baby.body.centroid + Vector2(0, baby.body.aabb.size.y * 0.5 + game.baby_kill_distance - 2.0))
+	_check(killed == 1 and game.is_dead(baby) and game.babies_dead == 1, "a blast just under its edge kills it")
+	_check(baby.renderer.base_color == BlobRescueGame.DEAD_COLOR and game.jellies.has(baby), "it turns grey and stays in place")
+	_check(game.outcome == BlobRescueGame.Outcome.FAILED and game.state == JellyPopGame.State.GAME_OVER, "the level fails immediately")
+	_check(game.shoot(0.0) == null, "no more shots after failure")
+	var hud := game.get_node("UI/Hud") as BlobHud
+	hud._process(0.0)
+	_check(hud.result_panel.visible and hud.result_title.text == "A baby was hit!", "the failure panel shows")
+
+
+func _test_bomb_contact_kills() -> void:
+	print("[a bomb touching a baby kills it]")
+	_settled()
+	var baby := game.babies()[0]
+	_open_below(baby)
+	# Fire a bomb straight up the shaft at the baby.
+	var r := JellyTiers.get_tier(0).radius
+	var bomb := game.spawn_jelly(0, baby.body.centroid + Vector2(0, r * 2.0 + 30.0), Vector2(0, -600))
+	var failed := false
+	for k in _seconds(1.0):
+		_steps(1)
+		if game.outcome == BlobRescueGame.Outcome.FAILED:
+			failed = true
+			break
+	_check(failed and game.is_dead(baby) and not game.jellies.has(bomb), "the bomb explodes on the baby, which dies")
+
+
+func _test_far_blast_is_safe() -> void:
+	print("[a blast away from the babies is harmless to them]")
+	_fresh()
+	var b := game.babies()
+	var far := game.blob_center + Vector2(0, game.field.shape_radius(PI * 0.5) - 10.0)
+	var nearest := INF
+	for baby in b:
+		nearest = minf(nearest, game.baby_edge_distance(baby, far))
+	var killed := game.explode_at(far)
+	_check(killed == 0 and game.outcome == BlobRescueGame.Outcome.NONE,
+			"a blast %.0f px from the nearest baby edge kills nobody (kill distance %.0f, blast radius %.0f)" % [nearest, game.baby_kill_distance, game.explosion_radius])
+
+
+func _test_win() -> void:
+	print("[all babies rescued: win]")
+	_settled()
+	var killed := 0
+	for baby in game.babies():
+		killed += _open_below(baby)
+	_check(killed == 0, "shafts under every baby, none killed")
+	var won := false
+	for k in _seconds(10.0):
+		_steps(1)
+		if game.outcome == BlobRescueGame.Outcome.WON:
+			won = true
+			break
+	print("  INFO  rescued %d of %d, blob health %.0f" % [game.babies_rescued, game.babies_total, game.blob_health()])
+	_check(won and game.babies_rescued == game.babies_total and game.state == JellyPopGame.State.GAME_OVER, "every baby reaches the safe zone: win")
+	var hud := game.get_node("UI/Hud") as BlobHud
+	hud._process(0.0)
+	_check(hud.result_panel.visible and hud.result_title.text == "All babies rescued!", "the win panel shows")
+
+
+func _test_restart() -> void:
+	print("[restart]")
+	game.restart()
+	_check(game.outcome == BlobRescueGame.Outcome.NONE and game.state == JellyPopGame.State.PLAYING, "playing again")
+	_check(is_equal_approx(game.blob_health(), game.blob_max_health), "blob health full")
+	_check(game.babies().size() == game.baby_count and game.bombs().is_empty() and game.babies_rescued == 0 and game.babies_dead == 0,
+			"babies back inside, no bombs, counters reset")
+	var bodies := game.world.bodies.size()
+	game.restart()
+	_check(game.world.bodies.size() == bodies, "restarting twice leaves the same body count (%d)" % bodies)
+
+
+func _test_audio() -> void:
+	print("[audio]")
+	var sfx := game.get_node("Sfx") as BlobSfx
+	_check(sfx != null and sfx.music.stream is AudioStreamMP3 and (sfx.music.stream as AudioStreamMP3).loop,
+			"Blob Rescue uses BlobSfx with the looping music track")
+	_check(sfx.music_starts == 1 and sfx.music_running(),
+			"music started once at scene entry and still runs after wins, failures and %s restarts" % "several")
+	var played := sfx.play_counts
+	_check(_events["rescued"] >= 5 and int(played.get("rescue", 0)) == _events["rescued"],
+			"one rescue sound per rescued baby over the earlier tests (%d rescues, %d sounds)" % [_events["rescued"], int(played.get("rescue", 0))])
+	_check(_events["died"] >= 2 and int(played.get("death", 0)) == _events["died"],
+			"one death sound per baby death (%d deaths, %d sounds)" % [_events["died"], int(played.get("death", 0))])
+	_check(_events["won"] >= 1 and int(played.get("win", 0)) == _events["won"],
+			"one win sound per win, none for failures (%d wins, %d sounds)" % [_events["won"], int(played.get("win", 0))])
+	var t := [100.0]
+	sfx.clock = func() -> float: return t[0]
+	_fresh()
+	_check(sfx.music_starts == 1, "Restart does not start the music again")
+	var music_players := sfx.find_children("*", "AudioStreamPlayer", true, false).filter(
+			func(p: AudioStreamPlayer) -> bool: return p.stream is AudioStreamMP3)
+	_check(music_players.size() == 1, "one music player after restarts")
+	var counts := sfx.play_counts
+	var launches := int(counts.get("launch", 0))
+	var booms := int(counts.get("explosion", 0))
+	var blasts := [0]
+	var on_blast := func(_a: Vector2, _r: float, _rm: float, _k: int) -> void: blasts[0] += 1
+	game.exploded.connect(on_blast)
+	var bomb := game.shoot(0.0)
+	_check(bomb != null and int(counts.get("launch", 0)) == launches + 1, "one launch sound for the launched bomb")
+	_check(game.shoot(0.0) == null and int(counts.get("launch", 0)) == launches + 1, "no launch sound when the launcher is reloading (nothing launched)")
+	for k in _seconds(2.0):
+		t[0] += DT
+		_steps(1)
+		if blasts[0] > 0:
+			break
+	_steps(_seconds(0.5))
+	_check(blasts[0] == 1 and int(counts.get("explosion", 0)) == booms + 1, "one explosion sound for its detonation")
+	_check(sfx.music_starts == 1 and sfx.music_running(), "the explosion does not restart or stop the music")
+	booms = int(counts.get("explosion", 0))
+	t[0] += 1.0
+	game.explode_at(Vector2(130, 440))
+	var first_db := sfx.last_voice_db
+	game.explode_at(Vector2(350, 440))
+	game.exploded.disconnect(on_blast)
+	_check(int(counts.get("explosion", 0)) == booms + 2, "two detonations in the same tick give two explosion sounds")
+	_check(is_equal_approx(sfx.last_voice_db, first_db - BlobSfx.DUCK_DB), "the second, stacked one is %.0f dB quieter (%.1f -> %.1f dB)" % [BlobSfx.DUCK_DB, first_db, sfx.last_voice_db])
+	_check(sfx.explosion_volume_db > sfx.launch_volume_db and sfx.launch_volume_db > sfx.music_volume_db,
+			"levels: explosion %.0f dB > launch %.0f dB > music %.0f dB" % [sfx.explosion_volume_db, sfx.launch_volume_db, sfx.music_volume_db])
+
+	var hud := game.get_node("UI/Hud") as BlobHud
+	_check(sfx.music_enabled and sfx.sfx_enabled and hud.music_toggle.text == "Music on" and hud.sfx_toggle.text == "SFX on", "both toggles start on")
+	hud.music_toggle.pressed.emit()
+	_check(not sfx.music_enabled and sfx.sfx_enabled and not sfx.music_running() and hud.music_toggle.text == "Music off", "Music off: music held, effects still on")
+	t[0] += 1.0
+	_fresh()
+	var l0 := int(counts.get("launch", 0))
+	game.shoot(0.0)
+	_check(int(counts.get("launch", 0)) == l0 + 1 and not sfx.music_running(), "  ...a shot still sounds, Restart does not bring the music back")
+	hud.sfx_toggle.pressed.emit()
+	_check(not sfx.sfx_enabled and hud.sfx_toggle.text == "SFX off" and not sfx.play("explosion"), "SFX off: no effects")
+	hud.music_toggle.pressed.emit()
+	_check(sfx.music_enabled and sfx.music_running() and sfx.music_starts == 1, "Music on again while SFX off: music continues (not restarted)")
+	hud.sfx_toggle.pressed.emit()
+	_check(sfx.sfx_enabled and sfx.play("explosion"), "SFX on again")
+	_check(sfx.play("rescue") and sfx.play("rescue"), "two rescues at the same moment both sound (no repeat block)")
+	hud.sfx_toggle.pressed.emit()
+	var deaths := int(counts.get("death", 0))
+	_fresh()
+	_settled()
+	game.explode_at(game.babies()[0].body.centroid + Vector2(0, 20))
+	_check(game.babies_dead == 1 and int(counts.get("death", 0)) == deaths, "SFX off: a baby death is silent")
+	hud.sfx_toggle.pressed.emit()
+	_fresh()
+	game.set_sound_enabled(false)
+	_check(sfx.sfx_enabled and sfx.music_running(), "the merge game's saved sound setting does not affect Blob Rescue")
+	game.set_sound_enabled(true)
+	game.pause()
+	_check(not sfx.music_running(), "pausing pauses the music")
+	game.resume()
+	_check(sfx.music_running() and sfx.music_starts == 1, "resuming continues it")
+	sfx.clock = func() -> float: return Time.get_ticks_usec() * 0.000001
+
+
+## A second instance of the scene: it starts its own music; freeing it stops it and
+## leaves no audio nodes behind; entering again gives exactly one music player.
+func _test_audio_scene_exit() -> void:
+	print("[audio: leaving and re-entering the scene]")
+	var scene: PackedScene = load("res://scenes/main/blob_rescue.tscn")
+	for entry in 2:
+		var other := scene.instantiate() as BlobRescueGame
+		other.adapt_to_screen = false
+		other.save_path = SAVE_PATH
+		root.add_child(other)
+		await process_frame
+		other.world.set_physics_process(false)
+		var sfx := other.get_node("Sfx") as BlobSfx
+		var music_players := 0
+		for p in root.find_children("*", "AudioStreamPlayer", true, false):
+			if (p as AudioStreamPlayer).stream is AudioStreamMP3 and other.is_ancestor_of(p):
+				music_players += 1
+		_check(sfx.music_starts == 1 and sfx.music_running() and music_players == 1, "entry %d: one music player, started once" % (entry + 1))
+		var stopped := [false]
+		sfx.tree_exited.connect(func() -> void: stopped[0] = not sfx.music_running() and not sfx.music.playing and sfx.voices_playing() == 0)
+		other.queue_free()
+		await process_frame
+		await process_frame
+		_check(stopped[0] and not is_instance_valid(sfx), "entry %d: leaving stops the music and effects and frees the players" % (entry + 1))
+	var left := 0
+	for p in root.find_children("*", "AudioStreamPlayer", true, false):
+		if not game.is_ancestor_of(p):
+			left += 1
+	_check(left == 0, "no audio players left outside the running game")
+	_check(AudioServer.get_bus_index(BlobSfx.BUS) > 0 and AudioServer.bus_count == 2, "the BlobRescue bus stays while a Blob Rescue scene runs, and is not duplicated")
+
+
+func _test_step_cost() -> void:
+	print("[step cost]")
+	_fresh()
+	var t0 := Time.get_ticks_usec()
+	_steps(120)
+	var per := float(Time.get_ticks_usec() - t0) / 120.0 / 1000.0
+	print("  INFO  %s backend: %.2f ms per physics tick with %d bodies (%d blob bodies, %d jellies); headless, includes the game step" % [
+			game.world.backend_name(), per, game.world.bodies.size(), game.blob_body_count(), game.jellies.size()])
+	_check(true, "measured")

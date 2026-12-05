@@ -1,0 +1,114 @@
+extends SceneTree
+## SESSION-023: windowed screenshots of the Blob Rescue prototype, driven by launcher
+## shots (aimed at the lowest material under a baby) like a player would.
+## Run a copy under res:// with: Godot_console.exe --path . --script <copy> -- physics=rust <out_dir>
+var game: BlobRescueGame
+var out := ""
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _shot(name: String) -> void:
+	for i in 3:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out.path_join(name + ".png"))
+
+func _steps(n: int) -> void:
+	for k in n:
+		game.world.step(1.0 / 60.0)
+		if game.state != JellyPopGame.State.PLAYING:
+			return
+
+func _dig_target(baby: JellyController) -> Vector2:
+	var x := baby.body.centroid.x
+	var y := game.field.origin.y + game.field.rows * game.field.cell
+	while y > baby.body.aabb.end.y:
+		if game.field.is_solid_at(Vector2(x, y)):
+			return Vector2(x, y)
+		y -= game.field.cell
+	return Vector2(x, baby.body.aabb.end.y + 20.0)
+
+func _alive(b: JellyController) -> bool:
+	return is_instance_valid(b) and b.body != null and game.jellies.has(b)
+
+func _fire_at(p: Vector2) -> void:
+	game.reload_left = 0.0
+	game.shoot(game.aim_toward(p))
+
+func _run() -> void:
+	out = OS.get_cmdline_user_args()[-1]
+	DirAccess.make_dir_recursive_absolute(out)
+	var scene: PackedScene = load("res://scenes/main/blob_rescue.tscn")
+	game = scene.instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://probe_save.cfg"
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	_steps(120)
+	game.aiming = true
+	game.aim_angle = game.aim_toward(_dig_target(game.babies()[0]))
+	await _shot("blob_1_start_babies_inside")
+	game.aiming = false
+	# One shot: capture just after the blast.
+	_fire_at(_dig_target(game.babies()[0]))
+	var blasts := [0]
+	game.exploded.connect(func(_a, _r, _m, _k) -> void: blasts[0] += 1)
+	while blasts[0] == 0:
+		_steps(1)
+	_steps(4)
+	await _shot("blob_2_after_one_explosion")
+	_steps(60)
+	# Keep digging under baby 0 until its pocket opens; capture the opening.
+	var baby: JellyController = game.babies()[0]
+	var shots := 1
+	while _alive(baby) and not game.field.open_to_outside(baby.body.centroid) and shots < 12:
+		_fire_at(_dig_target(baby))
+		shots += 1
+		_steps(70)
+		if shots == 3:
+			await _shot("blob_3_after_three_explosions")
+	# Capture while the baby is on its way out (or the opening, if it already left).
+	for k in 40:
+		if not _alive(baby) or baby.body.aabb.position.y > game.field.origin.y + game.field.rows * game.field.cell - 2.0 * game.field.cell:
+			break
+		_steps(1)
+	await _shot("blob_4_opening_baby_falling_out")
+	# Rescue the rest: dig under a baby that is resting; wait while any baby moves
+	# (falling through an opening). Hard cap on iterations.
+	var guard := 0
+	while game.outcome == BlobRescueGame.Outcome.NONE and shots < 60 and guard < 400:
+		guard += 1
+		var bs := game.babies()
+		var moving := false
+		for b in bs:
+			if b.body.mean_step_speed() > 0.05:
+				moving = true
+		if bs.is_empty() or moving:
+			_steps(15)
+			continue
+		var target: JellyController = bs[0]
+		_fire_at(_dig_target(target))
+		shots += 1
+		_steps(90)
+	print("rescue run: outcome %d, shots %d, rescued %d, dead %d, health %.0f" % [game.outcome, shots, game.babies_rescued, game.babies_dead, game.blob_health()])
+	await _shot("blob_5_result_of_rescue_run")
+	# Failure: dig baby 0 out, then shoot at it while it falls.
+	game.restart()
+	_steps(120)
+	baby = game.babies()[0]
+	shots = 0
+	while _alive(baby) and baby.body.mean_step_speed() < 0.3 and shots < 12 and game.outcome == BlobRescueGame.Outcome.NONE:
+		_fire_at(_dig_target(baby))
+		shots += 1
+		for k in 70:
+			_steps(1)
+			if not _alive(baby) or baby.body.mean_step_speed() >= 0.3:
+				break
+	if _alive(baby):
+		_fire_at(baby.body.centroid)
+	_steps(90)
+	print("failure run: outcome %d, dead %d" % [game.outcome, game.babies_dead])
+	await _shot("blob_6_failure_baby_hit")
+	quit(0)

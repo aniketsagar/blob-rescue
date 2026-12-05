@@ -1,0 +1,37 @@
+extends SceneTree
+func _initialize() -> void:
+	_run.call_deferred()
+func _run() -> void:
+	var game: BlobRescueGame = (load("res://scenes/main/blob_rescue.tscn") as PackedScene).instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://diag.cfg"
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	game.restart()
+	for k in 120: game.world.step(1.0/60.0)
+	var shots := 0
+	while game.outcome == BlobRescueGame.Outcome.NONE and shots < 60:
+		var bs := game.babies()
+		if bs.is_empty(): break
+		# lowest baby first
+		bs.sort_custom(func(a, b): return a.body.centroid.y > b.body.centroid.y)
+		var baby: JellyController = bs[0]
+		var x := baby.body.centroid.x
+		# lowest solid cell under the baby in its column
+		var target := Vector2(x, baby.body.aabb.end.y + 20)
+		var y := game.field.origin.y + game.field.rows * game.field.cell
+		while y > baby.body.aabb.end.y:
+			if game.field.is_solid_at(Vector2(x, y)):
+				target = Vector2(x, y); break
+			y -= game.field.cell
+		game.reload_left = 0.0
+		var ang := game.aim_toward(target)
+		if game.shoot(ang) != null: shots += 1
+		for t in 70: 
+			game.world.step(1.0/60.0)
+			if game.outcome != BlobRescueGame.Outcome.NONE: break
+		print("shot %d at %s (%.1f deg): health %.0f rescued %d dead %d" % [shots, target, rad_to_deg(ang), game.blob_health(), game.babies_rescued, game.babies_dead])
+	for t in 300: game.world.step(1.0/60.0)
+	print("END outcome %d shots %d rescued %d dead %d health %.0f" % [game.outcome, shots, game.babies_rescued, game.babies_dead, game.blob_health()])
+	quit(0)

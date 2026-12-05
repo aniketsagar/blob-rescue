@@ -1,0 +1,102 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SoftBodyWorld: physics backend = rust
+physics backend: rust
+[scene]
+  PASS  the blob scene runs BlobRescueGame
+  INFO  project main scene: res://scenes/main/blob_rescue.tscn
+  PASS  the blob has 176 solid cells in 29 static bodies (one per row run)
+  PASS  blob health starts full (1000)
+  PASS  the outline is irregular (radius 103 to 159 px)
+  PASS  the blob is drawn with its shader, after (over) the jellies
+  PASS  the blob mask texture holds the material
+  PASS  the blob HUD is present
+  PASS  shape radius defined
+[babies inside the blob]
+  PASS  3 babies spawned
+  PASS  each baby has its own colour
+  PASS  every baby sits in a closed pocket inside the blob outline
+  PASS  they stay contained for 5 s (settle into the cavity: moved at most 12.1 px)
+[shooting a bomb]
+  PASS  the launcher fires a bomb
+  PASS  it explodes on reaching the blob
+  PASS  at the blob's underside (240, 436)
+  PASS  the bomb is removed
+  PASS  blob health drops (1000 -> 984)
+  PASS  solid cells are removed (176 -> 174): a visible dent
+  PASS  the drawn mask shows the dent at the blast point
+  PASS  no baby harmed
+[repeated shots open the blob]
+  INFO  12 shots at angle -16.4 deg: health [1000, 991, 973, 953, 932, 913, 895, 880, 866, 858, 858, 858, 858]; pocket opened after 7 shots; outcome 0; rescued 0
+  PASS  health only goes down (damage is persistent, nothing regrows)
+  PASS  the blob's collision bodies are rebuilt as it breaks
+[a baby escapes through an opening]
+  PASS  blasting a shaft under the baby keeps it alive
+  PASS  its pocket now opens to the outside
+  PASS  it falls out and is rescued in the safe zone (rescued 1)
+  PASS  the others remain inside; still playing
+  PASS  it started above the safe zone
+[launcher only: digging a baby out]
+  INFO  5 launcher shots, blob health 878, rescued 1, dead 0
+  PASS  shooting at the material under a baby frees it and it is rescued (5 shots)
+[a direct blast kills a baby]
+  PASS  a blast just under its edge kills it
+  PASS  it turns grey and stays in place
+  PASS  the level fails immediately
+  PASS  no more shots after failure
+  PASS  the failure panel shows
+[a bomb touching a baby kills it]
+  PASS  the bomb explodes on the baby, which dies
+[a blast away from the babies is harmless to them]
+  PASS  a blast 75 px from the nearest baby edge kills nobody (kill distance 14, blast radius 56)
+[all babies rescued: win]
+  PASS  shafts under every baby, none killed
+  INFO  rescued 3 of 3, blob health 585
+  PASS  every baby reaches the safe zone: win
+  PASS  the win panel shows
+[restart]
+  PASS  playing again
+  PASS  blob health full
+  PASS  babies back inside, no bombs, counters reset
+  PASS  restarting twice leaves the same body count (33)
+[audio]
+  PASS  Blob Rescue uses BlobSfx with the looping music track
+  PASS  music started once at scene entry and still runs after wins, failures and several restarts
+  PASS  one rescue sound per rescued baby over the earlier tests (5 rescues, 5 sounds)
+  PASS  one death sound per baby death (2 deaths, 2 sounds)
+  PASS  one win sound per win, none for failures (1 wins, 1 sounds)
+  PASS  Restart does not start the music again
+  PASS  one music player after restarts
+  PASS  one launch sound for the launched bomb
+  PASS  no launch sound when the launcher is reloading (nothing launched)
+  PASS  one explosion sound for its detonation
+  PASS  the explosion does not restart or stop the music
+  PASS  two detonations in the same tick give two explosion sounds
+  PASS  the second, stacked one is 3 dB quieter (-4.0 -> -7.0 dB)
+  PASS  levels: explosion -4 dB > launch -7 dB > music -12 dB
+  PASS  both toggles start on
+  PASS  Music off: music held, effects still on
+  PASS    ...a shot still sounds, Restart does not bring the music back
+  PASS  SFX off: no effects
+  PASS  Music on again while SFX off: music continues (not restarted)
+  PASS  SFX on again
+  PASS  two rescues at the same moment both sound (no repeat block)
+  PASS  SFX off: a baby death is silent
+  PASS  the merge game's saved sound setting does not affect Blob Rescue
+  PASS  pausing pauses the music
+  PASS  resuming continues it
+[audio: leaving and re-entering the scene]
+SoftBodyWorld: physics backend = rust
+  PASS  entry 1: one music player, started once
+  PASS  entry 1: leaving stops the music and effects and frees the players
+SoftBodyWorld: physics backend = rust
+  PASS  entry 2: one music player, started once
+  PASS  entry 2: leaving stops the music and effects and frees the players
+  PASS  no audio players left outside the running game
+  PASS  the BlobRescue bus stays while a Blob Rescue scene runs, and is not duplicated
+[step cost]
+  INFO  rust backend: 0.30 ms per physics tick with 33 bodies (29 blob bodies, 3 jellies); headless, includes the game step
+  PASS  measured
+
+ALL TESTS PASSED

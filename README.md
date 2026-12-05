@@ -6,6 +6,7 @@ The project has two scenes:
 
 - **JellyPop MVP** (`scenes/main/jellypop_game.tscn`, the main scene): the first playable game loop. Shoot jellies up from a launcher, merge equal tiers, build combos, and use **Jelly Grip** to drag jellies together. Design and code: `docs/architecture/JELLYPOP-MVP.md`.
 - **Jelly Lab** (`scenes/main/jelly_lab.tscn`): the physics sandbox the game is built on.
+- **Blob Rescue prototype** (`scenes/main/blob_rescue.tscn`, not reachable from the game): shoot explosive jellies to blast openings in a big translucent blob and rescue the baby jellies inside without hitting them. Music and SFX toggles in its top bar (on at start, not saved). See `docs/architecture/BLOB-RESCUE-PROTOTYPE.md`.
 - **Puzzle sandbox, in development** (`scenes/main/jellypop_puzzle.tscn`, not reachable from the game): shoot two kinds of jellies into a closed box: **Normal** (blue, never sticks) and **Clinger** (orange, sticks to the walls and the ceiling). Tap the button at the top, or press **T**, to choose the type of the next shot. No merging, no game over, no score; restart from the pause menu (or R).
 
 Portrait 480×854 design view (the game fills any screen shape), GL Compatibility renderer (targets Android, iOS, Web and Windows).
@@ -23,6 +24,7 @@ $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
 & $godot --path .                                   # run the game
 & $godot --path . res://scenes/main/jelly_lab.tscn  # run the Jelly Lab
 & $godot --path . res://scenes/main/jellypop_puzzle.tscn  # run the puzzle mode (in development)
+& $godot --path . res://scenes/main/blob_rescue.tscn  # run the Blob Rescue prototype
 & $godot --path . --editor                          # open the editor
 & $godot --path . -- physics=gdscript               # force the GDScript solver (also physics=rust)
 ```
@@ -95,6 +97,7 @@ scripts/
     level_renderer.gd, launcher_renderer.gd, game_effects.gd, jelly_icon.gd   Game drawing
   audio/
     game_sfx.gd              Background music (sound/) and synthesised sound effects
+    blob_sfx.gd              Blob Rescue audio: music, five synthesised effects, limiter bus
   ui/
     debug_panel.gd           Physics tuning panel (built in code)
     game_hud.gd              Game interface (built in code)
@@ -183,7 +186,7 @@ Without it the game still works, after logging a "dynamic library not found" err
 
 To force a backend, run `& $godot --path . -- physics=gdscript` (or `rust`), or set the project setting `jellypop/physics/backend`.
 
-- **Android:** `pwsh rust/build.ps1 -Android -NdkHome <ndk folder>`, then `pwsh tests/android/export_apk.ps1 -Kind game -OutDir <empty folder>` for debug-signed test APKs, and `tests/android/run_on_device.ps1` to run them on a phone. See `docs/architecture/ANDROID-TOOLCHAIN.md`. **Validated on one phone** (Galaxy M52 5G, Android 13, SESSION-015): parity, speed, 25-minute sustained runs and adb-driven lifecycle checks pass. **Not covered:** screen lock, a hands-on playtest, other devices and Android versions, release signing.
+- **Android:** `pwsh rust/build.ps1 -Android -NdkHome <ndk folder>`, then `pwsh tests/android/export_apk.ps1 -Kind game -OutDir <empty folder>` for debug-signed test APKs (`-Kind blob` for the Blob Rescue prototype as its own app, `com.jellypop.blobrescue`), and `tests/android/run_on_device.ps1` to run them on a phone. See `docs/architecture/ANDROID-TOOLCHAIN.md`. **Validated on one phone** (Galaxy M52 5G, Android 13, SESSION-015): parity, speed, 25-minute sustained runs and adb-driven lifecycle checks pass. **Not covered:** screen lock, a hands-on playtest, other devices and Android versions, release signing.
 - **Web:** there is no native library, so GDScript runs. Exclude `bin/*` in the Web export preset to avoid load errors.
 - **iOS, macOS, Linux:** the native library hasn't been built.
 
@@ -195,6 +198,8 @@ $godot = "E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
 & $godot --headless --path . --script res://tests/run_tests.gd         # 43 checks, exit code 0/1
 & $godot --headless --path . --script res://tests/run_game_tests.gd    # JellyPop game loop, 199 checks, exit code 0/1 (add -- physics=gdscript or rust)
 & $godot --headless --path . --script res://tests/run_puzzle_tests.gd  # puzzle mode (ceiling), exit code 0/1 (add -- physics=gdscript or rust)
+& $godot --headless --path . --script res://tests/run_blob_tests.gd    # Blob Rescue prototype, exit code 0/1 (add -- physics=gdscript or rust)
+& $godot --path . --script res://tests/run_blob_audio_check.gd -- <out_dir>   # Blob Rescue audio, windowed, needs an audio device; exit code 0/1
 & $godot --headless --path . --script res://tests/ceiling_probe.gd     # ceiling deformation measurements (add -- out=<dir> for time series)
 cargo test --manifest-path rust/Cargo.toml                             # Rust physics core
 & $godot --headless --path . --script res://tests/run_native_backend_tests.gd   # native extension (build it first)

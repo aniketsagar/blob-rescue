@@ -1,0 +1,237 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SoftBodyWorld: physics backend = gdscript
+physics backend: gdscript
+[tiers]
+  PASS  at least 6 tiers (7)
+  PASS  radius, mass and score grow with tier; params match; next tier = tier + 1, top -> pop
+  PASS  every tier has its own colour
+  PASS  launch speed 1150 below the integrator limit of the smallest tier (1195 px/s)
+[level: open container, no launcher platform]
+  PASS  no static body: the world holds no body before the first shot
+  PASS  walls at x 14 and 466, floor at y 770
+  PASS  depth is measured downward from the open top (world y 0)
+  PASS  clear_of_bounds keeps a merge result inside the walls and above the floor ((51.0, 733.0))
+  PASS  nothing to avoid at the launcher: only the floor limits a merge result there ((240.0, 716.0), (240.0, 733.0))
+  PASS  a jelly dropped over the launcher rests on the floor (bottom 770.00)
+  PASS  lying under the launch spot, it blocks the launcher (jam rule)
+[launcher]
+  PASS  shoot() launches the loaded tier
+  PASS  the next jelly moves into the launcher
+  PASS  a new next jelly is rolled from the shot tiers
+  PASS  the jelly flies up and to the right ((7.0, -17.0) px in one tick)
+  PASS  reload blocks an immediate second shot
+  PASS  shooting works again after the reload
+  PASS  aim is clamped to the allowed cone
+[input: drag to aim, release to shoot]
+  PASS  pressing in the play area starts aiming
+  PASS  dragging left aims left (-0.45 rad)
+  PASS  an aiming guide is computed
+  PASS  releasing shoots
+  PASS  a tap on the HUD bar does not shoot
+[launcher blocked: bump]
+  PASS  no jelly is spawned on top of a blocking jelly
+  PASS  the loaded jelly stays loaded
+  PASS  the blocking jelly is bumped upward
+[shot: open container, launcher without platform]
+  PASS  the straight-up aiming guide is not cut short (13 points in 0.4 s)
+  PASS  a straight-up shot climbs high (highest centre y 83)
+  PASS  it stays inside the walls and above the floor; state finite
+  PASS  it falls back onto the floor (bottom 770.00), not sticky
+  PASS  a -60 deg shot starts at the launch point and flies up-left
+  PASS  a 60 deg shot starts at the launch point and flies up-right
+  PASS  three shots fired, three jellies
+[merge: same tier]
+  PASS  two touching tier-0 jellies merge once (1 merge(s))
+  PASS  into one tier-1 jelly
+  PASS  the source jellies are removed
+  PASS  the world holds only the new jelly
+  PASS  score = tier-1 score (6, expected 6)
+  PASS  the new jelly is a real tier-1 soft body (radius 30, 14 particles)
+  PASS  it settles with its full size (width 62)
+[merge: different tiers]
+  PASS  (they touch in 117 of 120 steps)
+  PASS  a tier-0 and a tier-1 jelly touching do not merge
+[merge: one merge per jelly, cooldown]
+  PASS  jellies younger than the cooldown do not merge
+  PASS  three in a row: only one pair, chosen in spawn order
+  PASS  a jelly already merging cannot join another merge
+  PASS  one step: exactly one merge (one tier-1 and one tier-0 left)
+  PASS  no orphan or duplicate bodies in the world
+  PASS  no live jelly is left marked as merging
+[chain merge, combo, score, grip charge]
+  PASS  0+0 -> 1, then the new 1 + the waiting 1 -> 2 (combos [1, 2])
+  PASS  one tier-2 jelly left
+  PASS  score includes the combo multiplier (24, expected 24)
+  PASS  grip charge 30 (expected 30)
+  PASS  combo shows 2
+  PASS  the combo resets when the window expires
+[combo tracker]
+  PASS  first merge: combo 1
+  PASS  merge within the window: combo 2
+  PASS  the window restarts on every merge: combo 3
+  PASS  expires to 0; best combo kept
+  PASS  next merge starts again at 1
+[jelly grip: state machine]
+  PASS  half charged: cannot activate
+  PASS  full: ready (charge capped)
+  PASS  activates and spends the charge
+  PASS  no charge is gained while active
+  PASS  a limited number of drags (3)
+  PASS  ends after the last drag is released
+  PASS  ends when its time runs out
+  PASS  cancel() ends it at once
+[jelly grip: dragging]
+  PASS  cannot activate without charge
+  PASS  activates when full
+  PASS  no shooting while Jelly Grip is active
+  PASS  pressing on a jelly grabs it
+  PASS  the jelly follows the pointer (lifted 140 px)
+  PASS  no particle jumps: largest move 35.7 px per tick (limit 48.6)
+  PASS  state finite, no particle through a wall or the floor
+  PASS  release ends the drag (1 drag used)
+  PASS  the drag presses the jelly onto the floor under the launcher (lowest edge 770.00)
+  PASS  it cannot be pulled through the floor (no particle past it)
+  PASS  the ability ends after 3 drags
+  PASS  shooting is possible again
+[pause / resume]
+  PASS  pause stops the world
+  PASS  no shooting or grip while paused
+  PASS  no aiming while paused
+  PASS  resume restarts it
+[depth: measurement of the hanging pile]
+  PASS  empty container: no hanging pile (depth -1)
+  PASS  a jelly of every tier (0 to 6) attached to a wall counts as hanging
+  PASS  each depth is the bottom edge, at least 0.9 radius below the centre (depths 0:81 1:79 2:174 3:189 4:302 5:339 6:475)
+  PASS  pile depth = the deepest bottom edge of all hanging jellies (475.40)
+  PASS  depth equal to max_depth is allowed, 0.01 px deeper is too deep
+  PASS  a jelly in flight does not count
+  PASS  a floor-corner jelly is pinned to the wall and rests on the floor (3 pins)
+  PASS  jellies resting on the floor, pinned or not, do not count (pile depth -1)
+  PASS  a full floor alone does not trigger the depth rule
+[depth: hanging jellies within the allowed depth]
+  PASS  tier 0 hangs with its bottom edge at depth 704.5, just above the limit 716
+  PASS  tier 0: no depth timer, still playing after 6 s
+  PASS  tier 3 hangs with its bottom edge at depth 703.3, just above the limit 716
+  PASS  tier 3: no depth timer, still playing after 6 s
+  PASS  tier 6 hangs with its bottom edge at depth 705.4, just above the limit 716
+  PASS  tier 6: no depth timer, still playing after 6 s
+  PASS  two 78 deg shots (tier 2) hang within the limit (pile depth 695.2); still playing
+[depth: crossing the maximum depth]
+  PASS  tier 0: bottom edge at depth 724.5 is past 716 while its centre (700.0) is not: the bounds count
+  PASS  tier 0: game over after 3 s too deep, not before
+  PASS  tier 3: bottom edge at depth 723.3 is past 716 while its centre (679.0) is not: the bounds count
+  PASS  tier 3: game over after 3 s too deep, not before
+  PASS  tier 6: bottom edge at depth 725.4 is past 716 while its centre (648.0) is not: the bounds count
+  PASS  tier 6: game over after 3 s too deep, not before
+[depth: leaving the zone drains the timer]
+  PASS  the depth timer is counting (1.48 s)
+  PASS  the HUD shows TOO DEEP! (TOO DEEP!)
+  PASS  a gripped jelly is not hanging
+  PASS  the timer drains back to 0; still playing
+[depth: game over]
+  PASS  game over after the depth time
+  PASS  game over ends an active Jelly Grip
+  PASS  no shooting after game over
+  PASS  no Jelly Grip after game over
+  PASS  no aiming after game over
+  PASS  no merges or scoring after game over
+[launcher jam]
+  PASS  a jelly on the launch spot blocks the launcher
+  PASS  blocked: the jam timer builds up (2.00 s)
+  PASS  cleared: the timer drains to 0
+  PASS  a launcher blocked for 4 s ends the game
+[restart]
+  PASS  no jellies
+  PASS  no body remains in the world
+  PASS  no grab
+  PASS  score and combo reset
+  PASS  Jelly Grip charge reset
+  PASS  playing again; depth and jam timers clear
+  PASS  launcher ready
+  PASS  loaded and next jelly rolled
+  PASS  jelly nodes are freed after restart
+[best score]
+  PASS  no file: best 0
+  PASS  a higher score is a new best
+  PASS  a lower score does not replace it
+  PASS  the best score is read back from disk
+  PASS  game over reports a new best, also after a pause in the run
+  PASS  game over stores a new best score (74)
+  PASS  restart keeps the best score
+[audio]
+  PASS  the music track (sound/ mp3) loads and loops
+  PASS  a new run starts the music
+  PASS  a shot plays the launch sound
+  PASS  a merge plays the merge sound
+  PASS  the same sound is not restarted within 0.05 s
+  PASS  pausing pauses the music
+  PASS  resuming continues the music
+  PASS  sound off: no effects, music held
+  PASS  the sound setting is saved
+  PASS  the pause screen shows Sound: Off
+  PASS  sound on again: saved, music continues
+  PASS  saving the setting keeps the best score
+  PASS  game over plays its sound and stops the music
+  PASS  restart starts the music again
+[wall adhesion: left and right walls]
+  PASS  left: the jelly adheres (5 of 14 particles pinned)
+  PASS  left: pinned particles have inverse mass 0 and their centres sit at wall x 19.498 (wall 14 + particle radius 5.498); the others keep their mass
+  PASS  left: the original inverse masses are recorded exactly
+  PASS  left: only that wall holds it
+  PASS  right: the jelly adheres (5 of 14 particles pinned)
+  PASS  right: pinned particles have inverse mass 0 and their centres sit at wall x 460.502 (wall 466 + particle radius 5.498); the others keep their mass
+  PASS  right: the original inverse masses are recorded exactly
+  PASS  right: only that wall holds it
+[wall adhesion: no sliding]
+  PASS  tier 0: the 4 pinned particles do not move by a single bit in 29 s
+  PASS  tier 0: the jelly does not slide down (centre moved -0.000 px from 20 s to 30 s; it bobbed over 0.93 px while settling)
+  PASS  tier 0: shape kept, no overstretch (area >= 0.994 of rest, longest edge 1.066 x rest)
+  PASS  tier 0: no extra pins accumulate while hanging (4)
+  PASS  tier 3: the 5 pinned particles do not move by a single bit in 29 s
+  PASS  tier 3: the jelly does not slide down (centre moved 0.001 px from 20 s to 30 s; it bobbed over 4.15 px while settling)
+  PASS  tier 3: shape kept, no overstretch (area >= 0.998 of rest, longest edge 1.062 x rest)
+  PASS  tier 3: no extra pins accumulate while hanging (5)
+  PASS  tier 6: the 6 pinned particles do not move by a single bit in 29 s
+  PASS  tier 6: the jelly does not slide down (centre moved 0.002 px from 20 s to 30 s; it bobbed over 7.95 px while settling)
+  PASS  tier 6: shape kept, no overstretch (area >= 0.999 of rest, longest edge 1.062 x rest)
+  PASS  tier 6: no extra pins accumulate while hanging (6)
+[wall adhesion: collision with an attached jelly]
+  PASS  state stays finite
+  PASS  the attached jelly stays anchored (5 pins unmoved)
+  PASS  it still deforms under the impact (free particles moved up to 11.2 px)
+  PASS  no particle ends inside the other jelly (peak during impact: 0)
+  PASS  pins and masses consistent on both jellies
+  PASS  different tiers: no merge
+[wall adhesion: merging at the wall]
+  PASS  a tier-0 jelly hangs on the left wall
+  PASS  one adhesion record before the merge
+  PASS  the two jellies merge into one tier-1 jelly (after 7 steps)
+  PASS  the sources' adhesion records are dropped with them
+  PASS  the merged jelly adheres to the wall (pinned 0 steps after the merge, 5 pins)
+  PASS  and holds (centre moved -0.54 px in 2 s)
+  PASS  exactly one adhesion record: the merged jelly
+[wall adhesion: only the container walls]
+  PASS  a jelly on the floor away from the walls is not pinned
+[wall adhesion: Jelly Grip]
+  PASS  an attached jelly (5 pins)
+  PASS  gripping it suspends its adhesion
+  PASS  every particle gets its original inverse mass back
+  PASS  it comes off the wall while held (gap 136 px, no pins)
+  PASS  release resumes adhesion
+  PASS  released away from the wall it falls freely (dropped 94 px)
+  PASS  held against the wall: no pins while held (wall gap 0.00 px)
+  PASS  after release at the wall it adheres again (5 pins, suspended false)
+  PASS  the recorded original masses are still the spawn masses (no drift through suspend and re-pin)
+[wall adhesion: restart]
+  PASS  two attached jellies
+  PASS  restart clears all adhesion records
+  PASS  a new jelly starts with full masses and no pins
+[wall adhesion: no change away from the walls]
+  PASS  a jelly falling onto the floor under the launcher: bit-identical with adhesion on and off (closest wall gap 172 px)
+  PASS  two jellies colliding in mid-air: bit-identical with adhesion on and off (closest wall gap 146 px)
+  PASS  straight-up shots (open container): bit-identical with adhesion on and off (closest wall gap 186 px)
+  PASS  with the switch off nothing is pinned
+
+ALL TESTS PASSED

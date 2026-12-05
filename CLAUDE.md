@@ -35,7 +35,7 @@ cargo test --manifest-path rust/Cargo.toml                          # Rust core 
 "$G" --headless --path . --script res://tests/run_collision_tests.gd -- physics=rust   # or physics=gdscript
 pwsh tests/parity/run_parity.ps1                                    # GDScript vs Rust, about 10 min (-Quick about 2 min)
 cargo run --release --manifest-path rust/Cargo.toml -p jelly_physics_bench   # standalone benchmark
-pwsh tests/android/export_apk.ps1 -Kind game -OutDir <empty folder>          # Android test APKs, debug-signed (last commit; -WorkingTree for uncommitted changes)
+pwsh tests/android/export_apk.ps1 -Kind game|blob -OutDir <empty folder>     # Android test APKs (blob = Blob Rescue, own package), debug-signed (last commit; -WorkingTree for uncommitted changes)
 pwsh tests/android/run_on_device.ps1 -Mode native|app ...                     # phone tests: unlocked phone, USB; sets stay-awake and restores it (see SESSION-012 §6.6, SESSION-015)
 ```
 

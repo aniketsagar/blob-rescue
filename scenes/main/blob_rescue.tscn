@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/blob_rescue_game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/physics/soft_body_world.gd" id="2_world"]
+[ext_resource type="Script" path="res://scripts/rendering/level_renderer.gd" id="3_level"]
+[ext_resource type="Script" path="res://scripts/rendering/blob_rescue_renderer.gd" id="4_scenery"]
+[ext_resource type="Script" path="res://scripts/rendering/blob_renderer.gd" id="5_blob"]
+[ext_resource type="Script" path="res://scripts/rendering/launcher_renderer.gd" id="6_launcher"]
+[ext_resource type="Script" path="res://scripts/audio/blob_sfx.gd" id="7_sfx"]
+[ext_resource type="Script" path="res://scripts/ui/blob_hud.gd" id="8_hud"]
+
+[node name="BlobRescueGame" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(240, 427)
+
+[node name="World" type="Node" parent="."]
+script = ExtResource("2_world")
+backend = 2
+
+[node name="Level" type="Node2D" parent="."]
+script = ExtResource("3_level")
+
+[node name="Scenery" type="Node2D" parent="."]
+script = ExtResource("4_scenery")
+
+[node name="Jellies" type="Node2D" parent="."]
+
+[node name="Blob" type="Node2D" parent="."]
+script = ExtResource("5_blob")
+
+[node name="Launcher" type="Node2D" parent="."]
+script = ExtResource("6_launcher")
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("4_scenery")
+front = true
+
+[node name="Sfx" type="Node" parent="."]
+script = ExtResource("7_sfx")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Hud" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("8_hud")
