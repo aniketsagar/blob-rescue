@@ -8,14 +8,15 @@ This is the short "pick up here" note. History belongs in `reports/`, current st
 > Read CLAUDE.md, docs/session-log/HANDOVER.md, BASELINE-STATUS.md, docs/architecture/BLOB-RESCUE-PROTOTYPE.md, and SESSION-022 and SESSION-023. Check git status, then give me a context summary. Don't implement anything until I approve.
 
 ## Git state
+- **Update 2026-12-05 (SESSION-024):** SESSION-023 (Blob Rescue) and SESSION-024 (its audio, `export_apk.ps1 -Kind blob`) are committed as `c0032c8` and pushed to `origin/main`; the main scene on `main` stays the merge game. Blob Rescue release APK from `c0032c8` installed on the M52 as its own app (`com.jellypop.blobrescue.release`, "Blob Rescue release"). Details: `reports/SESSION-024.md` §13. The rest of this note is from before that commit.
 - **Checked out:** `main` at `d26121f`, the same as `origin/main`.
   - `d26121f` holds SESSION-022: the puzzle sandbox (normal and clinger jellies, sticky ceiling), its tests, report and data. The SESSION-022 series CSVs are ignored in `.gitignore`, not committed.
   - `feature/wall-adhesion-depth-rule` was fast-forwarded into `main`, and both are pushed.
-- **SESSION-023 is not committed** (owner request). Uncommitted:
+- **SESSION-023 is not committed** (owner request; superseded, see the update above). Uncommitted:
   - new: `scenes/main/blob_rescue.tscn`; `scripts/gameplay/blob_field.gd`, `blob_rescue_game.gd`; `scripts/rendering/blob_renderer.gd`, `blob_rescue_renderer.gd`, `blob.gdshader`; `scripts/ui/blob_hud.gd`; `tests/run_blob_tests.gd`; their `.uid` files; `docs/architecture/BLOB-RESCUE-PROTOTYPE.md`; `docs/session-log/reports/SESSION-023.md` and `SESSION-023-data/`;
   - modified: `README.md`, `docs/session-log/BASELINE-STATUS.md`, and this file.
 - **Owner files, untouched and not committed:**
-  - `project.godot`: `run/main_scene` changed to `res://scenes/main/jellypop_puzzle.tscn` by the owner. It makes one puzzle test fail ("the main scene is still the game").
+  - `project.godot`: `run/main_scene` changed by the owner (to the puzzle, later to `res://scenes/main/blob_rescue.tscn`); not committed, at the owner's choice in SESSION-024.
   - `session-info.md`, `export_presets.cfg`, `rust-migration.md`, `images/*` (screenshots and generated `.import` files).
 
 ## Where we are
