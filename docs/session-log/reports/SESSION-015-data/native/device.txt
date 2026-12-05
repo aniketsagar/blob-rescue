@@ -1,6 +1,0 @@
-date: 2026-12-01T23:28:23.8148216+05:30
-model: SM-M526B   soc: SM7325
-android: 13 (API 33)
-abi: arm64-v8a   page size: 4096
-low_power: 0
-commit: 74ddb252dfd36f9427fa5cdd2fb51ca6d9ae8a1a  uncommitted: 46 paths

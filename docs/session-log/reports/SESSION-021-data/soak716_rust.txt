@@ -1,2 +1,0 @@
-backend rust
-max_depth 716: games ended 8  causes { "depth": 7, "jam": 1, "stall": 0 }  mean length 21.1 s  lengths [9.0, 6.4, 60.7, 14.9, 9.8, 7.4, 7.2, 53.6]  deepest pile seen 769.0  (unfinished game at end 11.0 s, 13 jellies)

@@ -10,7 +10,7 @@ This folder preserves development context across Claude Code sessions.
 | `reports/SESSION-NNN-data/` | Raw logs and measurements behind a report | Append-only |
 
 Methodology and verification standards: `../AI-ASSISTED-DEVELOPMENT-AND-VERIFICATION.md`.
-Rust physics migration: `reports/SESSION-006.md` to `SESSION-014.md`, one per checkpoint; engine description in `../architecture/RUST-PHYSICS-ENGINE.md`.
+Rust physics migration: engine description in `../architecture/RUST-PHYSICS-ENGINE.md`; the checkpoint reports (SESSION-006 to SESSION-014) are in the original soft-body-exp repository at commit 3609629 and in the Jelly Physics Sandbox repository. Reports in this repository: SESSION-017, 018, 023, 024 and SESSION-025 onwards.
 Architecture: `../architecture/`.
 
 ## Starting a session

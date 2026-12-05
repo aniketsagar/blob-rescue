@@ -1,10 +1,14 @@
-# CLAUDE.md: JellyPop
+# CLAUDE.md: Blob Rescue
 
-JellyPop is a casual physics-based jelly merging game built in **Godot 4.7.2, GDScript**, targeting Android, iOS, Web and Windows. The main scene is the **JellyPop MVP** (`scenes/main/jellypop_game.tscn`: shoot jellies up from a launcher, merge equal tiers, combos, Jelly Grip; see `docs/architecture/JELLYPOP-MVP.md`). It is built on the **Jelly Lab** (`scenes/main/jelly_lab.tscn`), a custom 2D soft-body physics playground (Verlet + PBD-style constraints).
+Blob Rescue is a casual physics game prototype built in **Godot 4.7.2, GDScript**, targeting Android, iOS, Web and Windows. The main scene is **Blob Rescue** (`scenes/main/blob_rescue.tscn`): shoot explosive jellies to blast openings in a big translucent blob and rescue the baby jellies inside without hitting them; see `docs/architecture/BLOB-RESCUE-PROTOTYPE.md`. It runs on a custom 2D soft-body physics engine (Verlet + PBD-style constraints).
 
-User-facing instructions: `README.md`. Current project state: `docs/session-log/BASELINE-STATUS.md`.
+`BlobRescueGame` extends `JellyPopGame`: this repository carries a **frozen copy of the JellyPop game base** (launcher, aiming, input, world stepping, restart, and the merge-game classes it loads: config, tiers, merge rules, combo, Jelly Grip, save data, wall adhesion, `GameSfx`), taken at the repository split. Blob Rescue turns the merge features off through the base class's hooks. The copy is not synced with JellyPop; decoupling it is a separate, approved increment, not part of the split.
 
-**Physics backends:** the solver exists twice, as the GDScript reference (`scripts/physics/`) and as a Rust port (`rust/`, GDExtension) that the game and the Jelly Lab use when its library is built. Read `docs/architecture/RUST-PHYSICS-ENGINE.md` before changing physics.
+User-facing instructions: `README.md`. Current project state: `docs/session-log/BASELINE-STATUS.md`. Physics snapshot record: `PHYSICS_VERSION.md`.
+
+The original soft-body-exp repository at commit 3609629 is the historical source for reports and documents not included here.
+
+**Physics backends:** the solver exists twice, as the GDScript reference (`scripts/physics/`) and as a Rust port (`rust/`, GDExtension) that the game uses when its library is built. This repository carries a **frozen snapshot**; the canonical physics is the **Jelly Physics Sandbox** repository. Read `docs/architecture/RUST-PHYSICS-ENGINE.md` before touching anything physics-related.
 
 ## Environment
 
@@ -17,36 +21,32 @@ User-facing instructions: `README.md`. Current project state: `docs/session-log/
 
 ```bash
 G="/e/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe"
+pwsh rust/build.ps1                                                 # native library into bin/ (build before using the Rust backend)
 "$G" --headless --path . --import                                   # register classes / import assets
 "$G" --headless --path . --editor --quit                            # editor load check
-"$G" --headless --path . --quit-after 300                           # run main scene headless
-"$G" --headless --path . --script res://tests/run_tests.gd          # behavioural tests (lab), exit 0/1
-"$G" --headless --path . --script res://tests/run_game_tests.gd     # JellyPop game loop, exit 0/1 (-- physics=gdscript|rust)
-"$G" --path . res://scenes/main/jelly_lab.tscn                      # run the Jelly Lab instead of the game
-"$G" --headless --path . --script res://tests/run_render_invalidation_tests.gd   # redraw invalidation, exit 0/1
-"$G" --path . --fixed-fps 60 --script res://tests/run_render_pixel_tests.gd -- <out_dir>  # windowed pixel comparison (needs GPU)
-"$G" --path . --script res://tests/capture_screens.gd -- <out_dir>  # windowed screenshots (needs GPU)
-"$G" --headless --path . --script res://tests/tune_sweep.gd         # material feel metrics
-"$G" --headless --path . --script res://tests/profile_physics.gd    # per-component physics cost
-pwsh rust/build.ps1                                                 # native library into bin/ (build before using the Rust backend)
-cargo test --manifest-path rust/Cargo.toml                          # Rust core tests
-"$G" --headless --path . --script res://tests/run_native_backend_tests.gd    # extension, exit 0/1
-"$G" --headless --path . --script res://tests/run_backend_tests.gd           # both backends in the lab, exit 0/1
-"$G" --headless --path . --script res://tests/run_collision_tests.gd -- physics=rust   # or physics=gdscript
-pwsh tests/parity/run_parity.ps1                                    # GDScript vs Rust, about 10 min (-Quick about 2 min)
-cargo run --release --manifest-path rust/Cargo.toml -p jelly_physics_bench   # standalone benchmark
-pwsh tests/android/export_apk.ps1 -Kind game|blob -OutDir <empty folder>     # Android test APKs (blob = Blob Rescue, own package), debug-signed (last commit; -WorkingTree for uncommitted changes)
-pwsh tests/android/run_on_device.ps1 -Mode native|app ...                     # phone tests: unlocked phone, USB; sets stay-awake and restores it (see SESSION-012 §6.6, SESSION-015)
+"$G" --path .                                                       # run Blob Rescue
+"$G" --headless --path . --script res://tests/run_blob_tests.gd     # Blob Rescue, exit 0/1 (-- physics=gdscript|rust)
+"$G" --path . --script res://tests/run_blob_audio_check.gd -- <out_dir>   # windowed audio check, needs an audio device; run under timeout
+"$G" --headless --path . --script res://tests/run_native_backend_tests.gd    # native extension smoke test, exit 0/1
+cargo test --manifest-path rust/Cargo.toml                          # Rust core tests (snapshot)
+pwsh tests/android/export_apk.ps1 -OutDir <empty folder>            # Android test APKs (com.jellypop.blobrescue), debug-signed (last commit; -WorkingTree for uncommitted changes)
+pwsh tests/export_windows.ps1 -OutDir <empty folder>                # Windows release build
 ```
+
+Parity, benchmarks, the collision and backend suites, render tests and profiling live in the Jelly Physics Sandbox repository.
 
 ## Code conventions
 
 - Typed GDScript, one responsibility per script, `class_name` for reusable classes.
 - `scripts/physics/` holds no rendering code; `scripts/rendering/` never writes physics state.
 - Physics hot loops are allocation-free. They alias packed arrays into locals (`var pos := body.positions`), which in Godot 4.7.2 share storage with the body (see the note in `scripts/physics/soft_body_2d.gd`).
-- Document non-obvious physics maths in the doc comment of the class that implements it.
 - Approved native code: the Rust workspace in `rust/` (core without dependencies; the adapter uses the pinned `godot` crate). No other GDExtension, C++ or third-party dependency unless explicitly approved.
-- A solver change goes into **both** implementations, keeps the Rust numeric rules (32-bit vectors, 64-bit scalars, same order), and is checked with parity, the backend tests and the collision suite on both backends.
+
+## Physics snapshot rule
+
+- **Do not edit** `scripts/physics/`, `rust/` or `bin/jelly_physics.gdextension` in this repository. Physics changes are implemented and validated in Jelly Physics Sandbox first.
+- Synchronising a new snapshot into this repository requires the owner's explicit approval. Copy whole directories, then update `PHYSICS_VERSION.md` and run the Blob Rescue suite on both backends, the native smoke test and `cargo test`.
+- Gameplay code that uses the physics (`BlobField`, the static row bodies, explosions) is game code and belongs here.
 
 ## Development Session Management
 

@@ -1,5 +1,0 @@
-<scratch>\run\app-worktree\logcat.txt:23945:12-02 01:15:47.257 I/J0      ( 5665): limitCPUFreq:: freq = 2380800
-<scratch>\run\app-worktree\logcat.txt:24045:12-02 01:15:57.273 I/J0      ( 5665): limitCPUFreq:: freq = 2208000
-<scratch>\run\app-worktree\logcat.txt:24190:12-02 01:16:07.315 I/J0      ( 5665): limitCPUFreq:: freq = 2035200
-<scratch>\run\app-worktree\logcat.txt:24296:12-02 01:16:17.343 I/J0      ( 5665): limitCPUFreq:: freq = 1862400
-<scratch>\run\app-worktree\logcat.txt:24375:12-02 01:16:27.364 I/J0      ( 5665): limitCPUFreq:: freq = 1766400

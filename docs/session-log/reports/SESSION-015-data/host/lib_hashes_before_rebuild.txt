@@ -1,4 +1,0 @@
-691F612F73FB646C  E:\dev\projects\soft-body-exp\bin\android\arm64-v8a\libjelly_physics.debug.so
-2B8660ADF30B71A1  E:\dev\projects\soft-body-exp\bin\android\arm64-v8a\libjelly_physics.release.so
-EA18B4B46298C47F  E:\dev\projects\soft-body-exp\bin\windows\jelly_physics.debug.dll
-C9B2A8CE30E7D3F5  E:\dev\projects\soft-body-exp\bin\windows\jelly_physics.release.dll

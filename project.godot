@@ -10,9 +10,9 @@ config_version=5
 
 [application]
 
-config/name="JellyPop"
-config/description="JellyPop - soft-body physics merge puzzle (MVP). The Jelly Lab sandbox is scenes/main/jelly_lab.tscn."
-run/main_scene="res://scenes/main/jellypop_game.tscn"
+config/name="Blob Rescue"
+config/description="Blob Rescue - blast openings in a soft blob and rescue the baby jellies inside (prototype). Physics snapshot from Jelly Physics Sandbox (see PHYSICS_VERSION.md)."
+run/main_scene="res://scenes/main/blob_rescue.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 

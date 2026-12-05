@@ -1,6 +1,0 @@
-12-02 01:19:07.340 I/J0      ( 5665): limitCPUFreq:: freq = -1
-12-02 01:19:07.691 I/J0      ( 5665): limitCPUFreq:: freq = -1
-12-02 01:19:07.725 I/J0      ( 5665): limitCPUFreq:: freq = -1
-12-02 01:19:08.930 I/J0      ( 5665): limitCPUFreq:: freq = -1
-12-02 01:19:11.775 I/J0      ( 5665): limitCPUFreq:: freq = -1
-12-02 01:19:12.347 I/J0      ( 5665): limitCPUFreq:: freq = 1766400

@@ -4,7 +4,7 @@
 
 **Status in one line:** complete and verified on Windows. Validated on **one** Android phone (Galaxy M52 5G, Android 13; SESSION-015): parity, speed, 25-minute sustained runs and adb-driven lifecycle checks pass. **Not declared Android production ready:** screen lock, a hands-on playtest, other devices and Android versions, and release signing are outstanding. Not built for iOS, macOS, Linux or native Web.
 
-Companions: [migration plan](RUST-PHYSICS-MIGRATION-PLAN.md) · [parity](RUST-PHYSICS-PARITY.md) · [Android toolchain](ANDROID-TOOLCHAIN.md) · [manual checklist](../MANUAL-TEST-CHECKLIST.md) · [solver algorithms](soft-body-architecture.md).
+Companions: [migration plan](RUST-PHYSICS-MIGRATION-PLAN.md) · [parity](RUST-PHYSICS-PARITY.md) · [Android toolchain](ANDROID-TOOLCHAIN.md) · manual checklist (`docs/MANUAL-TEST-CHECKLIST.md` in the original soft-body-exp repository at commit 3609629; not included in this repository) · [solver algorithms](soft-body-architecture.md).
 
 ## 1. Architecture
 

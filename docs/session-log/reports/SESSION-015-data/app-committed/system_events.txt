@@ -1,5 +1,0 @@
-<scratch>\run\app-committed\logcat.txt:20505:12-01 23:55:57.349 I/J0      ( 5665): limitCPUFreq:: freq = 2380800
-<scratch>\run\app-committed\logcat.txt:20660:12-01 23:56:07.381 I/J0      ( 5665): limitCPUFreq:: freq = 2208000
-<scratch>\run\app-committed\logcat.txt:20842:12-01 23:56:17.417 I/J0      ( 5665): limitCPUFreq:: freq = 2035200
-<scratch>\run\app-committed\logcat.txt:21488:12-01 23:56:37.644 I/J0      ( 5665): limitCPUFreq:: freq = 1862400
-<scratch>\run\app-committed\logcat.txt:21626:12-01 23:56:47.660 I/J0      ( 5665): limitCPUFreq:: freq = 1766400

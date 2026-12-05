@@ -1,9 +1,0 @@
-date: 2026-12-01T23:46:26.8410875+05:30
-model: SM-M526B   soc: SM7325
-android: 13 (API 33)
-abi: arm64-v8a   page size: 4096
-low_power: 0
-commit: 74ddb252dfd36f9427fa5cdd2fb51ca6d9ae8a1a  uncommitted: 46 paths
-apk: <scratch>\run\committed-benchmark\apk\jellypop-benchmark-release.apk
-package: com.jellypop.rustbench.release
-sha256: 51388A260B0D76F29767278EB5211B8522DD570FE99D3F1C52C867E4E610BDBF

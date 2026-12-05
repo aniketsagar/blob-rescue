@@ -4,12 +4,12 @@
   copy of the project. Nothing in the repository is changed.
 .DESCRIPTION
   Copies the last commit (or, with -WorkingTree, the files on disk) to -OutDir, adds
-  an export preset there and exports. -MainScene replaces the main scene, for the
-  benchmark and soak scenes. Build the libraries first: pwsh rust/build.ps1
+  an export preset there and exports. -MainScene replaces the main scene (the benchmark
+  and soak scenes it was written for are in the Jelly Physics Sandbox repository).
+  Build the libraries first: pwsh rust/build.ps1
 .EXAMPLE
-  pwsh tests/export_windows.ps1 -OutDir C:\temp\jp-win
-  pwsh tests/export_windows.ps1 -OutDir C:\temp\jp-soak -MainScene res://tests/lab_soak.tscn
-  C:\temp\jp-soak\build\jellypop.exe --headless --fixed-fps 60 -- minutes=60
+  pwsh tests/export_windows.ps1 -OutDir C:\temp\blob-win
+  C:\temp\blob-win\build\jellypop.exe
 #>
 param(
     [Parameter(Mandatory)][string]$OutDir,

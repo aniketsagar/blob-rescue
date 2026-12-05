@@ -1,7 +1,0 @@
-settings_global: identical start vs end
-settings_system: identical start vs end
-settings_secure: identical start vs end
-188a189,190
-> package:com.jellypop.rustbench.release
-> package:com.jellypop.rustgame.release
-(device_before->start: com.jellypop.game, .profile, .perfdbg, .perfrel were uninstalled by someone else between 15:00 and 23:28; not by this session)

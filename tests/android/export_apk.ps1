@@ -5,18 +5,18 @@
 .DESCRIPTION
   Nothing in the repository is changed: the last commit (or, with -WorkingTree, the
   files as they are on disk) is copied to -OutDir, where the
-  export preset is written and, for -Kind benchmark, the main scene is replaced by the
-  device benchmark, and for -Kind blob by the Blob Rescue prototype (its own package,
-  so it installs next to the game). Both APKs are signed with Godot's debug keystore: they are test
-  builds, not publishable ones. Build the libraries first:
+  export preset is written for Blob Rescue (package com.jellypop.blobrescue, so it
+  installs next to JellyPop). The main scene is already Blob Rescue. Both APKs are
+  signed with Godot's debug keystore: they are test builds, not publishable ones.
+  Build the libraries first:
     pwsh rust/build.ps1 -Android -NdkHome <ndk>
 .EXAMPLE
-  pwsh tests/android/export_apk.ps1 -Kind benchmark -OutDir C:\temp\jp-bench
-  pwsh tests/android/export_apk.ps1 -Kind game -OutDir C:\temp\jp-game
+  pwsh tests/android/export_apk.ps1 -OutDir C:\temp\jp-blob
   pwsh tests/android/export_apk.ps1 -Kind blob -OutDir C:\temp\jp-blob
 #>
 param(
-    [Parameter(Mandatory)][ValidateSet('benchmark', 'game', 'blob')][string]$Kind,
+    # Kept for compatibility with existing commands; the only kind is Blob Rescue.
+    [ValidateSet('blob')][string]$Kind = 'blob',
     # Empty or not yet existing directory for the project copy and the APKs.
     [Parameter(Mandatory)][string]$OutDir,
     # Include uncommitted changes. The default is the last commit, for reproducibility.
@@ -65,18 +65,11 @@ $text = Get-Content $projectFile -Raw
 if ($text -notmatch 'import_etc2_astc=true') {
     $text = $text -replace '\[rendering\]\r?\n', "[rendering]`n`ntextures/vram_compression/import_etc2_astc=true`n"
 }
-if ($Kind -eq 'benchmark') {
-    $text = $text -replace 'run/main_scene="[^"]*"', 'run/main_scene="res://tests/android/device_benchmark.tscn"'
-}
-elseif ($Kind -eq 'blob') {
-    $text = $text -replace 'run/main_scene="[^"]*"', 'run/main_scene="res://scenes/main/blob_rescue.tscn"'
-}
 Set-Content $projectFile $text -NoNewline
 
-# The game and Blob Rescue ship without tests; the benchmark needs them.
-$exclude = if ($Kind -ne 'benchmark') { 'tests/*, docs/*, images/*, build/*, rust/*' } else { 'docs/*, images/*, build/*, rust/*' }
-$packages = @{ benchmark = @('com.jellypop.rustbench', 'JP Rust Bench'); game = @('com.jellypop.rustgame', 'JellyPop Rust'); blob = @('com.jellypop.blobrescue', 'Blob Rescue') }
-$id, $label = $packages[$Kind]
+# Blob Rescue ships without tests.
+$exclude = 'tests/*, docs/*, images/*, build/*, rust/*'
+$id, $label = 'com.jellypop.blobrescue', 'Blob Rescue'
 $preset = foreach ($i in 0, 1) {
     $config = ('debug', 'release')[$i]
     @"
