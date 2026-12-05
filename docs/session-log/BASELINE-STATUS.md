@@ -21,7 +21,7 @@ Blob Rescue is a playable prototype. It was split out of `soft-body-exp` at `360
 
 - **Stage 0 baseline, source commit `3609629`** (clean clone, SESSION-025) [V at that commit]: `run_blob_tests.gd` 74/74 on Rust and GDScript; `run_native_backend_tests.gd` 57/57; `cargo test` 58 passed; import and editor load clean.
 - Windowed `run_blob_audio_check.gd` 33/33 (peak −1.0 dBFS, no clipping) [R, SESSION-024]; not re-run at the split.
-- **After the split:** the post-split validation gates are run after the split commit and are recorded outside it (see SESSION-025 §6). Until they are appended there, treat this repository's results as [R] from the Stage 0 baseline.
+- **After the split** (split commit `2b324ab`, run 2026-12-05) [V, SESSION-025 addendum]: Rust build PASS; `cargo test` 58 passed; import and editor load exit 0 with 0 script errors; `run_blob_tests.gd` 74/74 on Rust and GDScript; native 57/57; physics hashes identical to `3609629`. Equal to the Stage 0 baseline. The windowed audio check was not re-run.
 
 ## 2. Known bugs and limitations
 

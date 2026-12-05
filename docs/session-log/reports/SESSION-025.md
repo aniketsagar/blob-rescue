@@ -53,3 +53,21 @@
 
 ## 10. Session Summary
 Blob Rescue was split out of `soft-body-exp` with the full history, pruned to the approved manifest in one commit, with only the agreed edits, a frozen copy of the JellyPop game base and a frozen physics snapshot recorded in `PHYSICS_VERSION.md`.
+
+---
+**Addendum (2026-12-06): post-split validation.** Appended after the owner approved Stage 1; the text above is unchanged.
+
+Split commit: `2b324abbf10a9632eddf0c63515cd8261563e4d1` (tag `split`), parent `36096296fbc9a216674e18339c17eedd71403d75` (tag `split-base`). Gates run on the committed tree on 2026-12-05 with `C:\...\scratchpad\gates.sh` (logs kept outside the repository):
+
+| Check | Command / method | Result |
+|---|---|---|
+| History | `git rev-list 3609629` compared with soft-body-exp | PASS: 31 commits; all 30 source commits present with identical hashes; root `49be99c`; no remote |
+| Physics hashes | `git rev-parse HEAD:<path>`, `git diff 3609629 HEAD -- rust scripts/physics bin/jelly_physics.gdextension` | PASS: `rust/` `56bd2324418e624b2e82fc08f5df24eb5832b889`, `scripts/physics/` `160c3bffaeef0a1fe2863019ce6d10e633a2674c`, `bin/jelly_physics.gdextension` `901a8b2316fef24845ea8ce3391e5cec40451713`; identical to `3609629`, Jelly Physics Sandbox and JellyPop |
+| Rust build | `pwsh rust/build.ps1` | PASS (exit 0; debug and release DLLs) |
+| Rust tests | `cargo test --manifest-path rust/Cargo.toml` | PASS: 58 passed, 0 failed |
+| Import / editor load | `--headless --import`, `--headless --editor --quit` | PASS: exit 0, 0 script or parse errors |
+| Blob Rescue `run_blob_tests.gd` | `-- physics=rust` / `-- physics=gdscript` | PASS: 74/74 / 74/74 (31 of them audio event checks; headless, nothing is played) |
+| Native `run_native_backend_tests.gd` | | PASS: 57/57 |
+| Git status after the gates | `git status --porcelain` | clean (ignored build outputs only: `.godot/`, `bin/windows/`, `rust/target/`) |
+
+Every count equals the Stage 0 baseline at `3609629`. **NOT RUN:** the windowed audio check `run_blob_audio_check.gd` (last result 33/33 [R, SESSION-024]), parity, collision, backend comparison and render checks (they belong to Jelly Physics Sandbox), listening and a hands-on playtest. The commit that adds this addendum also updates `BASELINE-STATUS.md`; no code change.
