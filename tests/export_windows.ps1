@@ -9,7 +9,7 @@
   Build the libraries first: pwsh rust/build.ps1
 .EXAMPLE
   pwsh tests/export_windows.ps1 -OutDir C:\temp\blob-win
-  C:\temp\blob-win\build\jellypop.exe
+  C:\temp\blob-win\build\blob-rescue.exe
 #>
 param(
     [Parameter(Mandatory)][string]$OutDir,
@@ -24,7 +24,7 @@ $dlls = Join-Path $repo 'bin\windows\jelly_physics.*.dll'
 if (-not (Test-Path $dlls)) { throw 'Missing the Windows libraries - run: pwsh rust/build.ps1' }
 $project = Join-Path $OutDir 'project'
 New-Item -ItemType Directory -Force $project, (Join-Path $OutDir 'build') | Out-Null
-$items = 'project.godot', 'icon.svg', 'icon.svg.import', 'scenes', 'scripts', 'tests', 'bin'
+$items = 'project.godot', 'icon.svg', 'icon.svg.import', 'scenes', 'scripts', 'sound', 'tests', 'bin'
 if ($WorkingTree) {
     foreach ($item in $items) { Copy-Item (Join-Path $repo $item) $project -Recurse }
 }
@@ -65,7 +65,7 @@ binary_format/embed_pck=false
 
 & $Godot --headless --path $project --import *> (Join-Path $OutDir 'import.log')
 if ($LASTEXITCODE) { throw 'Godot import failed (import.log)' }
-$exe = Join-Path $OutDir 'build\jellypop.exe'
+$exe = Join-Path $OutDir 'build\blob-rescue.exe'
 $log = Join-Path $OutDir 'export.log'
 & $Godot --headless --path $project --export-release windows $exe *> $log
 $errors = @(Select-String -Path $log -Pattern '^ERROR').Count

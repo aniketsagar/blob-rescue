@@ -1,6 +1,6 @@
 # Baseline Status
 
-**Last updated:** 2026-12-05 (SESSION-025: repository split from soft-body-exp at `3609629`)
+**Last updated:** 2026-12-16 (Windows export fix; the last full report is SESSION-025, the repository split from soft-body-exp at `3609629`)
 **Evidence tags:** [V] verified, with the session that did it · [M] measured · [R] reported earlier and not re-run · [A] assumption. Treat [V] items as [R] in later sessions until they are re-checked. History lives in `reports/`; this file describes the current state.
 
 The original soft-body-exp repository at commit 3609629 is the historical source for reports and documents not included here.
@@ -11,10 +11,11 @@ Blob Rescue is a playable prototype. It was split out of `soft-body-exp` at `360
 
 | Area | State |
 |---|---|
-| Gameplay (SESSION-023) | Static material-grid blob with 3 babies; bombs carve permanent openings; babies fall into the safe zone; a bomb touching a baby, or a blast within 14 px of its edge, fails the level; rescuing every baby wins [R, SESSION-023]. Not played by a person |
+| Gameplay (SESSION-023) | Static material-grid blob with 3 babies; bombs carve permanent openings; babies fall into the safe zone; a bomb touching a baby, or a blast within 14 px of its edge, fails the level; rescuing every baby wins [R, SESSION-023]. Hands-on play by a person: not recorded |
 | Audio (SESSION-024) | `BlobSfx extends GameSfx`: the music loops through win, failure and Restart (loop end 101.9 s); five synthesised effects; independent Music and SFX toggles (on, not saved); scene-scoped `BlobRescue` limiter bus (ceiling −1 dBFS) [R, SESSION-024]. **How the sounds sound: NOT VERIFIED** (owner to listen to `reports/SESSION-024-data/*.wav`) |
 | Physics | Snapshot of `3609629`; Rust backend when the library is built, GDScript otherwise; tree hashes in `PHYSICS_VERSION.md` |
 | On the Galaxy M52 | Release APK from `c0032c8` installed as `com.jellypop.blobrescue.release`; starts on Rust, HUD renders, Android reports its audio player started [R, SESSION-024 §13]. Hands-on play and listening NOT RUN |
+| Windows export | `tests/export_windows.ps1` writes `build\blob-rescue.exe`. Fixed on 2026-12-16: it left out `sound/`, so exported builds had no music. The fixed build was launched from outside the repository and driven by scripted window input: music, toggles, bombs, rescue, win, failure, restart, pause and clean exit PASS, stderr empty [V, 2026-12-16] |
 | Android export | `tests/android/export_apk.ps1` (package `com.jellypop.blobrescue`, debug keystore); no release signing |
 
 ## 1. Verification status
@@ -35,10 +36,9 @@ Blob Rescue is a playable prototype. It was split out of `soft-body-exp` at `360
 
 ## 3. Git status and latest checkpoint
 
-- Split commit on `main` (tag `split`), parent `3609629` (tag `split-base`). No remote is configured.
+- Split commit on `main` (tag `split`), parent `3609629` (tag `split-base`). Remote `origin`: `github.com/aniketsagar/blob-rescue` (private), published on 2026-12-06.
 
 ## 4. Immediate next steps
 
-1. Owner review of the split; GitHub publication only after separate approval.
-2. Owner: listen to the WAVs, then play Blob Rescue on desktop and the M52.
-3. Owner decisions (SESSION-023 §9): blasts pushing babies, side openings, bomb size, the blob's look, music under the win jingle, the tall-screen fit.
+1. Owner: listen to the WAVs, then play Blob Rescue on desktop and the M52.
+2. Owner decisions (SESSION-023 §9): blasts pushing babies, side openings, bomb size, the blob's look, music under the win jingle, the tall-screen fit.
