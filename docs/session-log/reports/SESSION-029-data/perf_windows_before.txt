@@ -1,0 +1,29 @@
+PERF device=MS-7C56 os=Windows gpu=NVIDIA GeForce RTX 3070 screen=(480, 854) refresh=144 vsync=0 debug=true backend=rust
+PERF phase=idle metric=frame n=9294 mean=1.075 p50=0.913 p95=1.833 p99=2.596 max=12.038
+PERF phase=idle metric=render_cpu n=9294 mean=0.523 p50=0.475 p95=0.770 p99=1.045 max=2.236
+PERF phase=idle metric=render_gpu n=9294 mean=0.216 p50=0.176 p95=0.337 p99=1.543 max=5.434
+PERF phase=idle metric=tick n=600 mean=0.463 p50=0.436 p95=0.629 p99=0.745 max=0.935
+PERF phase=idle metric=draws n=9294 mean=126.849 p50=127.000 p95=127.000 p99=127.000 max=127.000
+PERF phase=idle memory static_mb=40.9 video_mb=16.3 nodes=52
+PERF phase=shots metric=frame n=8506 mean=1.175 p50=0.953 p95=2.259 p99=3.474 max=7.223
+PERF phase=shots metric=event n=10 mean=1.163 p50=0.295 p95=3.552 p99=3.552 max=3.552
+PERF phase=shots metric=render_cpu n=8506 mean=0.549 p50=0.504 p95=0.856 p99=1.226 max=2.160
+PERF phase=shots metric=render_gpu n=8506 mean=0.222 p50=0.168 p95=0.309 p99=1.577 max=5.509
+PERF phase=shots metric=tick n=600 mean=0.501 p50=0.461 p95=0.752 p99=0.878 max=1.031
+PERF phase=shots metric=draws n=8506 mean=133.940 p50=130.000 p95=153.000 p99=153.000 max=153.000
+PERF phase=shots memory static_mb=41.0 video_mb=16.3 nodes=52
+PERF phase=single metric=frame n=8692 mean=1.149 p50=0.946 p95=2.153 p99=3.229 max=11.384
+PERF phase=single metric=event n=10 mean=1.715 p50=0.790 p95=4.509 p99=4.509 max=4.509
+PERF phase=single metric=render_cpu n=8692 mean=0.531 p50=0.482 p95=0.775 p99=1.137 max=3.621
+PERF phase=single metric=render_gpu n=8692 mean=0.212 p50=0.169 p95=0.296 p99=1.463 max=6.996
+PERF phase=single metric=tick n=600 mean=0.467 p50=0.434 p95=0.662 p99=0.825 max=1.057
+PERF phase=single metric=draws n=8692 mean=128.897 p50=127.000 p95=132.000 p99=132.000 max=132.000
+PERF phase=single memory static_mb=40.9 video_mb=16.3 nodes=52
+PERF phase=burst4 metric=frame n=8247 mean=1.211 p50=1.028 p95=2.243 p99=3.446 max=9.518
+PERF phase=burst4 metric=event n=10 mean=3.180 p50=3.145 p95=5.600 p99=5.600 max=5.600
+PERF phase=burst4 metric=render_cpu n=8247 mean=0.549 p50=0.508 p95=0.834 p99=1.262 max=2.287
+PERF phase=burst4 metric=render_gpu n=8247 mean=0.230 p50=0.184 p95=0.319 p99=1.593 max=5.987
+PERF phase=burst4 metric=tick n=600 mean=0.489 p50=0.456 p95=0.718 p99=0.819 max=1.171
+PERF phase=burst4 metric=draws n=8247 mean=134.866 p50=127.000 p95=147.000 p99=147.000 max=147.000
+PERF phase=burst4 memory static_mb=41.0 video_mb=16.3 nodes=52
+PERF done

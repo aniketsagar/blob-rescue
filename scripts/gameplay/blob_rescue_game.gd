@@ -364,6 +364,12 @@ func _submit_best() -> void:
 	pass
 
 
+## Screen to world without the explosion's camera shake (ExplosionFx moves the camera
+## by its offset), so aiming stays where the player points.
+func _to_world(viewport_position: Vector2) -> Vector2:
+	return super(viewport_position) - camera.offset
+
+
 ## The aiming guide stops at the ceiling and at the blob.
 func _trajectory_blocked(p: Vector2, radius: float) -> bool:
 	if p.y < CEILING_Y + radius or field.circle_touches_solid(p, radius):

@@ -21,6 +21,9 @@ param(
     [Parameter(Mandatory)][string]$OutDir,
     # Include uncommitted changes. The default is the last commit, for reproducibility.
     [switch]$WorkingTree,
+    # Replaces the main scene (the performance scene, tests/perf/blob_perf.tscn). Tests
+    # then ship, and the package gets ".perf" so it installs next to the game.
+    [string]$MainScene,
     [string]$Godot = $(if ($env:GODOT_CONSOLE) { $env:GODOT_CONSOLE } else { 'E:\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe' }),
     [string]$Sdk = $(if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { 'E:\Android\Sdk' }),
     [string]$DebugKeystore = (Join-Path $env:APPDATA 'Godot\keystores\debug.keystore')
@@ -65,11 +68,13 @@ $text = Get-Content $projectFile -Raw
 if ($text -notmatch 'import_etc2_astc=true') {
     $text = $text -replace '\[rendering\]\r?\n', "[rendering]`n`ntextures/vram_compression/import_etc2_astc=true`n"
 }
+if ($MainScene) { $text = $text -replace 'run/main_scene="[^"]*"', "run/main_scene=`"$MainScene`"" }
 Set-Content $projectFile $text -NoNewline
 
 # Blob Rescue ships without tests.
-$exclude = 'tests/*, docs/*, images/*, build/*, rust/*'
+$exclude = if ($MainScene -like 'res://tests/*') { 'docs/*, images/*, build/*, rust/*' } else { 'tests/*, docs/*, images/*, build/*, rust/*' }
 $id, $label = 'com.jellypop.blobrescue', 'Blob Rescue'
+if ($MainScene) { $id, $label = "$id.perf", "$label Perf" }
 $preset = foreach ($i in 0, 1) {
     $config = ('debug', 'release')[$i]
     @"

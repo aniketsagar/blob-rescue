@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/rendering/launcher_renderer.gd" id="6_launcher"]
 [ext_resource type="Script" path="res://scripts/audio/blob_sfx.gd" id="7_sfx"]
 [ext_resource type="Script" path="res://scripts/ui/blob_hud.gd" id="8_hud"]
+[ext_resource type="Script" path="res://scripts/rendering/explosion_fx.gd" id="9_fx"]
 
 [node name="BlobRescueGame" type="Node2D"]
 script = ExtResource("1_game")
@@ -29,6 +30,9 @@ script = ExtResource("4_scenery")
 
 [node name="Blob" type="Node2D" parent="."]
 script = ExtResource("5_blob")
+
+[node name="Explosions" type="Node2D" parent="."]
+script = ExtResource("9_fx")
 
 [node name="Launcher" type="Node2D" parent="."]
 script = ExtResource("6_launcher")

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/perf/blob_perf.gd" id="1_perf"]
+
+[node name="BlobPerf" type="Node"]
+script = ExtResource("1_perf")

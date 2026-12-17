@@ -1,0 +1,65 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 595.79 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 3070
+
+audio driver: WASAPI, mix rate 48000 Hz, output latency 10 ms
+SoftBodyWorld: physics backend = rust
+  PASS  Blob Rescue audio goes through the limited BlobRescue bus
+[music]
+  PASS  music plays on scene entry (0.18 -> 3.18 s), one player
+[launch and explosion]
+  PASS  a shot starts one launch voice
+  PASS  its detonation starts one explosion voice (blasts 1, explosion sounds 1, voices 1)
+  PASS  the explosion does not restart the music
+[overlap]
+  PASS  two explosions 60 ms apart sound together (2 voices)
+  PASS  a stack of four explosions in 0.1 s: 4 voices
+[restart]
+  PASS  Restart: one music player, continues (6.67 -> 7.18 s)
+[toggles]
+  PASS  Music off: the track is paused in place (7.18 -> 7.19 s over 0.5 s)
+  PASS    ...effects still play
+  PASS  SFX off: the shot is silent, music plays again from where it was
+[rescue, death, win]
+  PASS  rescue starts a voice
+  PASS  death starts a voice
+  PASS  win starts a voice
+  PASS  last rescue and win sound together (2 voices)
+[loop point]
+  PASS  loop end 101.9 s inside the 103.2 s file
+  PASS  the track (101.9 s) wraps at its loop end and keeps playing (now 1.00 s)
+[leaving and re-entering]
+  PASS  leaving the scene leaves no audio players (0) and removes the BlobRescue bus
+SoftBodyWorld: physics backend = rust
+  PASS  re-entering: exactly one music player
+[levels]  recording 22.4 s at 48000 Hz
+  INFO  music alone                          peak  -22.1 dBFS   RMS  -37.6 dBFS   clipped samples 0
+  PASS  music alone: no clipped samples
+  INFO  launch + explosion                   peak   -4.0 dBFS   RMS  -15.7 dBFS   clipped samples 0
+  PASS  launch + explosion: no clipped samples
+  INFO  two overlapping explosions           peak   -1.0 dBFS   RMS  -12.9 dBFS   clipped samples 0
+  PASS  two overlapping explosions: no clipped samples
+  INFO  four explosions in 0.1 s (stress)    peak   -1.0 dBFS   RMS  -13.7 dBFS   clipped samples 0
+  PASS  four explosions in 0.1 s (stress): no clipped samples
+  INFO  shot with music off                  peak   -4.4 dBFS   RMS  -15.1 dBFS   clipped samples 0
+  PASS  shot with music off: no clipped samples
+  INFO  rescue over music                    peak   -8.3 dBFS   RMS  -24.1 dBFS   clipped samples 0
+  PASS  rescue over music: no clipped samples
+  INFO  death over music                     peak   -8.6 dBFS   RMS  -20.1 dBFS   clipped samples 0
+  PASS  death over music: no clipped samples
+  INFO  win over music                       peak   -4.5 dBFS   RMS  -20.7 dBFS   clipped samples 0
+  PASS  win over music: no clipped samples
+  INFO  explosion + death together           peak   -2.7 dBFS   RMS  -14.4 dBFS   clipped samples 0
+  PASS  explosion + death together: no clipped samples
+  INFO  last rescue + win together           peak   -5.3 dBFS   RMS  -19.8 dBFS   clipped samples 0
+  PASS  last rescue + win together: no clipped samples
+  INFO  music across its loop point          peak  -22.5 dBFS   RMS  -40.6 dBFS   clipped samples 0
+  PASS  music across its loop point: no clipped samples
+  INFO  after leaving the scene              peak   -inf dBFS   RMS   -inf dBFS   clipped samples 0
+  PASS  after leaving the scene: no clipped samples
+  INFO  overall peak -1.0 dBFS
+  PASS  the Master bus was recorded
+  PASS  Master bus peak meter stays below 0 dBFS (max -1.0 dBFS)
+
+ALL CHECKS PASSED
+wrote C:/Users/aniket/AppData/Local/Temp/claude/s/091375884803/scratchpad/audio

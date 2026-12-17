@@ -23,7 +23,9 @@ extends GameSfx
 ##     about 0.1 s, on a short low-passed noise "thwip";
 ##   explosion: a low thump (pitch falling from 148 to 38 Hz), a low-passed noise
 ##     burst whose cutoff falls from 3.8 kHz to 300 Hz, and a wobbling squish
-##     (240 -> 120 Hz with a 16 Hz wobble), soft-clipped with tanh;
+##     (240 -> 120 Hz with a 16 Hz wobble), soft-clipped with tanh; on top of them a
+##     bright "pop" in the first 60 ms (the flash) and a scatter of short falling
+##     blips from 80 to 400 ms (the debris), added in SESSION-029;
 ##   rescue: a bubbly two-note "bloop-ding" up a fifth (660 then 990 Hz, each note
 ##     gliding up into pitch), bell-like partials; each further rescue in a run is
 ##     pitched 6 % higher;
@@ -279,6 +281,7 @@ static func make_explosion() -> PackedFloat32Array:
 	rng.seed = 23
 	var thump_phase := 0.0
 	var squish_phase := 0.0
+	var pop_phase := 0.0
 	var noise := 0.0
 	for i in n:
 		var t := float(i) / RATE
@@ -296,7 +299,17 @@ static func make_explosion() -> PackedFloat32Array:
 			var f := (240.0 - 120.0 * (1.0 - exp(-ts / 0.08))) * (1.0 + 0.18 * sin(TAU * 16.0 * ts) * exp(-ts / 0.15))
 			squish_phase += TAU * f / RATE
 			squish = tanh(2.5 * sin(squish_phase)) * minf(ts / 0.01, 1.0) * exp(-ts / 0.13)
-		out[i] = tanh(1.6 * (thump + 1.2 * burst + 0.35 * squish))
+		pop_phase += TAU * (420.0 + 900.0 * exp(-t / 0.018)) / RATE
+		var pop := sin(pop_phase) * minf(t / 0.001, 1.0) * exp(-t / 0.022)
+		out[i] = tanh(1.6 * (thump + 1.2 * burst + 0.35 * squish + 0.55 * pop))
+	# Debris: short blips falling in pitch, fading out over the tail.
+	for k in 9:
+		var start := int((0.08 + 0.035 * k + rng.randf_range(0.0, 0.02)) * RATE)
+		var f := rng.randf_range(900.0, 2400.0)
+		var level := 0.22 * (1.0 - float(k) / 10.0)
+		for i in range(start, mini(start + int(0.035 * RATE), n)):
+			var t := float(i - start) / RATE
+			out[i] += level * sin(TAU * f * (t - 4.0 * t * t)) * minf(t / 0.001, 1.0) * exp(-t / 0.008)
 	return _finish(out)
 
 

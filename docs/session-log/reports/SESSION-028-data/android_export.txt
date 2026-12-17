@@ -1,0 +1,23 @@
+source: working tree at d6998fa
+== debug : E:\dev\builds\blob-rescue\android-d6998fa\out\apk\jellypop-blob-debug.apk
+   export exit 0, errors in log: 0
+   size 35724757 bytes, sha256 5A2DA87C3F0DC6D847BA90DE202BF7B36EEE564858DC8C97A6AC431D97F9E4D9
+   lib/arm64-v8a/libc++_shared.so (1374336 bytes, stored False)
+   lib/arm64-v8a/libgodot_android.so (76181608 bytes, stored False)
+   lib/arm64-v8a/libjelly_physics.debug.so (3894840 bytes, stored True)
+   16 KB zip alignment check: PASS
+   signature check: PASS
+warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
+   package: name='com.jellypop.blobrescue.debug' versionCode='1' versionName='0.1.0-rust-debug' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' | targetSdkVersion:'36' | native-code: 'arm64-v8a'
+   debuggable: True
+== release : E:\dev\builds\blob-rescue\android-d6998fa\out\apk\jellypop-blob-release.apk
+   export exit 0, errors in log: 0
+   size 33016824 bytes, sha256 A2CB2220AE55017006AF3B8A1E38F3784FC9C5ED19DA1B2436793BD14C5102A8
+   lib/arm64-v8a/libc++_shared.so (1374336 bytes, stored False)
+   lib/arm64-v8a/libgodot_android.so (71114944 bytes, stored False)
+   lib/arm64-v8a/libjelly_physics.release.so (3005088 bytes, stored True)
+   16 KB zip alignment check: PASS
+   signature check: PASS
+warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
+   package: name='com.jellypop.blobrescue.release' versionCode='1' versionName='0.1.0-rust-release' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16' | targetSdkVersion:'36' | native-code: 'arm64-v8a'
+   debuggable: False

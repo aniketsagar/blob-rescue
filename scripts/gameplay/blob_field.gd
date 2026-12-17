@@ -40,6 +40,9 @@ var initial_total: float = 0.0
 ## Rows whose solid cells changed in the last damage() call (inclusive), or -1.
 var dirty_row_min: int = -1
 var dirty_row_max: int = -1
+## Centres of the cells the last damage() call turned from solid to empty (for the
+## debris effect; nothing in the game depends on it).
+var removed_cells := PackedVector2Array()
 
 
 ## Lays out the grid for a blob of `p_radius` around `p_center` (cells of `p_cell` px).
@@ -70,6 +73,7 @@ func in_shape(point: Vector2) -> bool:
 ## empty. Border cells always stay empty.
 func reset(cavities: Array) -> void:
 	initial_total = 0.0
+	removed_cells.clear()
 	for r in rows:
 		for c in cols:
 			var m := 0.0
@@ -143,6 +147,7 @@ func circle_touches_solid(p: Vector2, rad: float) -> bool:
 func damage(at: Vector2, blast_radius: float, amount: float) -> float:
 	dirty_row_min = -1
 	dirty_row_max = -1
+	removed_cells.clear()
 	var removed := 0.0
 	var k0 := cell_at(at - Vector2(blast_radius, blast_radius))
 	var k1 := cell_at(at + Vector2(blast_radius, blast_radius))
@@ -163,6 +168,8 @@ func damage(at: Vector2, blast_radius: float, amount: float) -> float:
 			var after := m - cut
 			material[i] = after
 			removed += cut
+			if m >= SOLID and after < SOLID:
+				removed_cells.append(cell_center(c, r))
 			if (m >= SOLID) != (after >= SOLID):
 				dirty_row_min = r if dirty_row_min < 0 else mini(dirty_row_min, r)
 				dirty_row_max = maxi(dirty_row_max, r)

@@ -57,6 +57,11 @@ func _run() -> void:
 	_test_push_and_death()
 	_test_push_zero_distance()
 	_test_push_thin_wall()
+	_test_effects()
+	_test_effects_chips()
+	_test_effects_limits()
+	_test_effects_aim()
+	_test_effects_leave_gameplay_alone()
 	_test_win()
 	_test_restart()
 	_test_audio()
@@ -564,6 +569,145 @@ func _test_push_thin_wall() -> void:
 			game.baby_push_max_speed = saved_max
 
 
+func _fx() -> ExplosionFx:
+	return game.get_node("Explosions") as ExplosionFx
+
+
+func _blob() -> BlobRenderer:
+	return game.get_node("Blob") as BlobRenderer
+
+
+## Runs the cosmetic effects for `seconds` (no physics steps).
+func _advance_effects(seconds: float) -> void:
+	for i in _seconds(seconds):
+		_fx().advance(DT)
+		_blob().advance(DT)
+
+
+func _test_effects() -> void:
+	print("[explosion effects]")
+	_settled()
+	var fx := _fx()
+	_check(fx != null and fx.get_index() > _blob().get_index() and not fx.is_active() and _blob().active_ripples() == 0,
+			"nothing is playing before a blast; the effects draw over the blob")
+	var solid := game.field.solid_count()
+	game.explode_at(Vector2(150, 300))
+	var destroyed := solid - game.field.solid_count()
+	_check(destroyed > 0 and game.field.removed_cells.size() == destroyed, "the field reports the %d destroyed cells for debris" % destroyed)
+	_check(fx.active_blasts() == 1 and fx.sparks.alive() == ExplosionFx.SPARKS_PER_BLAST and fx.smoke.alive() == ExplosionFx.SMOKE_PER_BLAST
+			and fx.debris.alive() == clampi(destroyed, ExplosionFx.MIN_DEBRIS, ExplosionFx.DEBRIS_PER_BLAST),
+			"one blast: flash and ring, %d sparks, %d smoke, %d debris" % [fx.sparks.alive(), fx.smoke.alive(), fx.debris.alive()])
+	_check(_blob().active_ripples() == 1, "the blob ripples")
+	_check(game.world.bodies.size() == game.blob_body_count() + game.jellies.size() + 1,
+			"the effects add no physics bodies (ceiling, blob rows and jellies only)")
+	var farthest := 0.0
+	var shaken := 0.0
+	for i in _seconds(0.1):
+		fx.advance(DT)
+		shaken = maxf(shaken, game.camera.offset.length())
+	for i in fx.sparks.life.size():
+		if fx.sparks.life[i] > 0.0:
+			farthest = maxf(farthest, fx.sparks.position[i].distance_to(Vector2(150, 300)))
+	_check(farthest > 25.0, "sparks fly out from the blast (%.0f px in 0.1 s)" % farthest)
+	_check(shaken > 0.5 and shaken <= fx.shake_amplitude, "the camera shakes, within %.0f px (%.1f)" % [fx.shake_amplitude, shaken])
+	game.pause()
+	var alive := fx.sparks.alive()
+	var offset := game.camera.offset
+	fx._process(1.0)
+	_blob()._process(1.0)
+	_check(fx.sparks.alive() == alive and game.camera.offset == offset and _blob().active_ripples() == 1, "pausing holds the effects")
+	game.resume()
+	_advance_effects(1.0)
+	_check(not fx.is_active() and fx.active_blasts() == 0 and fx.sparks.alive() + fx.smoke.alive() + fx.debris.alive() == 0
+			and _blob().active_ripples() == 0 and game.camera.offset == Vector2.ZERO, "everything ends within 1 s, camera back in place")
+
+
+func _test_effects_chips() -> void:
+	print("[explosion effects: a blast that only thins cells]")
+	_settled()
+	var solid := game.field.solid_count()
+	var health := game.blob_health()
+	game.explode_at(Vector2(240, 440))
+	_check(game.field.solid_count() == solid and game.blob_health() < health and _fx().debris.alive() == ExplosionFx.MIN_DEBRIS,
+			"it still throws %d chips" % _fx().debris.alive())
+	_settled()
+	game.explode_at(Vector2(30, 700))
+	_check(_fx().debris.alive() == 0 and _fx().sparks.alive() > 0, "a blast in empty space has sparks and no debris")
+
+
+func _test_effects_limits() -> void:
+	print("[explosion effects: caps and restart]")
+	_settled()
+	var fx := _fx()
+	var bodies := 0
+	for i in 12:
+		game.explode_at(Vector2(150 + 15 * i, 440))
+	bodies = game.world.bodies.size()
+	_check(fx.active_blasts() == ExplosionFx.MAX_BLASTS and _blob().active_ripples() == BlobRenderer.MAX_RIPPLES,
+			"12 blasts at once keep %d flashes and %d ripples" % [fx.active_blasts(), _blob().active_ripples()])
+	_check(fx.sparks.alive() <= ExplosionFx.MAX_SPARKS and fx.smoke.alive() <= ExplosionFx.MAX_SMOKE and fx.debris.alive() <= ExplosionFx.MAX_DEBRIS,
+			"particle pools stay capped (%d sparks, %d smoke, %d debris)" % [fx.sparks.alive(), fx.smoke.alive(), fx.debris.alive()])
+	_check(bodies == game.blob_body_count() + game.jellies.size() + 1, "still no extra physics bodies")
+	fx.advance(DT)
+	_check(game.camera.offset.length() <= fx.shake_amplitude, "stacked blasts do not add up the shake")
+	game.restart()
+	_check(not fx.is_active() and fx.sparks.alive() == 0 and fx.active_blasts() == 0 and _blob().active_ripples() == 0
+			and game.camera.offset == Vector2.ZERO, "Restart clears every effect")
+	var amplitude := fx.shake_amplitude
+	fx.shake_amplitude = 0.0
+	game.explode_at(Vector2(240, 440))
+	fx.advance(DT)
+	_check(game.camera.offset == Vector2.ZERO, "shake amplitude 0 turns the shake off")
+	fx.shake_amplitude = amplitude
+
+
+func _test_effects_aim() -> void:
+	print("[explosion effects: aiming while the camera shakes]")
+	_fresh()
+	var screen := Vector2(330, 500)
+	game.camera.force_update_scroll()
+	var world_point := game._to_world(screen)
+	var angle := game.aim_toward(world_point)
+	for offset in [Vector2(6, 0), Vector2(-4, 5)]:
+		game.camera.offset = offset
+		game.camera.force_update_scroll()
+		var raw := game.get_viewport().get_canvas_transform().affine_inverse() * screen
+		_check(raw.distance_to(world_point) > 3.0 and game._to_world(screen).distance_to(world_point) < 0.01,
+				"with the camera moved %s the pointer still maps to the same point" % offset)
+		_check(is_equal_approx(game.aim_toward(game._to_world(screen)), angle), "  ...and aims the same way")
+	game.camera.offset = Vector2.ZERO
+
+
+## The same shots with the effects node removed and with it present.
+func _test_effects_leave_gameplay_alone() -> void:
+	print("[explosion effects: gameplay unchanged]")
+	var with_fx := _shot_record()
+	var fx := _fx()
+	var connections := game.exploded.get_connections().filter(func(c: Dictionary) -> bool: return (c.callable as Callable).get_object() == fx)
+	for c in connections:
+		game.exploded.disconnect(c.callable)
+	var without_fx := _shot_record()
+	for c in connections:
+		game.exploded.connect(c.callable)
+	_check(connections.size() == 1 and with_fx == without_fx, "eight shots give identical blob, babies and outcome without the effects")
+
+
+func _shot_record() -> Array:
+	_settled()
+	var record := []
+	for k in 8:
+		game.reload_left = 0.0
+		game.shoot(deg_to_rad(-6.0 + 2.0 * k))
+		for i in 60:
+			_steps(1)
+			_fx().advance(DT)
+		var positions := []
+		for jelly in game.jellies:
+			positions.append(jelly.body.centroid)
+		record.append([game.field.material.duplicate(), positions, game.outcome])
+	return record
+
+
 func _test_win() -> void:
 	print("[all babies rescued: win]")
 	_settled()
@@ -610,7 +754,8 @@ func _test_audio() -> void:
 			"one death sound per baby death (%d deaths, %d sounds)" % [_events["died"], int(played.get("death", 0))])
 	_check(_events["won"] >= 1 and int(played.get("win", 0)) == _events["won"],
 			"one win sound per win, none for failures (%d wins, %d sounds)" % [_events["won"], int(played.get("win", 0))])
-	var t := [100.0]
+	# After every real time already recorded, however long the earlier tests took.
+	var t := [Time.get_ticks_usec() * 0.000001 + 100.0]
 	sfx.clock = func() -> float: return t[0]
 	_fresh()
 	_check(sfx.music_starts == 1, "Restart does not start the music again")

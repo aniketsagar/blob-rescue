@@ -16,10 +16,12 @@
 | `scripts/gameplay/blob_field.gd` | `BlobField`: the blob as a grid of material cells (16 px, solid at ≥ 0.5); irregular outline, baby cavities, `damage()` with linear falloff, row runs, flood-fill openness, mask writing |
 | `scripts/gameplay/blob_rescue_game.gd` | `BlobRescueGame extends JellyPopGame`: ceiling, blob collision bodies, babies, bombs, explosions, rescue, win and loss; turns off merging, adhesion, depth and jam rules, and scores |
 | `scripts/rendering/blob_renderer.gd`, `blob.gdshader` | The material as a linearly filtered mask through a threshold shader: one translucent shape with holes, a rim and a slow wobble |
-| `scripts/rendering/blob_rescue_renderer.gd` | Ceiling and safe zone (behind); blasts, "Saved!" and "Ouch!", the cross on a dead baby (front) |
+| `scripts/rendering/blob_rescue_renderer.gd` | Ceiling and safe zone (behind); "Saved!" and "Ouch!", the cross on a dead baby (front) |
+| `scripts/rendering/explosion_fx.gd` | `ExplosionFx` (SESSION-029): burst, ring, sparks, smoke, debris and camera shake |
+| `tests/perf/` | Performance scene and the script that runs it on a phone |
 | `scripts/ui/blob_hud.gd` | Blob health, babies inside and rescued, Music and SFX toggles, Restart, result and pause panels |
 | `scripts/audio/blob_sfx.gd` | `BlobSfx extends GameSfx` (SESSION-024): music, synthesised launch, explosion, rescue, death and win sounds, the two switches, the limited `BlobRescue` bus |
-| `tests/run_blob_tests.gd` | 107 headless checks, both backends (31 of them audio) |
+| `tests/run_blob_tests.gd` | 129 headless checks, both backends (31 of them audio) |
 | `tests/run_blob_audio_check.gd` | Windowed audio check: records the Master bus, checks overlap, toggles, restart, loop point and scene exit, prints levels |
 
 ## How it works
@@ -30,6 +32,13 @@
 - **Blast push (SESSION-027):** after the kill check, each surviving baby whose centre is within `baby_push_radius` (90 px) of the blast gets `baby_push_speed` (350 px/s) x (1 - d/radius) ^ `baby_push_falloff` (1) away from it, added to its mean velocity and limited to `baby_push_max_speed` (500; never slows a faster baby). Material does not block it. The velocity becomes uniform, so wobble at that instant is dropped. Bombs are not pushed.
 - **Rescue:** a baby whose centre passes `safe_zone_top` (y 610) is counted and removed.
 - **Tunables** (exports on the scene root): blob centre and radius, cell size, max health, baby count (1–5), safe-zone top, explosion radius and damage, kill distance, fuse time, and the four blast-push values.
+
+## Explosion feedback (SESSION-029)
+- **Cosmetic only.** `ExplosionFx` listens to `exploded` and `restarted`; it adds no physics bodies, uses its own random generator and writes only `camera.offset`. Gameplay is the same without it.
+- **Pools:** 4 blasts, 88 sparks, 56 debris, 28 smoke puffs; the oldest is reused. Debris starts at the cells `BlobField.removed_cells` reports.
+- **Ripple:** `blob_renderer.gd` passes up to 4 blast points to `blob.gdshader`, which bends and brightens the drawn shape for 0.45 s. The blob does not move physically.
+- **Camera shake:** 6 px, 0.22 s (`shake_amplitude` on `Explosions`; 0 = off). `BlobRescueGame._to_world()` subtracts the offset, so aiming is unaffected.
+- Effects hold while paused and clear on Restart.
 
 ## Audio (SESSION-024)
 - **Music:** `sound/spencer_yk-little-slimex27s-adventure-151007.mp3` (the project's only audio file, unmodified; −16.3 LUFS, peak −1.1 dBFS, 103.2 s). Starts once at scene entry and loops through win, failure and Restart; paused while the game is paused or Music is off; stopped when the scene leaves the tree. The file fades out by 101.9 s and then holds about 1.3 s of silence, so `music_loop_end` (101.9 s) seeks back to the start there.

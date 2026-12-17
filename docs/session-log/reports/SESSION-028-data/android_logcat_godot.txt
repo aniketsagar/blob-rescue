@@ -1,0 +1,4 @@
+12-17 14:14:11.087 32285 32393 I godot   : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-17 14:14:12.146 32285 32393 I godot   : OpenGL API OpenGL ES 3.2 V@0530.0 (GIT@cac6e6f805, I5187d04b75, 1637574833) (Date:11/22/21) - Compatibility - Using Device: Qualcomm - Adreno (TM) 642L
+12-17 14:14:12.201 32285 32393 I godot   : 
+12-17 14:14:13.127 32285 32393 I godot   : SoftBodyWorld: physics backend = rust
