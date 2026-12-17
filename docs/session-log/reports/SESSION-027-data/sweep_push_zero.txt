@@ -1,0 +1,7 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SoftBodyWorld: physics backend = rust
+backend rust  push speed 0.0
+aimed 100 games: { "won": 2, "failed": 98, "open": 0, "rescued": 98, "shots": 1429, "in_solid": 0, "on_top": 0 } peak baby speed 840 px/s
+random 100 games: { "won": 0, "failed": 7, "open": 93, "rescued": 28, "shots": 2472, "in_solid": 0, "on_top": 0 } peak baby speed 773 px/s

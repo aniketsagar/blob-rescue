@@ -1,0 +1,30 @@
+extends SceneTree
+const DT := 1.0 / 60.0
+var game: BlobRescueGame
+func _initialize() -> void:
+	_run.call_deferred()
+func _run() -> void:
+	game = (load("res://scenes/main/blob_rescue.tscn") as PackedScene).instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://sweep_probe.cfg"
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	for dist in [40.0, 55.0, 70.0]:
+		for d in [["below", Vector2.DOWN], ["left", Vector2.LEFT], ["above", Vector2.UP]]:
+			var far := [0.0, 0.0]
+			for k in 2:
+				game.baby_push_speed = 350.0 * k
+				game.restart()
+				for i in 120: game.world.step(DT)
+				var b := game.babies()[0]
+				var c := b.body.centroid
+				game.explode_at(c + d[1] * dist)
+				var died := game.is_dead(b)
+				for i in 60:
+					game.world.step(DT)
+					if not game.jellies.has(b): break
+					far[k] = maxf(far[k], b.body.centroid.distance_to(c))
+				if died: far[k] = -1.0
+			print("blast %s at %.0f px: max travel without push %.1f px, with %.1f px" % [d[0], dist, far[0], far[1]])
+	quit(0)

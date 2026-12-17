@@ -49,6 +49,14 @@ func _run() -> void:
 	_test_direct_hit_kills()
 	_test_bomb_contact_kills()
 	_test_far_blast_is_safe()
+	_test_terrain_damage_snapshot()
+	_test_kill_boundary()
+	_test_push_nearby()
+	_test_push_range_and_falloff()
+	_test_push_multiple()
+	_test_push_and_death()
+	_test_push_zero_distance()
+	_test_push_thin_wall()
 	_test_win()
 	_test_restart()
 	_test_audio()
@@ -321,6 +329,239 @@ func _test_far_blast_is_safe() -> void:
 	var killed := game.explode_at(far)
 	_check(killed == 0 and game.outcome == BlobRescueGame.Outcome.NONE,
 			"a blast %.0f px from the nearest baby edge kills nobody (kill distance %.0f, blast radius %.0f)" % [nearest, game.baby_kill_distance, game.explosion_radius])
+
+
+## Exact terrain damage of fixed blasts on a fresh blob (values recorded before the
+## blast push was added): [blast point, material removed, solid cells left].
+func _test_terrain_damage_snapshot() -> void:
+	print("[terrain damage of fixed blasts]")
+	var expected := [
+		[Vector2(240, 440), 1.8714, 176],
+		[Vector2(150, 300), 10.6324, 167],
+		[Vector2(300, 220), 11.2439, 157],
+	]
+	_fresh()
+	for e in expected:
+		var removed := 0.0
+		var at: Vector2 = e[0]
+		var before := game.blob_health()
+		game.explode_at(at)
+		removed = (before - game.blob_health()) / game.blob_max_health * game.field.initial_total
+		_check(absf(removed - float(e[1])) < 0.001 and game.field.solid_count() == int(e[2]),
+				"blast at %s removes %.3f material, leaving %d solid cells" % [at, removed, game.field.solid_count()])
+
+
+## A point `edge` px from `baby`'s collision edge, in direction `dir` from its centre.
+func _point_at_edge_distance(baby: JellyController, dir: Vector2, edge: float) -> Vector2:
+	var low := 0.0
+	var high := 200.0
+	for i in 40:
+		var mid := (low + high) * 0.5
+		if game.baby_edge_distance(baby, baby.body.centroid + dir * mid) < edge:
+			low = mid
+		else:
+			high = mid
+	return baby.body.centroid + dir * high
+
+
+func _test_kill_boundary() -> void:
+	print("[kill boundary]")
+	_check(is_equal_approx(game.baby_kill_distance, 14.0), "kill distance is 14 px")
+	for dir in [Vector2.DOWN, Vector2.LEFT]:
+		_settled()
+		var baby := game.babies()[0]
+		var killed := game.explode_at(_point_at_edge_distance(baby, dir, game.baby_kill_distance + 0.25))
+		_check(killed == 0 and not game.is_dead(baby), "just outside it (towards %s) the baby survives" % dir)
+		_settled()
+		baby = game.babies()[0]
+		killed = game.explode_at(_point_at_edge_distance(baby, dir, game.baby_kill_distance - 0.25))
+		_check(killed == 1 and game.is_dead(baby), "just inside it (towards %s) the baby dies" % dir)
+
+
+## Seconds per physics substep (the unit of SoftBody2D step velocities).
+func _h() -> float:
+	return DT / game.world.substeps
+
+
+## Mean velocity of `baby` in px/s.
+func _velocity(baby: JellyController) -> Vector2:
+	return baby.body.mean_step_velocity() / _h()
+
+
+## The push formula, written out independently of the game code.
+func _expected_push(baby: JellyController, at: Vector2) -> Vector2:
+	var away := baby.body.centroid - at
+	var k := 1.0 - away.length() / game.baby_push_radius
+	if k <= 0.0:
+		return Vector2.ZERO
+	return away.normalized() * game.baby_push_speed * pow(k, game.baby_push_falloff)
+
+
+## Explodes at `at` and returns the change of `baby`'s velocity (no physics step).
+func _push_change(baby: JellyController, at: Vector2) -> Vector2:
+	var before := _velocity(baby)
+	game.explode_at(at)
+	return _velocity(baby) - before
+
+
+func _test_push_nearby() -> void:
+	print("[blast push: nearby blast]")
+	for dir in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+		_settled()
+		var baby := game.babies()[0]
+		var at: Vector2 = baby.body.centroid + dir * 45.0
+		var expected := _expected_push(baby, at)
+		var got := _push_change(baby, at)
+		_check(game.babies_dead == 0 and got.distance_to(expected) < 0.5 and got.dot(-dir) > 50.0,
+				"a blast 45 px %s of it pushes it away (%.0f, %.0f) px/s" % [dir, got.x, got.y])
+
+
+func _test_push_range_and_falloff() -> void:
+	print("[blast push: range and falloff]")
+	_settled()
+	var baby := game.babies()[0]
+	var outside := _push_change(baby, baby.body.centroid + Vector2.DOWN * (game.baby_push_radius + 1.0))
+	_check(outside.length() < 0.001, "no push just outside the push radius (%.0f px)" % game.baby_push_radius)
+	_settled()
+	baby = game.babies()[0]
+	var rim := _push_change(baby, baby.body.centroid + Vector2.DOWN * (game.baby_push_radius - 1.0))
+	_check(rim.y < 0.0 and rim.length() < 10.0, "a very small push just inside it (%.1f px/s)" % rim.length())
+	_settled()
+	baby = game.babies()[0]
+	var near := _push_change(baby, baby.body.centroid + Vector2.DOWN * 42.0)
+	_settled()
+	baby = game.babies()[0]
+	var far := _push_change(baby, baby.body.centroid + Vector2.DOWN * 70.0)
+	_check(near.length() > far.length() and far.length() > 0.0, "stronger near the centre (%.0f px/s at 42 px, %.0f at 70 px)" % [near.length(), far.length()])
+
+
+func _test_push_multiple() -> void:
+	print("[blast push: several babies, several blasts]")
+	_settled()
+	var at := game.blob_center
+	var babies := game.babies()
+	var expected: Array[Vector2] = []
+	var before: Array[Vector2] = []
+	for baby in babies:
+		expected.append(_expected_push(baby, at))
+		before.append(_velocity(baby))
+	game.explode_at(at)
+	var good := 0
+	for i in babies.size():
+		if expected[i].length() > 10.0 and (_velocity(babies[i]) - before[i]).distance_to(expected[i]) < 0.5:
+			good += 1
+	_check(good == game.baby_count and game.babies_dead == 0, "one blast pushes every baby in range, each away from it (%d of %d)" % [good, game.baby_count])
+
+	_settled()
+	var baby := game.babies()[0]
+	var spot := baby.body.centroid + Vector2.DOWN * 45.0
+	var one := _push_change(baby, spot)
+	var two := _push_change(baby, spot)
+	_check(one.length() > 0.0 and two.distance_to(one) < 0.5, "a second blast adds to the first (%.0f + %.0f px/s)" % [one.length(), two.length()])
+	for i in 5:
+		game.explode_at(spot)
+	_check(_velocity(baby).length() <= game.baby_push_max_speed + 0.5, "stacked blasts stop at %.0f px/s (%.0f)" % [game.baby_push_max_speed, _velocity(baby).length()])
+
+	_settled()
+	baby = game.babies()[0]
+	baby.body.set_step_velocity(Vector2(100, 0) * _h())
+	var at_below := baby.body.centroid + Vector2.DOWN * 45.0
+	var sum := Vector2(100, 0) + _expected_push(baby, at_below)
+	game.explode_at(at_below)
+	_check(_velocity(baby).distance_to(sum) < 0.5, "the push is added to the velocity it already had")
+
+	_settled()
+	baby = game.babies()[0]
+	var fast := Vector2(0, game.baby_push_max_speed + 300.0)
+	baby.body.set_step_velocity(fast * _h())
+	game.explode_at(baby.body.centroid + Vector2.UP * 45.0)
+	_check(absf(_velocity(baby).length() - fast.length()) < 0.5, "a baby already faster than the limit is neither sped up nor slowed down")
+
+
+func _test_push_and_death() -> void:
+	print("[blast push: the dead are not pushed]")
+	_settled()
+	var babies := game.babies()
+	var dead := babies[0]
+	var alive := babies[2]
+	var at := dead.body.centroid + Vector2.UP * 30.0
+	var dead_before := _velocity(dead)
+	var alive_before := _velocity(alive)
+	var expected := _expected_push(alive, at)
+	var killed := game.explode_at(at)
+	_check(killed == 1 and game.is_dead(dead) and _velocity(dead).distance_to(dead_before) < 0.001, "the baby that dies gets no push")
+	_check(expected.length() > 0.0 and (_velocity(alive) - alive_before).distance_to(expected) < 0.5, "a survivor in range of the same blast does")
+
+
+func _test_push_zero_distance() -> void:
+	print("[blast push: zero distance]")
+	var p := Vector2(200, 300)
+	var v := game.baby_push_velocity(p, p)
+	_check(v.is_equal_approx(Vector2.UP * game.baby_push_speed), "a blast at the baby's very centre pushes straight up, %.0f px/s" % v.length())
+	_check(game.baby_push_velocity(p, p + Vector2(game.baby_push_radius, 0)) == Vector2.ZERO, "exactly at the radius: nothing")
+	_settled()
+	var kill_distance := game.baby_kill_distance
+	game.baby_kill_distance = -100.0 # so a baby can survive a blast at its centre
+	var baby := game.babies()[0]
+	game.explode_at(baby.body.centroid)
+	_check(baby.body.is_state_finite() and _velocity(baby).y < -100.0, "through explode_at() the state stays finite and it goes up")
+	game.baby_kill_distance = kill_distance
+
+
+## Thins the blob beside (side = +1: right of, 0: under) baby 0 to a one-cell wall, or
+## removes the wall too. Returns the wall's near face (x or y).
+func _thin_wall(side: int, keep_wall: bool) -> float:
+	_settled()
+	var f := game.field
+	var at := f.cell_at(game.babies()[0].body.centroid)
+	var step := Vector2i(1, 0) if side == 1 else Vector2i(0, 1)
+	var across := Vector2i(step.y, step.x)
+	var wall := at
+	while not f.is_solid(wall.x, wall.y):
+		wall += step
+	for depth in range(0 if not keep_wall else 1, 8):
+		for k in range(-2, 3):
+			var cell := wall + step * depth + across * k
+			if cell.x >= 0 and cell.y >= 0 and cell.x < f.cols and cell.y < f.rows:
+				f.material[cell.y * f.cols + cell.x] = 0.0
+	game._rebuild_rows(0, f.rows - 1)
+	var face := f.cell_rect(wall.x, wall.y).position
+	return face.x if side == 1 else face.y
+
+
+## Gives baby 0 the fastest push there can be toward the wall and follows it for 1 s;
+## returns how far its centre got along that axis.
+func _push_into(side: int) -> float:
+	var baby := game.babies()[0]
+	var away := Vector2.RIGHT if side == 1 else Vector2.DOWN
+	for i in 4:
+		game.explode_at(baby.body.centroid - away * 40.0)
+	var furthest := -INF
+	for i in _seconds(1.0):
+		_steps(1)
+		if not game.jellies.has(baby):
+			break
+		furthest = maxf(furthest, baby.body.centroid.x if side == 1 else baby.body.centroid.y)
+	return furthest
+
+
+func _test_push_thin_wall() -> void:
+	print("[blast push: thinned walls hold]")
+	for side in [1, 0]:
+		var wall_name := "side wall" if side == 1 else "floor"
+		for speed in [game.baby_push_max_speed, 1150.0]:
+			var saved_speed := game.baby_push_speed
+			var saved_max := game.baby_push_max_speed
+			game.baby_push_speed = speed
+			game.baby_push_max_speed = speed
+			var face := _thin_wall(side, true)
+			var held := _push_into(side)
+			_check(held < face, "a one-cell %s stops a %.0f px/s push (centre %.1f, wall face %.1f)" % [wall_name, speed, held, face])
+			face = _thin_wall(side, false)
+			var free := _push_into(side)
+			_check(free > face + game.cell_size, "  ...and without it the baby goes past (%.1f)" % free)
+			game.baby_push_speed = saved_speed
+			game.baby_push_max_speed = saved_max
 
 
 func _test_win() -> void:

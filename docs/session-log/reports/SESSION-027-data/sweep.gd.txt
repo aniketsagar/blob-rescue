@@ -1,0 +1,61 @@
+extends SceneTree
+## Plays seeded games through the real launcher and reports outcomes.
+## args: games=N [speed=V] (speed overrides baby_push_speed if the property exists)
+const DT := 1.0 / 60.0
+var game: BlobRescueGame
+var games := 100
+var speed := -1.0
+func _initialize() -> void:
+	_run.call_deferred()
+func _run() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("games="): games = int(a.substr(6))
+		if a.begins_with("speed="): speed = float(a.substr(6))
+	game = (load("res://scenes/main/blob_rescue.tscn") as PackedScene).instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://sweep_probe.cfg"
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	if speed >= 0.0: game.set("baby_push_speed", speed)
+	print("backend ", game.world.backend_name(), "  push speed ", game.get("baby_push_speed"))
+	for mode in ["aimed", "random"]:
+		var tot := {"won": 0, "failed": 0, "open": 0, "rescued": 0, "shots": 0, "in_solid": 0, "on_top": 0}
+		var peak := 0.0
+		var lines: Array[String] = []
+		for g in games:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 1000 + g
+			game.restart()
+			for i in 120: game.world.step(DT)
+			var shots := 0
+			while shots < 25 and game.outcome == BlobRescueGame.Outcome.NONE:
+				var angle := rng.randf_range(-0.7, 0.7)
+				if mode == "aimed":
+					# under the lowest remaining baby, with some jitter
+					var low: JellyController = null
+					for b in game.babies():
+						if low == null or b.body.centroid.y > low.body.centroid.y: low = b
+					var x := low.body.centroid.x
+					var y := 520.0
+					while y > low.body.aabb.end.y and not game.field.is_solid_at(Vector2(x, y)): y -= 16.0
+					angle = game.aim_toward(Vector2(x + rng.randf_range(-24, 24), y))
+				game.reload_left = 0.0
+				if game.shoot(angle) != null: shots += 1
+				for t in 72:
+					game.world.step(DT)
+					for b in game.babies():
+						peak = maxf(peak, b.body.mean_step_velocity().length() * 240.0)
+						if game.field.is_solid_at(b.body.centroid): tot["in_solid"] += 1
+					if game.outcome != BlobRescueGame.Outcome.NONE: break
+			for i in 240: game.world.step(DT)
+			for b in game.babies():
+				if b.body.centroid.y < game.blob_center.y - game.blob_radius * 0.9: tot["on_top"] += 1
+			tot["won" if game.outcome == 1 else ("failed" if game.outcome == 2 else "open")] += 1
+			tot["rescued"] += game.babies_rescued
+			tot["shots"] += shots
+			lines.append("%s g%02d outcome %d rescued %d shots %d health %.1f" % [mode, g, game.outcome, game.babies_rescued, shots, game.blob_health()])
+		if games <= 10:
+			for l in lines: print(l)
+		print(mode, " ", games, " games: ", tot, " peak baby speed %.0f px/s" % peak)
+	quit(0)

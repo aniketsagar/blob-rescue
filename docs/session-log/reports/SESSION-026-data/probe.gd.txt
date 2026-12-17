@@ -1,0 +1,68 @@
+extends SceneTree
+const DT := 1.0 / 60.0
+var game: BlobRescueGame
+func _initialize() -> void:
+	_run.call_deferred()
+func _settle() -> void:
+	game.restart()
+	for i in 120: game.world.step(DT)
+# Adds (does not overwrite) a velocity in px/s to every particle.
+func _kick(b: SoftBody2D, v: Vector2) -> void:
+	var h := DT / game.world.substeps
+	for i in b.particle_count: b.prev_positions[i] -= v * h
+func _run() -> void:
+	game = (load("res://scenes/main/blob_rescue.tscn") as PackedScene).instantiate()
+	game.adapt_to_screen = false
+	game.save_path = "user://probe.cfg"
+	root.add_child(game)
+	await process_frame
+	game.world.set_physics_process(false)
+	print("backend ", game.world.backend_name())
+	_settle()
+	var baby := game.babies()[0]
+	print("particle radius baby %.2f => speed cap %.0f px/s" % [baby.body.particle_radius, baby.body.particle_radius * game.world.substeps * 60])
+	print("baby and bomb share params: ", game.spawn_jelly(0, Vector2(60, 560), Vector2.ZERO).body.params == baby.body.params)
+	# 1. kick a baby inside its closed pocket: does it move, does it stay contained?
+	for speed in [200.0, 400.0, 800.0, 1200.0]:
+		var escaped := 0
+		var peak := 0.0
+		for dir in 8:
+			_settle()
+			baby = game.babies()[0]
+			var c0 := baby.body.centroid
+			_kick(baby.body, Vector2.RIGHT.rotated(TAU * dir / 8.0) * speed)
+			var far := 0.0
+			for i in 180:
+				game.world.step(DT)
+				if not game.jellies.has(baby): break
+				far = maxf(far, baby.body.centroid.distance_to(c0))
+			peak = maxf(peak, far)
+			if not game.jellies.has(baby) or game.field.open_to_outside(baby.body.centroid) or far > 40.0: escaped += 1
+		print("kick %4.0f px/s: left its closed pocket in %d/8 directions, max travel %.1f px" % [speed, escaped, peak])
+	# 2. does today's explosion move a surviving baby?
+	_settle()
+	baby = game.babies()[0]
+	var before := baby.body.centroid
+	game.explode_at(before + Vector2(0, baby.body.aabb.size.y * 0.5 + 18.0))
+	var v := baby.body.mean_step_velocity().length()
+	game.world.step(DT)
+	print("blast beside baby: step velocity right after %.4f px, moved %.3f px in one tick" % [v, baby.body.centroid.distance_to(before)])
+	# 3. ticks a bomb exists after first touching, and squash at detonation
+	_settle()
+	var bomb := game.shoot(0.0)
+	var body := bomb.body
+	var box := Vector2.ZERO
+	var t := 0
+	while game.jellies.has(bomb) and t < 200:
+		box = body.aabb.size
+		game.world.step(DT)
+		t += 1
+	print("bomb lived %d ticks; size on its last tick before detonation %.1f x %.1f (rest 48 x 48)" % [t, box.x, box.y])
+	# 4. can a baby come to rest on top of the blob (never rescued, never failed)?
+	_settle()
+	baby = game.babies()[0]
+	var top := game.blob_center + Vector2(0, -game.field.shape_radius(-PI * 0.5) - 30.0)
+	baby.body.translate(top - baby.body.centroid)
+	for i in 600: game.world.step(DT)
+	print("baby dropped onto the blob top: rescued %d, outcome %d, resting at y %.0f after 10 s" % [game.babies_rescued, game.outcome, baby.body.centroid.y if game.jellies.has(baby) else -1.0])
+	quit(0)
